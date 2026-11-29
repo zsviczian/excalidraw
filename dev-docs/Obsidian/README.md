@@ -18,13 +18,20 @@ Repository policies remain in [AGENTS.md](../../AGENTS.md) and [CONTRIBUTING.md]
 
 ## Reviewed merge checkpoints
 
+### PR #501 inside bindings for elbow arrows — 2026-11-29
+
+The [review](pr-501-merge-review.md) traces all 14 incoming paths against
+`a0d99e7191a5a0c6c08268c7a3742a36bb5c0fe6`. Adopt upstream Alt/Option elbow
+preview, binding, cleanup and conversion while retaining Obsidian frame
+actions, pen and renderer behavior, and the public arrow refresh method.
+Use this incoming commit for the current inventory comparison.
+
 ### PR #500 SVG font subsetting and clipboard preference — 2026-11-27
 
 The [review](pr-500-merge-review.md) compares all 22 incoming paths against
 `f4e5226a3d84d51758e5967c23674f3671c11ea5`. The upstream WOFF2 memory fix applies
 to the Obsidian export path. Standalone paste uses upstream AppState, while
 Obsidian keeps its existing shared device preference and Markdown import.
-Use this incoming commit for the current inventory comparison.
 
 ### PR #499 remembered multiline paste — 2026-11-25
 
