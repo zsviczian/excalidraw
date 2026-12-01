@@ -192,6 +192,13 @@ Its added `pruneOrphanGroupIds` counts nondeleted group members and removes grou
 <a id="obs-013"></a>
 ## OBS-013 — Local fonts and host font loading
 
+**PR #502 (2026-12-01)** adopts upstream providers, lazy registration and CSS
+names for new vault fonts. A paired Obsidian host migrates the former fourth
+font to its original vault file as the first default pick. Missing vault files
+use fallback text, retain the saved font identity and can recover after sync.
+The old numeric registration remains callable by previously released hosts.
+The [review](pr-502-merge-review.md) traces document loading, fonts and SVG export.
+
 **PR #471 (2026-10-20):** Adopt upstream worker FontFaceSet loading while retaining
 host Local Font registration/loading exclusions, Helvetica guard and unrelated-font
 filtering. The public loader accepts both its existing Document argument and the
@@ -382,6 +389,11 @@ Consumers include `P: ExcalidrawView.ts` theme updates, custom embed renderers, 
 
 <a id="obs-026"></a>
 ## OBS-026 — Font picks, extended sizes, and legacy stroke widths
+
+**PR #502** moves the Local Font icon from the customized list to the shared
+upstream catalog. The list implementation is now upstream-identical. The four
+default picks, drag-to-pin and custom widths and sizes remain. The font settings
+shortcut uses the upstream `fontPickerTip` host prop.
 
 **Retain compatibility; evaluate UI simplifications.** Constants/FontPicker/tests expand the default top-pick capacity from three to four (adding Lilita One); Local Font has a custom icon. `actionProperties` adds an extra-small size and five stroke widths, and accepts an arbitrary historical numeric width until a key-based choice clears it. Font-size buttons use modifier-driven zoom scaling and Fibonacci/normal size tables; creation/paste call `getFontSize` to preserve that choice. These mode flags are module-scoped, which matters when one runtime serves multiple roots.
 

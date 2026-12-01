@@ -25,6 +25,7 @@ describe("restore appState.fontTopPicks", () => {
           FONT_FAMILY.Assistant, // private
           FONT_FAMILY_FALLBACKS.Xiaolai,
           FONT_FAMILY.Virgil, // deprecated, but still pickable
+          "google:Roboto",
         ],
       } as any,
       null,
@@ -33,6 +34,7 @@ describe("restore appState.fontTopPicks", () => {
       FONT_FAMILY["Lilita One"],
       FONT_FAMILY["Local Font"], // zsviczian -- Local Font remains a valid customizable pick
       FONT_FAMILY.Virgil,
+      "google:Roboto",
     ]);
   });
 
@@ -51,7 +53,8 @@ describe("restore appState.fontTopPicks", () => {
       restoreAppState({ fontTopPicks: "junk" } as any, null).fontTopPicks,
     ).toBe(null);
     expect(
-      restoreAppState({ fontTopPicks: [9999, "5"] } as any, null).fontTopPicks, // zsviczian -- 4 is the fork's valid Local Font id
+      restoreAppState({ fontTopPicks: [9999, "5", ":Roboto"] } as any, null) // zsviczian -- ID 4 remains pickable
+        .fontTopPicks,
     ).toBe(null);
   });
 });

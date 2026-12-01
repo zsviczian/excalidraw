@@ -36,7 +36,7 @@ jobs:
       - name: Compare reviewed upstream inventory
         run: |
           git fetch --depth=1 https://github.com/excalidraw/excalidraw.git a0d99e7191a5a0c6c08268c7a3742a36bb5c0fe6
-          python dev-docs/Obsidian/audit.py --upstream-ref a0d99e7191a5a0c6c08268c7a3742a36bb5c0fe6
+          python dev-docs/Obsidian/audit.py --upstream-ref ea74995af2260a06eae269a4fc814d7b574dbd71
       - uses: actions/upload-artifact@v4
         if: always()
         with:

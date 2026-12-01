@@ -10,7 +10,8 @@ import { vi } from "vitest";
 import { COLOR_PALETTE, FONT_FAMILY, MIME_TYPES } from "@excalidraw/common"; // zsviczian -- migration fixture MIME
 import { newImageElement } from "@excalidraw/element"; // zsviczian -- migration fixture
 
-import type { FontFamilyValues, FileId } from "@excalidraw/element/types"; // zsviczian -- migration file identity
+import type { FontFamily } from "@excalidraw/common";
+import type { FileId } from "@excalidraw/element/types"; // zsviczian -- migration file identity
 
 import { Excalidraw } from "../index";
 import { useColorTopPicksDnD } from "../components/ColorPicker/colorTopPicksDnD";
@@ -22,7 +23,7 @@ import type {
   DataURL,
 } from "../types"; // zsviczian -- migration fixture
 
-const mountEditorInOwnDocument = (currentItemFontFamily?: FontFamilyValues) => {
+const mountEditorInOwnDocument = (currentItemFontFamily?: FontFamily) => {
   const iframe = document.createElement("iframe");
   document.body.append(iframe);
 

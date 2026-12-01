@@ -19,6 +19,12 @@
     "./utils/*": {
       "types": "./types/utils/src/*.d.ts"
     },
+    "./fonts/google": {
+      "types": "./dist/types/excalidraw/fonts/google/index.d.ts",
+      "development": "./dist/dev/fonts-google.js",
+      "production": "./dist/prod/fonts-google.js",
+      "default": "./dist/prod/fonts-google.js"
+    },
     "./*": {
       "types": "./types/excalidraw/*.d.ts"
     },

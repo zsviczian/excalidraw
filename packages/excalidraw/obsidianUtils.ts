@@ -1,6 +1,8 @@
 import {
   FONT_FAMILY,
   getVerticalOffset,
+  getFontMetadata,
+  setLocalFontMetadata,
   ZOOM_STEP,
   MAX_ZOOM,
   MIN_ZOOM,
@@ -10,8 +12,6 @@ import {
   deriveStylesPanelMode,
 } from "@excalidraw/common";
 
-import { FONT_METADATA } from "@excalidraw/common";
-
 import { intersectElementWithLineSegment } from "@excalidraw/element/collision";
 import { lineSegment } from "@excalidraw/math";
 
@@ -20,11 +20,12 @@ import {
   isArrowElement,
   isBindableElement,
   LinearElementEditor,
+  Scene,
   ShapeCache,
   updateBoundPoint,
 } from "@excalidraw/element";
 
-import type { Scene, Store } from "@excalidraw/element";
+import type { Store } from "@excalidraw/element";
 
 import type { GlobalPoint, LocalPoint } from "@excalidraw/math";
 
@@ -39,6 +40,8 @@ import type {
 } from "@excalidraw/element/types";
 
 import { Fonts } from "./fonts";
+import { getExportFontResolvers } from "./fonts/resolvers"; // zsviczian: editorless Obsidian scene loading
+import { migrateObsidianLocalFontFamily } from "./fonts/obsidianLocalFontMigration"; // zsviczian
 import { loadMermaidLib } from "./components/TTDDialog/MermaidToExcalidrawLib";
 import { getObsidianExcalidrawHost } from "./obsidianExcalidrawHost";
 
@@ -94,7 +97,7 @@ export function hideFreedrawPenmodeCursor() {
 }
 
 export function getFontMetrics(
-  fontFamily: ExcalidrawTextElement["fontFamily"],
+  storedFamily: ExcalidrawTextElement["fontFamily"],
   fontSize: number = 20,
 ): {
   unitsPerEm: number;
@@ -104,9 +107,9 @@ export function getFontMetrics(
   baseline: number;
   fontString: string;
 } {
+  const fontFamily = migrateObsidianLocalFontFamily(storedFamily); // zsviczian
   // Get the font metadata, fallback to Excalifont if not found
-  const metadata =
-    FONT_METADATA[fontFamily] ?? FONT_METADATA[FONT_FAMILY.Excalifont];
+  const metadata = getFontMetadata(fontFamily);
   const { unitsPerEm, ascender, descender, lineHeight } = metadata.metrics;
 
   // Calculate baseline offset using the existing utility function
@@ -140,12 +143,11 @@ export function getFontMetrics(
 }
 
 export function registerLocalFont(
-  fontMetrics: FontMetadata & { name: string },
+  fontMetrics: FontMetadata,
   uri: string,
 ) {
-  FONT_METADATA[FONT_FAMILY["Local Font"]] = {
-    metrics: fontMetrics.metrics,
-  };
+  // zsviczian: update the saved numeric family's metrics without mutating built-ins.
+  setLocalFontMetadata(fontMetrics);
   Fonts.register("Local Font", fontMetrics, { uri });
 }
 
@@ -156,7 +158,7 @@ export function getFontFamilies(): string[] {
       continue;
     }
     for (const font of fontFaces.fontFaces) {
-      if (font.fontFace.family === "Local Font") {
+      if (font.family === "Local Font") {
         continue;
       }
       fontFamilies.add(font.fontFace.family);
@@ -237,7 +239,18 @@ export async function getCSSFontDefinition(
 export async function loadSceneFonts(
   elements: NonDeletedExcalidrawElement[],
 ): Promise<FontFace[]> {
-  return await Fonts.loadElementsFonts(elements);
+  // zsviczian: Obsidian restores scene dimensions before mounting an editor.
+  return await Fonts.loadElementsFonts(
+    elements.map((element) => {
+      if (element.type !== "text") {
+        return element;
+      }
+      const fontFamily = migrateObsidianLocalFontFamily(element.fontFamily);
+      return fontFamily === element.fontFamily ? element : { ...element, fontFamily };
+    }),
+    new Fonts(new Scene(), getExportFontResolvers()),
+    { recordFailure: false },
+  );
 }
 
 export async function fetchFontFromVault(

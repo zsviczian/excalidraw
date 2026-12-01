@@ -8,9 +8,11 @@
 import { vi } from "vitest";
 
 import { FONT_FAMILY, FONT_METADATA } from "@excalidraw/common";
-import { newTextElement } from "@excalidraw/element";
+import { newTextElement, Scene } from "@excalidraw/element";
 
-import { Fonts } from "../fonts/Fonts";
+import { restoreAppState, restoreElements } from "../data/restore";
+import { Fonts, FontUnavailableError } from "../fonts/Fonts";
+import { registerObsidianLocalFontMigration } from "../fonts/obsidianLocalFontMigration";
 
 const createFontSet = () => ({
   has: vi.fn(() => false),
@@ -85,5 +87,43 @@ describe("Obsidian font loading", () => {
       fonts.add.mock.calls.some(([face]) => face.family === "Local Font"),
     ).toBe(false);
     expect(fonts.load).not.toHaveBeenCalled();
+  });
+
+  it("migrates saved ID 4 and its top picks without reordering customized picks", () => {
+    const family = "com.example.vault:Fonts/Original.otf";
+    const unregister = registerObsidianLocalFontMigration(family);
+    try {
+      const [text] = restoreElements(
+        [newTextElement({ x: 0, y: 0, text: "Legacy", fontFamily: 4 })],
+        null,
+      );
+      expect(text).toMatchObject({ fontFamily: family });
+      expect(restoreAppState({ currentItemFontFamily: 4 }, null)).toMatchObject({
+        currentItemFontFamily: family,
+        fontTopPicks: [family],
+      });
+      expect(restoreAppState({ fontTopPicks: [6, 4] }, null).fontTopPicks)
+        .toEqual([6, family]);
+    } finally {
+      unregister();
+    }
+    expect(restoreAppState({ currentItemFontFamily: 4 }, null).currentItemFontFamily).toBe(4);
+  });
+
+  it("can resolve a vault font again after it arrives from sync", async () => {
+    const family = "com.example.vault:Synced.otf";
+    const resolve = vi.fn()
+      .mockRejectedValueOnce(new FontUnavailableError())
+      .mockResolvedValueOnce({
+        fontFaces: [{ uri: "data:font/otf;base64,AA==" }],
+        metadata: FONT_METADATA[FONT_FAMILY.Excalifont],
+      });
+    const fonts = new Fonts(new Scene(), { "com.example.vault": resolve });
+    const reportError = vi.spyOn(console, "error");
+    expect((await fonts.registerCustomFamily(family)).status).toBe("unsupported");
+    expect(fonts.shouldLoadCustomFamily(family)).toBe(true);
+    expect((await fonts.registerCustomFamily(family)).status).toBe("success");
+    expect(resolve).toHaveBeenCalledTimes(2);
+    expect(reportError).not.toHaveBeenCalled();
   });
 });

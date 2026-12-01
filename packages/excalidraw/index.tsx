@@ -125,6 +125,9 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
     aiEnabled,
     showDeprecatedFonts,
     insertLinkAction, //zsviczian
+    fontProviders,
+    fontPickerTip,
+    fontFavorites,
     renderScrollbars,
     viewportStatusFrame,
     currentUserControls,
@@ -279,6 +282,9 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
           aiEnabled={aiEnabled !== false}
           showDeprecatedFonts={showDeprecatedFonts}
           insertLinkAction={insertLinkAction} //zsviczian
+          fontProviders={fontProviders}
+          fontPickerTip={fontPickerTip}
+          fontFavorites={fontFavorites}
           renderScrollbars={renderScrollbars}
           viewportStatusFrame={viewportStatusFrame}
           currentUserControls={currentUserControls}
@@ -578,6 +584,32 @@ export type {
 
 export { zoomToFitBounds, DEFAULT_OVERSCROLL } from "./viewport";
 
+export type {
+  FontKind,
+  FontProvider,
+  FontProviders,
+  FontSearchResult,
+  ProvidedFont,
+} from "./types";
+export type { CustomFontFamily, FontFamily } from "@excalidraw/common";
+export {
+  isCustomFontFamily,
+  isBuiltInFontFamily,
+  isProviderQualifiedFontFamily,
+} from "@excalidraw/common";
+export {
+  GOOGLE_FONT_PROVIDER_KEY,
+  isValidFontProviderKey,
+} from "./fonts/providerKey";
+export type {
+  FontDefinition,
+  FontRegistrationResult,
+  FontResolutionStatus,
+  FontResolver,
+  FontResolvers,
+  ExcalidrawFontFaceDescriptor,
+} from "./fonts";
+
 export {
   getCommonBounds,
   getVisibleSceneBounds,
@@ -591,6 +623,13 @@ export { getDataURL } from "./data/blob";
 export { isElementLink } from "@excalidraw/element";
 
 export { Fonts } from "./fonts/Fonts";
+export { registerFontResolvers } from "./fonts/resolvers";
+// zsviczian: Obsidian vault font availability and migration of saved ID 4.
+export { FontUnavailableError } from "./fonts/Fonts";
+export {
+  migrateObsidianLocalFontFamily,
+  registerObsidianLocalFontMigration,
+} from "./fonts/obsidianLocalFontMigration";
 
 export { setCustomTextMetricsProvider } from "@excalidraw/element";
 export type { RenderEnvironment } from "@excalidraw/element";
