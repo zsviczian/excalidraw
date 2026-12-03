@@ -3,8 +3,9 @@ import { createHash } from "node:crypto";
 
 import * as testingLibrary from "@testing-library/react";
 
+// PR #503 moved the shared test state and matchers. Both transform anchors stay intact.
 const fingerprint =
-  "a39e3ac551e15e3ac2176082ac58ff7caf86e15303ff2c000a150250a3058ef7";
+  "93c60c75fa3807d838948f65cbdb47944c0ac39aa4285b64e95ba2780b1cf97e";
 export function resolveInheritedRenderExport(source) {
   const normalized = source.replaceAll("\r\n", "\n");
   if (createHash("sha256").update(normalized).digest("hex") !== fingerprint) {
@@ -58,7 +59,7 @@ export function resolveInheritedToolClock(source) {
   const normalized = source.replaceAll("\r\n", "\n");
   if (
     createHash("sha256").update(normalized).digest("hex") !==
-    "4bd2537e19101df4b051808dfb802df4e12574960374d4f922480c5afc2f5b8b"
+    "4a57038f9cf4ccce51a66ae1b08e7b66567f335cc160ec67203f7f29f5cb58c4"
   ) {
     throw Error(
       "Inherited ui helper changed: review the pinned tool-clock compatibility transform",

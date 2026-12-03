@@ -7,7 +7,7 @@ import {
   TOOL_TYPE,
   arrayToMap,
   capitalizeString,
-  getPreferredUIMode,
+  getPreferredUIMode, // zsviczian -- host layout preference
   isShallowEqual,
 } from "@excalidraw/common";
 
@@ -19,11 +19,16 @@ import { ShapeCache } from "@excalidraw/element";
 
 import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
 
-import { actionToggleMinimap, actionToggleStats } from "../actions";
+import {
+  actionShortcuts,
+  actionToggleMinimap,
+  actionToggleStats,
+} from "../actions";
 import { trackEvent } from "../analytics";
 import { TunnelsContext, useInitializeTunnels } from "../context/tunnels";
 import { UIAppStateContext } from "../context/ui-appState";
 import { useAtom, useAtomValue } from "../editor-jotai";
+import { useToolbarFolding } from "../hooks/useToolbarFolding";
 
 import { t } from "../i18n";
 import { getScrollToContentState, getSelectedElements } from "../scene";
@@ -33,20 +38,29 @@ import {
   type ColorDefaultKey,
 } from "../actions/colorTargets";
 
-import { SelectedShapeActions, CompactShapeActions } from "./Actions";
+import {
+  SelectedShapeActions,
+  CompactShapeActions,
+  ExitZenModeButton,
+  UndoRedoActions,
+  ZoomActions,
+} from "./Actions";
 import { LoadingMessage } from "./LoadingMessage";
 import { MobileMenu } from "./MobileMenu";
 import { PasteChartDialog } from "./PasteChartDialog";
 import { Section } from "./Section";
 import Stack from "./Stack";
-import { UserList } from "./UserList";
+import { UserList, getUserListMinWidth } from "./UserList";
 import { PenModeButton } from "./PenModeButton";
-import Footer from "./footer/Footer";
-import { MINIMAP_RESERVED_HEIGHT } from "./Minimap/Minimap";
+import { Minimap } from "./Minimap/Minimap";
 import { isSidebarDockedAtom } from "./Sidebar/Sidebar";
 import MainMenu from "./main-menu/MainMenu";
 import { ActiveConfirmDialog } from "./ActiveConfirmDialog";
-import { useAppProps, useEditorInterface, useStylesPanelMode } from "./App";
+import {
+  useAppProps,
+  useEditorInterface,
+  useStylesPanelMode,
+} from "./App.context";
 import { OverwriteConfirmDialog } from "./OverwriteConfirm/OverwriteConfirm";
 import { sidebarRightIcon } from "./icons";
 import { DefaultSidebar } from "./DefaultSidebar";
@@ -55,7 +69,9 @@ import { Stats } from "./Stats";
 import ElementLinkDialog from "./ElementLinkDialog";
 import { ErrorDialog } from "./ErrorDialog";
 import { EyeDropper, activeEyeDropperAtom } from "./EyeDropper";
-import { FixedSideContainer } from "./FixedSideContainer";
+import { HelpButton } from "./HelpButton";
+import { FloatingStatusStack } from "./regions/FloatingStatusStack";
+import { RegionCluster } from "./regions/RegionItems";
 import { HelpDialog } from "./HelpDialog";
 import { ImageExportDialog } from "./ImageExportDialog";
 import { Island } from "./Island";
@@ -63,6 +79,7 @@ import { JSONExportDialog } from "./JSONExportDialog";
 import { LaserPointerButton } from "./LaserPointerButton";
 import { Toast } from "./Toast";
 import { Toolbar } from "./Toolbar";
+import { TrayMenu } from "./TrayMenu"; // zsviczian -- Obsidian tray layout
 import {
   ViewportStatusBadge,
   ViewportStatusBorder,
@@ -70,8 +87,6 @@ import {
 
 import "./LayerUI.scss";
 import "./Toolbar.scss";
-
-import { TrayMenu } from "./TrayMenu";
 
 import type { ActionManager } from "../actions/manager";
 
@@ -84,6 +99,7 @@ import type {
   UIAppState,
   AppClassProperties,
 } from "../types";
+import type { RegionItemSpec } from "./regions/RegionRegistry";
 
 interface LayerUIProps {
   actionManager: ActionManager;
@@ -111,12 +127,6 @@ interface LayerUIProps {
   generateLinkForSelection?: AppProps["generateLinkForSelection"];
   currentUserControls?: ExcalidrawProps["currentUserControls"];
 }
-
-/**
- * The space (px) the floating pen mode button of the compact UI takes up
- * below the styles panel: the button (`--lg-button-size`) + the gap above.
- */
-const PEN_MODE_BUTTON_RESERVED_HEIGHT = 54;
 
 const DefaultMainMenu: React.FC<{
   UIOptions: AppProps["UIOptions"];
@@ -183,6 +193,28 @@ const LayerUI = ({
   const appProps = useAppProps();
   const stylesPanelMode = useStylesPanelMode();
   const isCompactStylesPanel = stylesPanelMode === "compact";
+
+  // zsviczian START -- honor desktop and phone layout independently
+  const preferredPhoneUIMode =
+    editorInterface.formFactor === "phone" ? getPreferredUIMode("phone") : null; //zsviczian
+  const isTrayMode =
+    !(appState.viewModeEnabled || appState.zenModeEnabled) &&
+    ((!preferredPhoneUIMode && editorInterface.desktopUIMode === "tray") ||
+      preferredPhoneUIMode === "tray"); //zsviczian
+  const isMobileMode = preferredPhoneUIMode === "mobile"; //zsviczian
+  const isTrayModeOrMobile = isTrayMode || isMobileMode; //zsviczian
+  // zsviczian END
+
+  const regionColumnsRef = React.useRef<HTMLDivElement>(null);
+  const toolbarFoldedCount = useToolbarFolding(
+    regionColumnsRef,
+    // the desktop regions (and the toolbar in them) are rendered
+    !isTrayModeOrMobile && // zsviczian -- the tray and mobile render separate toolbars
+      defaultUIEnabled &&
+      !appState.viewModeEnabled &&
+      appState.openDialog?.name !== "elementLinkSelector",
+    stylesPanelMode,
+  );
   const tunnels = useInitializeTunnels();
 
   const spacing = isCompactStylesPanel
@@ -249,33 +281,55 @@ const LayerUI = ({
 
   const minimapUIEnabled = actionManager.isActionEnabled(actionToggleMinimap);
 
+  // editor items of the regions, laid out (and collapsed) together with
+  // host `<Region.Item>`s — see `RegionItemSpec.order` for their positions.
+  // They never collapse unless `extra` says so.
+  const editorItem = (
+    id: string,
+    order: number,
+    content: React.ReactNode,
+    extra?: Partial<RegionItemSpec>,
+  ): RegionItemSpec => ({
+    id: `editor:${id}`,
+    order,
+    content,
+    priority: Infinity,
+    collapse: "rigid",
+    minWidth: 0,
+    minHeight: 0,
+    // the phone layout renders its own editor UI
+    mobile: "hide",
+    seq: -1,
+    ...extra,
+  });
+
   const renderCanvasActions = () => (
     <div style={{ position: "relative" }}>
-      <div className="excalidraw-ui-top-left">
-        {renderTopLeftUI?.(false, appState)}
-        <tunnels.MainMenuTunnel.Out />
-      </div>
+      <RegionCluster
+        area="top-left"
+        className="exc-region-top-left-content"
+        budget="region"
+        floor
+        editorItems={[
+          ...(renderTopLeftUI
+            ? [
+                editorItem(
+                  "host-top-left",
+                  -10,
+                  <div className="exc-region-top-left-host-slot">
+                    {renderTopLeftUI(false, appState)}
+                  </div>,
+                ),
+              ]
+            : []),
+          editorItem("main-menu", 0, <tunnels.MainMenuTunnel.Out />),
+        ]}
+      />
       {renderWelcomeScreen && <tunnels.WelcomeScreenMenuHintTunnel.Out />}
     </div>
   );
 
   const renderSelectedShapeActions = () => {
-    // we want to make sure this doesn't overflow so subtracting the
-    // approximate height of hamburgerMenu + footer
-    let stylesPanelMaxHeight = appState.height - 166;
-    // the minimap sits above the footer, in the way of this column
-    if (minimapUIEnabled && appState.minimapEnabled) {
-      stylesPanelMaxHeight -= MINIMAP_RESERVED_HEIGHT;
-      // ...which, in compact UI, ends with the pen mode button (see below)
-      if (
-        isCompactStylesPanel &&
-        appState.penDetected &&
-        !appState.viewModeEnabled
-      ) {
-        stylesPanelMaxHeight -= PEN_MODE_BUTTON_RESERVED_HEIGHT;
-      }
-    }
-
     return (
       <Section
         heading="selectedShapeActions"
@@ -289,9 +343,6 @@ const LayerUI = ({
             padding={0}
             data-viewport-ui="side"
             data-viewport-ui-name="stylesPanel"
-            style={{
-              maxHeight: `${stylesPanelMaxHeight}px`,
-            }}
           >
             <CompactShapeActions
               appState={appState}
@@ -305,9 +356,6 @@ const LayerUI = ({
           <Island
             className={CLASSES.SHAPE_ACTIONS_MENU}
             padding={2}
-            style={{
-              maxHeight: `${stylesPanelMaxHeight}px`,
-            }}
             data-viewport-ui="side"
             data-viewport-ui-name="stylesPanel"
           >
@@ -323,13 +371,19 @@ const LayerUI = ({
     );
   };
 
-  const renderFixedSideContainer = () => {
+  /**
+   * The editor UI is laid out in 3×3 logical regions (see `.exc-regions` in
+   * styles.scss for the how and why). The top and center regions stack in
+   * three columns; the bottom regions form a separate footer band:
+   *
+   *   top-left     top-center     top-right
+   *   center-left                 center-right
+   *   bottom-left  bottom-center  bottom-right
+   */
+  const renderUIRegions = () => {
     const shouldRenderSelectedShapeActions =
       defaultUIEnabled && showSelectedShapeActions(appState, elements);
 
-    if (appState.viewModeEnabled) {
-      return null;
-    } //zsviczian
     const shouldShowStats =
       defaultUIEnabled &&
       appState.stats.open &&
@@ -337,156 +391,378 @@ const LayerUI = ({
       !appState.viewModeEnabled &&
       appState.openDialog?.name !== "elementLinkSelector";
 
+    const shouldRenderToolbar =
+      defaultUIEnabled &&
+      !appState.viewModeEnabled &&
+      appState.openDialog?.name !== "elementLinkSelector";
+
+    const shouldRenderCanvasActions =
+      defaultUIEnabled || (zoomUIEnabled && app.isNavigationEnabled());
+
+    const shouldRenderMinimap =
+      shouldRenderCanvasActions && minimapUIEnabled && appState.minimapEnabled;
+
     return (
-      <FixedSideContainer
-        side="top"
-        sidepanelOpen={!!appState.openSidebar /*zsviczian*/}
+      <div
+        className={clsx("exc-regions", {
+          "exc-regions--minimap": shouldRenderMinimap,
+        })}
+        style={
+          {
+            // gap between vertically stacked regions, e.g. between the
+            // top-left menu and the styles panel below it
+            "--exc-regions-row-gap": `calc(var(--space-factor) * ${spacing.menuTopGap})`,
+          } as React.CSSProperties
+        }
       >
-        <div className="App-menu App-menu_top">
-          <Stack.Col
-            gap={spacing.menuTopGap}
-            className={clsx("App-menu_top__left")}
-          >
-            {renderCanvasActions()}
-            {defaultUIEnabled && (
-              <div
-                className={clsx("selected-shape-actions-container", {
-                  "selected-shape-actions-container--compact":
-                    isCompactStylesPanel,
-                })}
-              >
-                {shouldRenderSelectedShapeActions &&
-                  renderSelectedShapeActions()}
-              </div>
-            )}
-            {/* in compact UI the pen mode button lives outside the toolbar, as
-                a separate floating button below the compact actions menu
-                (same as we render it on mobile); shown alongside the compact
-                actions island, i.e. when a drawing tool or elements are
-                selected */}
-            {defaultUIEnabled &&
-              isCompactStylesPanel &&
-              !appState.viewModeEnabled &&
-              shouldRenderSelectedShapeActions && (
-                <PenModeButton
-                  checked={appState.penMode}
-                  onChange={() => onPenModeToggle(null)}
-                  title={t("toolBar.penMode")}
-                  isMobile
-                  penDetected={appState.penDetected}
-                />
-              )}
-          </Stack.Col>
-          {defaultUIEnabled &&
-            !appState.viewModeEnabled &&
-            appState.openDialog?.name !== "elementLinkSelector" && (
-              <Section heading="shapes" className="shapes-section">
-                {(heading: React.ReactNode) => (
-                  <div style={{ position: "relative" }}>
-                    {renderWelcomeScreen && (
-                      <tunnels.WelcomeScreenToolbarHintTunnel.Out />
-                    )}
-                    <Stack.Col gap={spacing.toolbarColGap} align="start">
-                      <Stack.Row
-                        gap={spacing.toolbarRowGap}
-                        className={clsx("App-toolbar-container", {
-                          "zen-mode": appState.zenModeEnabled,
-                        })}
-                      >
-                        <Toolbar
-                          app={app}
-                          appState={appState}
-                          setAppState={setAppState}
-                          UIOptions={UIOptions}
-                          onPenModeToggle={onPenModeToggle}
-                          onLockToggle={onLockToggle}
-                          heading={heading}
-                        />
-                        {isCollaborating && (
-                          <Island
-                            style={{
-                              marginLeft: spacing.collabMarginLeft,
-                              alignSelf: "center",
-                              height: "fit-content",
-                            }}
-                          >
-                            <LaserPointerButton
-                              title={t("toolBar.laser")}
-                              checked={
-                                appState.activeTool.type === TOOL_TYPE.laser
-                              }
-                              onChange={() =>
-                                app.setActiveTool({ type: TOOL_TYPE.laser })
-                              }
-                              isMobile
-                            />
-                          </Island>
-                        )}
-                      </Stack.Row>
-                    </Stack.Col>
-                  </div>
-                )}
-              </Section>
-            )}
-          <div
-            className={clsx(
-              "mobile-misc-tools-container zen-mode-transition", //zsviczian
+        <div className="exc-region-columns" ref={regionColumnsRef}>
+          <div className="exc-region-column-left">
+            <div className="exc-region exc-region-top-left">
               {
-                "transition-right": appState.zenModeEnabled,
-                "layer-ui__wrapper__top-right--compact": isCompactStylesPanel,
-              },
-            )}
-            style={ //zsviczian
-              document.body?.classList.contains("mod-rtl")
-                ? {
-                    right: "inherit",
-                    left: "calc(var(--editor-container-padding) * -1)",
-                  }
-                : undefined
-            }
-          >
-            {defaultUIEnabled && appState.collaborators.size > 0 && (
-              <UserList
-                collaborators={appState.collaborators}
-                userToFollow={appProps.userToFollow?.socketId || null}
-                currentUserControls={currentUserControls}
+                !appState.viewModeEnabled &&
+                  renderCanvasActions() /* zsviczian -- hide editing menus in view mode */
+              }
+            </div>
+            <div className="exc-region exc-region-center-left">
+              <RegionCluster
+                area="center-left"
+                budget="column"
+                editorItems={[
+                  ...(!appState.viewModeEnabled &&
+                  shouldRenderSelectedShapeActions // zsviczian -- hide editing controls in view mode
+                    ? [
+                        editorItem(
+                          "styles-panel",
+                          0,
+                          <div
+                            className={clsx(
+                              "selected-shape-actions-container",
+                              {
+                                "selected-shape-actions-container--compact":
+                                  isCompactStylesPanel,
+                              },
+                            )}
+                          >
+                            {renderSelectedShapeActions()}
+                          </div>,
+                          // scrolls (down to this height) instead of
+                          // collapsing
+                          {
+                            minHeight: 120,
+                            className: "exc-region-item--self-scrolling",
+                          },
+                        ),
+                      ]
+                    : []),
+                  // in compact UI the pen mode button lives outside the
+                  // toolbar, as a separate floating button below the compact
+                  // actions menu (same as we render it on mobile); shown
+                  // alongside the compact actions island, i.e. when a
+                  // drawing tool or elements are selected
+                  ...(isCompactStylesPanel &&
+                  !appState.viewModeEnabled &&
+                  shouldRenderSelectedShapeActions
+                    ? [
+                        editorItem(
+                          "pen-mode",
+                          1,
+                          <PenModeButton
+                            checked={appState.penMode}
+                            onChange={() => onPenModeToggle(null)}
+                            title={t("toolBar.penMode")}
+                            isMobile
+                            penDetected={appState.penDetected}
+                          />,
+                          { className: "exc-region-item--pen-mode" },
+                        ),
+                      ]
+                    : []),
+                ]}
               />
-            )}
-            {!appState.viewModeEnabled && //zsviczian
-              renderTopRightUI?.(
-              isMobileMode, //zsviczian editorInterface.formFactor === "phone",
-              appState,
-            )}
-            {!appState.viewModeEnabled &&
-              appState.openDialog?.name !== "elementLinkSelector" &&
-              // hide button when sidebar docked
-              (!isSidebarDocked ||
-                appState.openSidebar?.name !== DEFAULT_SIDEBAR.name) && (
-                <tunnels.DefaultSidebarTriggerTunnel.Out />
+            </div>
+          </div>
+          <div className="exc-region-column-center">
+            <div className="exc-region-top-center">
+              {shouldRenderToolbar && (
+                <Section heading="shapes">
+                  {(heading: React.ReactNode) => (
+                    <div style={{ position: "relative" }}>
+                      {renderWelcomeScreen && (
+                        <tunnels.WelcomeScreenToolbarHintTunnel.Out />
+                      )}
+                      <Stack.Col gap={spacing.toolbarColGap} align="start">
+                        <Stack.Row
+                          gap={spacing.toolbarRowGap}
+                          className={clsx("App-toolbar-container", {
+                            "zen-mode": appState.zenModeEnabled,
+                          })}
+                        >
+                          <Toolbar
+                            app={app}
+                            appState={appState}
+                            setAppState={setAppState}
+                            UIOptions={UIOptions}
+                            onPenModeToggle={onPenModeToggle}
+                            onLockToggle={onLockToggle}
+                            heading={heading}
+                            foldedCount={toolbarFoldedCount}
+                          />
+                          {isCollaborating && (
+                            <Island
+                              style={{
+                                marginLeft: spacing.collabMarginLeft,
+                                alignSelf: "center",
+                                height: "fit-content",
+                              }}
+                            >
+                              <LaserPointerButton
+                                title={t("toolBar.laser")}
+                                checked={
+                                  appState.activeTool.type === TOOL_TYPE.laser
+                                }
+                                onChange={() =>
+                                  app.setActiveTool({ type: TOOL_TYPE.laser })
+                                }
+                                isMobile
+                              />
+                            </Island>
+                          )}
+                        </Stack.Row>
+                      </Stack.Col>
+                    </div>
+                  )}
+                </Section>
               )}
-            {shouldShowStats && (
-              <Stats
-                app={app}
-                onClose={() => {
-                  actionManager.executeAction(actionToggleStats);
-                }}
-                renderCustomStats={renderCustomStats}
+            </div>
+          </div>
+          <div className="exc-region-column-right">
+            <div
+              className={clsx(
+                "exc-region exc-region-top-right zen-mode-transition",
+                {
+                  "transition-right": appState.zenModeEnabled,
+                  "exc-region-top-right--compact": isCompactStylesPanel,
+                },
+              )}
+            >
+              <RegionCluster
+                area="top-right"
+                className="exc-region-top-right-content"
+                budget="region"
+                floor
+                editorItems={[
+                  ...(defaultUIEnabled && appState.collaborators.size > 0
+                    ? [
+                        editorItem(
+                          "user-list",
+                          0,
+                          <UserList
+                            collaborators={appState.collaborators}
+                            userToFollow={
+                              appProps.userToFollow?.socketId || null
+                            }
+                            currentUserControls={currentUserControls}
+                          />,
+                          // collapses avatars into a "+N" pill as its
+                          // width shrinks
+                          {
+                            collapse: "shrink",
+                            minWidth: getUserListMinWidth(
+                              appState.collaborators,
+                            ),
+                          },
+                        ),
+                      ]
+                    : []),
+                  ...(!appState.viewModeEnabled && renderTopRightUI // zsviczian -- hide host editing controls in view mode
+                    ? [
+                        editorItem(
+                          "host-top-right",
+                          10,
+                          <div className="exc-region-top-right-host-slot">
+                            {
+                              renderTopRightUI(
+                                false,
+                                appState,
+                              ) /* zsviczian -- actual mobile uses MobileMenu */
+                            }
+                          </div>,
+                        ),
+                      ]
+                    : []),
+                  ...(!appState.viewModeEnabled &&
+                  appState.openDialog?.name !== "elementLinkSelector" &&
+                  // hide button when sidebar docked
+                  (!isSidebarDocked ||
+                    appState.openSidebar?.name !== DEFAULT_SIDEBAR.name)
+                    ? [
+                        editorItem(
+                          "sidebar-trigger",
+                          100,
+                          <tunnels.DefaultSidebarTriggerTunnel.Out />,
+                        ),
+                      ]
+                    : []),
+                ]}
               />
-            )}
+            </div>
+            <div className="exc-region exc-region-center-right">
+              <RegionCluster
+                area="center-right"
+                budget="column"
+                editorItems={
+                  shouldShowStats
+                    ? [
+                        editorItem(
+                          "stats",
+                          0,
+                          <Stats
+                            app={app}
+                            onClose={() => {
+                              actionManager.executeAction(actionToggleStats);
+                            }}
+                            renderCustomStats={renderCustomStats}
+                          />,
+                          // scrolls (down to this height) instead of
+                          // collapsing
+                          {
+                            minHeight: 120,
+                            className: "exc-region-item--self-scrolling",
+                          },
+                        ),
+                      ]
+                    : []
+                }
+              />
+            </div>
           </div>
         </div>
-      </FixedSideContainer>
+
+        <footer className="exc-region-bottom">
+          <div className="exc-region exc-region-bottom-left">
+            {shouldRenderMinimap && (
+              <Minimap
+                className={clsx("zen-mode-transition", {
+                  "transition-bottom": appState.zenModeEnabled,
+                })}
+              />
+            )}
+            <RegionCluster
+              area="bottom-left"
+              budget="band"
+              className="exc-region-row"
+              editorItems={
+                shouldRenderCanvasActions
+                  ? [
+                      editorItem(
+                        "canvas-actions",
+                        0,
+                        <Section heading="canvasActions">
+                          {(zoomUIEnabled || minimapUIEnabled) &&
+                            app.isNavigationEnabled() && (
+                              <ZoomActions
+                                actionManager={actionManager}
+                                zoomUIEnabled={zoomUIEnabled}
+                                minimapUIEnabled={minimapUIEnabled}
+                                zenModeEnabled={appState.zenModeEnabled}
+                              />
+                            )}
+                          {defaultUIEnabled && !appState.viewModeEnabled && (
+                            <UndoRedoActions
+                              renderAction={actionManager.renderAction}
+                              className={clsx("zen-mode-transition", {
+                                "transition-bottom": appState.zenModeEnabled,
+                              })}
+                            />
+                          )}
+                        </Section>,
+                      ),
+                    ]
+                  : []
+              }
+            />
+          </div>
+          <div className="exc-region-bottom-center">
+            <tunnels.FooterCenterTunnel.Out />
+          </div>
+          <div
+            className={clsx(
+              "exc-region exc-region-bottom-right zen-mode-transition",
+              {
+                "transition-right": appState.zenModeEnabled,
+              },
+            )}
+          >
+            <RegionCluster
+              area="bottom-right"
+              budget="band"
+              className="exc-region-row"
+              editorItems={
+                defaultUIEnabled || renderWelcomeScreen
+                  ? [
+                      editorItem(
+                        "help",
+                        100,
+                        <div style={{ position: "relative" }}>
+                          {renderWelcomeScreen && (
+                            <tunnels.WelcomeScreenHelpHintTunnel.Out />
+                          )}
+                          {defaultUIEnabled && (
+                            <HelpButton
+                              onClick={() =>
+                                actionManager.executeAction(actionShortcuts)
+                              }
+                            />
+                          )}
+                        </div>,
+                      ),
+                    ]
+                  : []
+              }
+            />
+          </div>
+        </footer>
+
+        {(appState.toast ||
+          (scrollBackToContentUIEnabled && appState.scrolledOutside) ||
+          appProps.viewportStatusFrame?.label) && (
+          <FloatingStatusStack>
+            {toast /* zsviczian -- shared with the tray and mobile */}
+            {!appState.toast &&
+              scrollBackToContentUIEnabled &&
+              appState.scrolledOutside && (
+                <button
+                  type="button"
+                  className="scroll-back-to-content"
+                  onClick={() => {
+                    setAppState((appState) => ({
+                      ...getScrollToContentState(elements, appState),
+                    }));
+                  }}
+                >
+                  {t("buttons.scrollBackToContent")}
+                </button>
+              )}
+            {appProps.viewportStatusFrame?.label && (
+              <ViewportStatusBadge
+                label={appProps.viewportStatusFrame.label}
+                border={appProps.viewportStatusFrame.border}
+              />
+            )}
+          </FloatingStatusStack>
+        )}
+
+        {/* pinned to the UI area rather than docked into a region, so that it
+            doesn't fade out with the bottom-right region in zen mode */}
+        {defaultUIEnabled && (
+          <ExitZenModeButton
+            actionManager={actionManager}
+            showExitZenModeBtn={showExitZenModeBtn}
+          />
+        )}
+      </div>
     );
   };
-
-  const preferredPhoneUIMode =
-    editorInterface.formFactor === "phone" ? getPreferredUIMode("phone") : null; //zsviczian
-  const isTrayMode =
-    !(appState.viewModeEnabled || appState.zenModeEnabled) &&
-    ((!preferredPhoneUIMode && editorInterface.desktopUIMode === "tray") ||
-      preferredPhoneUIMode === "tray"); //zsviczian
-  const isMobileMode = preferredPhoneUIMode === "mobile"; //zsviczian
-  const isTrayModeOrMobile = isTrayMode || isMobileMode; //zsviczian
 
   const renderSidebars = () => {
     if (!defaultUIEnabled) {
@@ -501,7 +777,7 @@ const LayerUI = ({
             "sidebar",
             `toggleDock (${docked ? "dock" : "undock"})`,
             `(${
-              isMobileMode ? "mobile" : "desktop" //zsviczian was editorInterface.formFactor === "phone"
+              isMobileMode ? "mobile" : "desktop" // zsviczian -- actual host mobile layout
             })`,
           );
         }}
@@ -551,7 +827,7 @@ const LayerUI = ({
                   "sidebar",
                   `${DEFAULT_SIDEBAR.name} (open)`,
                   `button (${
-                    isMobileMode //zsviczian was editorInterface.formFactor === "phone"
+                    isMobileMode // zsviczian -- actual host mobile layout
                       ? "mobile"
                       : "desktop"
                   })`,
@@ -692,9 +968,10 @@ const LayerUI = ({
           UIOptions={UIOptions}
         />
       )}
-      {isMobileMode && ( //zsviczian was editorInterface.formFactor === "phone"
+      {isMobileMode && ( // zsviczian -- honor the host phone preference
         <MobileMenu
-          actionToast={actionToast} // zsviczian -- expose paste splitting in this layout
+          actionToast={actionToast} // zsviczian -- expose the paste split action
+          renderCustomStats={renderCustomStats} // zsviczian -- mobile stats
           app={app}
           appState={appState}
           elements={elements}
@@ -711,8 +988,7 @@ const LayerUI = ({
           scrollBackToContentUIEnabled={scrollBackToContentUIEnabled}
         />
       )}
-
-      {!isTrayModeOrMobile && ( //zsviczian changed from !device.editor.isMobile
+      {!isTrayModeOrMobile && ( // zsviczian -- use regions for full and compact layouts
         <>
           {appProps.viewportStatusFrame?.border && (
             <ViewportStatusBorder
@@ -722,60 +998,33 @@ const LayerUI = ({
                   ? {
                       // flush against the sidebar's own visible edge, not
                       // just the --right-sidebar-width column it reserves
-                      // (which includes the sidebar's own outer margin)
-                      right: `calc(var(--right-sidebar-width) - var(--space-factor) * 2)`,
+                      // (which includes the sidebar's own outer margin).
+                      // Logical: the sidebar docks on the left in RTL.
+                      insetInlineEnd: `calc(var(--right-sidebar-width) - var(--space-factor) * 2)`,
                     }
                   : undefined
               }
             />
           )}
           <div
-            className="layer-ui__wrapper"
-//            style={ //zsviczian remove (calc(100% - var(--right-sidebar-width))
-//              isSidebarDockedAndFits
-//                ? { width: `calc(100% - var(--right-sidebar-width))` }
-//                : {}
-//            }
+            className={clsx("layer-ui__wrapper", {
+              "layer-ui__wrapper--sidebar-docked": isSidebarDockedAndFits,
+            })}
+            style={
+              isSidebarDockedAndFits
+                ? {
+                    // flush against the sidebar's visible edge (like the
+                    // canvas underneath), not the --right-sidebar-width
+                    // column it reserves — the 8px difference is the
+                    // sidebar's own outer margin, which would otherwise be
+                    // a dead gap between the UI area and the sidebar
+                    width: `calc(100% - (var(--right-sidebar-width) - var(--space-factor) * 2))`,
+                  }
+                : {}
+            }
           >
             {renderWelcomeScreen && <tunnels.WelcomeScreenCenterTunnel.Out />}
-            {renderFixedSideContainer()}
-            <Footer
-              appState={appState}
-              actionManager={actionManager}
-              showExitZenModeBtn={showExitZenModeBtn}
-              renderWelcomeScreen={renderWelcomeScreen}
-              defaultUIEnabled={defaultUIEnabled}
-              zoomUIEnabled={zoomUIEnabled}
-              minimapUIEnabled={minimapUIEnabled}
-            />
-            {(appState.toast ||
-              (scrollBackToContentUIEnabled && appState.scrolledOutside) ||
-              appProps.viewportStatusFrame?.label) && (
-              <div className="floating-status-stack">
-                {toast}
-                {!appState.toast &&
-                  scrollBackToContentUIEnabled &&
-                  appState.scrolledOutside && (
-                    <button
-                      type="button"
-                      className="scroll-back-to-content"
-                      onClick={() => {
-                        setAppState((appState) => ({
-                          ...getScrollToContentState(elements, appState),
-                        }));
-                      }}
-                    >
-                      {t("buttons.scrollBackToContent")}
-                    </button>
-                  )}
-                {appProps.viewportStatusFrame?.label && (
-                  <ViewportStatusBadge
-                    label={appProps.viewportStatusFrame.label}
-                    border={appProps.viewportStatusFrame.border}
-                  />
-                )}
-              </div>
-            )}
+            {renderUIRegions()}
           </div>
           {renderSidebars()}
         </>
@@ -799,7 +1048,7 @@ const stripIrrelevantAppStateProps = (appState: AppState): UIAppState => {
     cursorButton,
     scrollX,
     scrollY,
-    //zoom, //zsviczian
+    // zoom, // zsviczian -- the Obsidian host toolbar observes zoom
     shouldCacheIgnoreZoom,
     snapLines,
     originSnapOffset,

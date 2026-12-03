@@ -15,6 +15,8 @@ export async function verifyMinimap(page) {
     });
   });
   const evidence = [];
+  const root = page.locator("#root");
+  const originalWidth = await root.evaluate((el) => el.style.width);
   try {
     for (const mode of ["full", "compact", "tray"]) {
       await page.evaluate((mode) => {
@@ -135,10 +137,46 @@ export async function verifyMinimap(page) {
         escape: true,
       });
     }
-  } finally {
+    // zsviczian -- PR #503: this artifact also runs without Obsidian's CSS
+    // spacing tokens. The region must fill its host and fold as it shrinks.
     await page.evaluate(() => {
       window.__minimapMode = "full";
       window.__testAPI.setDesktopUIMode("full");
+    });
+    await page.waitForFunction(() => {
+      const toolbar = document.querySelector(
+        "#root .exc-region-top-center .App-toolbar-container",
+      );
+      const editor = toolbar?.closest(".excalidraw");
+      if (!editor) {
+        return false;
+      }
+      const toolbarBounds = toolbar.getBoundingClientRect();
+      const editorBounds = editor.getBoundingClientRect();
+      const toolbarCenter = toolbarBounds.x + toolbarBounds.width / 2;
+      const editorCenter = editorBounds.x + editorBounds.width / 2;
+      return Math.abs(toolbarCenter - editorCenter) < 2;
+    });
+    await root.evaluate((el) => {
+      el.style.width = "400px";
+    });
+    const eraser = root.getByTestId("toolbar-eraser");
+    await eraser.waitFor({ state: "detached" });
+    await root.getByRole("button", { name: "More tools", exact: true }).click();
+    await page.getByTestId("toolbar-eraser").click();
+    await page.waitForFunction(
+      () => window.__testAPI.getAppState().activeTool.type === "eraser",
+    );
+    evidence[0].centeredToolbar = true;
+    evidence[0].foldedToolReachable = true;
+  } finally {
+    await root.evaluate((el, width) => {
+      el.style.width = width;
+    }, originalWidth);
+    await page.evaluate(() => {
+      window.__minimapMode = "full";
+      window.__testAPI.setDesktopUIMode("full");
+      window.__testAPI.setActiveTool({ type: "selection" });
       window.__testAPI.updateScene({
         appState: { minimapEnabled: false },
         captureUpdate: "NEVER",

@@ -25,7 +25,7 @@ import {
   updateBoundPoint,
 } from "@excalidraw/element";
 
-import type { Store } from "@excalidraw/element";
+import type { Store } from "@excalidraw/history";
 
 import type { GlobalPoint, LocalPoint } from "@excalidraw/math";
 

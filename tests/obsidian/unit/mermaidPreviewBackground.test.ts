@@ -5,17 +5,22 @@
  */
 import { afterEach, expect, it, vi } from "vitest";
 
-import { exportScene } from "@excalidraw/utils";
+import { exportScene } from "../../../packages/excalidraw/scene/export";
 
 import {
   convertMermaidToExcalidraw,
   resetPreview,
 } from "../../../packages/excalidraw/components/TTDDialog/common";
 
-vi.mock("@excalidraw/utils", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@excalidraw/utils")>()),
-  exportScene: vi.fn(),
-}));
+vi.mock(
+  "../../../packages/excalidraw/scene/export",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("../../../packages/excalidraw/scene/export")
+    >()),
+    exportScene: vi.fn(),
+  }),
+);
 
 afterEach(() => {
   vi.resetAllMocks();

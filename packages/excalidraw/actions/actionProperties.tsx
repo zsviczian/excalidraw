@@ -73,7 +73,6 @@ import {
 import {
   updateElbowArrowPoints,
   updateElbowArrowRoute,
-  CaptureUpdateAction,
   toggleLinePolygonState,
 } from "@excalidraw/element";
 
@@ -81,6 +80,11 @@ import {
   deriveStylesPanelMode,
   isFontMetadataAvailable,
 } from "@excalidraw/common";
+
+import {
+  CaptureUpdateAction,
+  type CaptureUpdateActionType,
+} from "@excalidraw/history";
 
 import type { FontFamily } from "@excalidraw/common";
 
@@ -105,8 +109,6 @@ import type {
 } from "@excalidraw/element/types";
 
 import type { ElementUpdate, Scene } from "@excalidraw/element";
-
-import type { CaptureUpdateActionType } from "@excalidraw/element";
 
 import { trackEvent } from "../analytics";
 import { RadioSelection } from "../components/RadioSelection";

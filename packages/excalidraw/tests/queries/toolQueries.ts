@@ -1,6 +1,6 @@
 import { queries, buildQueries } from "@testing-library/react";
 
-import type { ToolType } from "@excalidraw/excalidraw/types";
+import type { ToolType } from "../../types";
 
 const _getAllByToolName = (container: HTMLElement, tool: ToolType | "lock") => {
   const toolTitle = tool; // zsviczian -- #477 test IDs use semantic tool names, including Mermaid

@@ -4,12 +4,6 @@
 
 import { MIME_TYPES, SVG_NS } from "@excalidraw/common";
 
-import type {
-  AppClassProperties,
-  DataURL,
-  BinaryFiles,
-} from "@excalidraw/excalidraw/types";
-
 import { getRenderEnvironment } from "./renderEnvironment";
 import { isInitializedImageElement } from "./typeChecks";
 
@@ -18,6 +12,7 @@ import type {
   FileId,
   InitializedExcalidrawImageElement,
 } from "./types";
+import type { DataURL, BinaryFiles, ImageCache } from "./types";
 
 //zsviczian: added promise.cancel to handle the case when ExcalidrawView is terminated before the image is loaded, leading to a memory leak.
 export const loadHTMLImageElement = (
@@ -64,7 +59,7 @@ export const updateImageCache = async ({
 }: {
   fileIds: FileId[];
   files: BinaryFiles;
-  imageCache: AppClassProperties["imageCache"];
+  imageCache: ImageCache;
   /** creates images in the owner window so cross-document scenes keep
    * runtime ownership of their HTMLImageElements */
   createImage?: () => HTMLImageElement;

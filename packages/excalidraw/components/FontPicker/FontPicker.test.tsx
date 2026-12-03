@@ -1,12 +1,9 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import React from "react";
 
-import { FONT_FAMILY, FONT_TOP_PICKS_SLOTS, KEYS } from "@excalidraw/common";
-import {
-  CaptureUpdateAction,
-  Scene,
-  updateStickyNoteLayout,
-} from "@excalidraw/element";
+import { FONT_FAMILY, FONT_TOP_PICKS_SLOTS, KEYS } from "@excalidraw/common"; // zsviczian -- fork font picks
+import { Scene, updateStickyNoteLayout } from "@excalidraw/element";
+import { CaptureUpdateAction } from "@excalidraw/history";
 
 import type { FontMetadata } from "@excalidraw/common";
 import type {

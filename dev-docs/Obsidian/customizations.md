@@ -366,6 +366,11 @@ Do not delete the bridge just because upstream offers a portal container: the co
 <a id="obs-022"></a>
 ## OBS-022 — Tray layout and host device/UI preferences
 
+PR #503 adopts upstream full and compact regions. The phone library button joins
+the wrapping Obsidian actions, pinned scripts and pen controls, so it remains
+on the first row when the button list wraps. Each row is centered within the
+group. See the [merge review](pr-503-merge-review.md).
+
 PR #497 exposes the same clickable paste split action above the compact, full, tray and mobile toolbars using the existing layout owners. See [merge review](pr-497-merge-review.md).
 
 **PR #483 (2026-11-13):** Upstream flex-based ZoomActions replaces the old trayMode prop/Stack wrappers. TrayMenu now owns the class and right-hand minimap; isFullPanelMode plus compact protects host layout choices. Keep the tray and existing public layout APIs. See [merge review](pr-483-merge-review.md).
@@ -734,3 +739,7 @@ Plugin PR #3064 CI exposed one synthetic text fringe pixel changing from 204 to 
 ## Fractional paste fixture in Linux CI — OBS-019/033
 
 Plugin PR #3064 run 44891234165 passed the corrected glyph comparison, then exposed a platform-dependent paste fixture: Linux measured a legitimate natural text width of 195px. The test now pastes a glyph at 400px so its width exceeds the 200.46px container limit, and requires exactly that fractional limit. This strengthens the precision assertion without assuming system-font metrics. All 38 production/development browser cases and focused lint/format pass; the hosted rerun remains pending. Production text code, artifacts, versions and public/serialized contracts are unchanged. Existing Windows native keyboard evidence remains applicable; this test-only correction does not require a new device workflow.
+
+## PR #503 editor regions and pnpm (OBS-002/003/004/007/008/020/021/022/024/033/035)
+
+[PR #503](pr-503-merge-review.md) moves full and compact layout ownership into upstream regions and gives the host action rail a scoped style inside the region. Tray and mobile maintain their host controls, image menu, actionable toast and stats. New region observers use the editor's owning window. The package keeps the two build outputs, the private React and lazy Mermaid boundaries, and the published type-only element history paths. The current lockfile is [pnpm-lock.yaml](../../pnpm-lock.yaml). The reviewed retirements remove the obsolete desktop LayerUI selector overrides, the upstream-deleted Node sample, replaced base TypeScript paths and legacy lockfiles.

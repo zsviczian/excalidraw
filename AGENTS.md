@@ -81,7 +81,7 @@ The standard ESM package and the Obsidian artifact are related but distinct outp
 Run from `packages/excalidraw`:
 
 ```bash
-yarn build:obsidian
+pnpm build:obsidian
 ```
 
 The command must emit exactly the consumer-facing JavaScript and CSS modes under `packages/excalidraw/dist/obsidian/`:
@@ -102,17 +102,17 @@ Runtime requirements:
 - Mermaid stays external and is loaded lazily through `getSharedMermaidInstance()` and Excalidraw Extras.
 - Required assets work offline. Assistant UI fonts are bundled. Lazy CJK subsets are the intentional exception.
 
-`yarn prepack` must continue to include both the normal ESM outputs/types and the four Obsidian files in the npm tarball.
+`pnpm run prepack` must continue to include both the normal ESM outputs/types and the four Obsidian files in the npm tarball.
 
 ### Maintainer-Coordinated Package Release
 
-Do not use the monorepo-root `yarn release` workflow for an Obsidian-fork-only release. That script rewrites and publishes the upstream package set (`common`, `fractional-indexing`, `math`, `element`, and `excalidraw`), not only `@zsviczian/excalidraw`.
+Do not use the monorepo-root `pnpm release` workflow for an Obsidian-fork-only release. That script rewrites and publishes the upstream package set (`common`, `fractional-indexing`, `math`, `element`, and `excalidraw`), not only `@zsviczian/excalidraw`.
 
 When the maintainer explicitly requests a fork package release:
 
 1. Commit the implementation checkpoint before changing the package version.
 2. Bump only `packages/excalidraw/package.json` in a separate release checkpoint.
-3. Run the package-local `yarn prepack` so both ESM/types and Obsidian artifacts are rebuilt.
+3. Run the package-local `pnpm run prepack` so both ESM/types and Obsidian artifacts are rebuilt.
 4. Create and inspect the package-local npm tarball. Verify its version, generated host declarations and protocol exports, and all four `dist/obsidian` artifacts.
 5. Publish only `@zsviczian/excalidraw`.
 6. In the plugin repository, update the exact dependency, run `npm install`, build, and smoke-test against the published artifact before committing the consumer handoff.
@@ -202,18 +202,18 @@ must retain the safe path as the default.
 
 ## Validation
 
-Use Node.js 22 or newer and Yarn. If `yarn` invokes a different Node installation through Corepack, fix the toolchain before attributing the failure to source code.
+Use Node.js 22 or newer and pnpm. If `pnpm` invokes a different Node installation through Corepack, fix the toolchain before attributing the failure to source code.
 
 After every Obsidian component or packaging source change, run immediately:
 
 ```bash
-yarn build:obsidian
+pnpm build:obsidian
 ```
 
 Also run the most relevant focused tests, formatting/lint checks, and:
 
 ```bash
-yarn test:typecheck
+pnpm test:typecheck
 ```
 
 Host-boundary unit tests must run without Obsidian or the plugin. Configure small structural fake adapters and cover standalone defaults or required-service errors, capability forwarding, protocol rejection, idempotent disposal, and protection against a stale disposer clearing a newer registration. Plugin-dependent behavior belongs in the cross-repository integration pass, not in these unit tests.
@@ -260,7 +260,7 @@ When uncertain, choose the solution that:
 
 - Choose validation from the actual behavioral delta before launching a runner, and state the risk and smallest sufficient checks. An "upstream merge" label alone never requires full profiles. When upstream adopts executable code already present in the fork and the resolution only removes its fingerprint/comments, treat it as mechanical: compare both parents, maintain the inventory and run required builds; do not run full portable/native suites. Escalate only for a concrete broad or unresolved behavioral risk, or explicit release acceptance. Preserve unrelated failures without expanding a mechanical task to investigate them. A maintainer's instruction to limit or stop testing takes precedence.
 - Every behavior-changing feature, fix or refactor must add or extend fork-owned executable tests for the intended customization and affected upstream workflows. For fixes, retain a failing-before/passing-after reproduction. Preserve existing assertions and assess unexpected deviations individually; do not bless snapshots or rewrite upstream tests to make a fork-specific expectation pass.
-- For behavior changes, run affected focused tests, lint/type checks and the required Obsidian build at each implementation checkpoint. Use `yarn test:obsidian:coverage`, `yarn test:obsidian:types`, both package builds, `yarn test:obsidian:package` and `yarn test:obsidian:browser` as appropriate to the selected risk, as documented in `tests/obsidian/README.md`; the full set is required for broad/uncertain changes and coordinated release acceptance. Update the relevant OBS contracts, test mappings and reviewed inventory in the same change.
+- For behavior changes, run affected focused tests, lint/type checks and the required Obsidian build at each implementation checkpoint. Use `pnpm test:obsidian:coverage`, `pnpm test:obsidian:types`, both package builds, `pnpm test:obsidian:package` and `pnpm test:obsidian:browser` as appropriate to the selected risk, as documented in `tests/obsidian/README.md`; the full set is required for broad/uncertain changes and coordinated release acceptance. Update the relevant OBS contracts, test mappings and reviewed inventory in the same change.
 - For changes affecting actual Obsidian editing, assets, host adapters, window ownership/lifecycle or packaging, select the affected native scenarios. Use the complete `npm run test:native` profile when impact is broad or unresolved, for a coordinated release, or when validating a new Obsidian release/alpha. Merely touching one of those areas does not require the complete profile. The coordinator builds current selected sources and verifies artifacts in its repository-local vault. Required repeat counts belong to the explicit acceptance plan.
 - Fork source/browser/package CI runs on pull requests and pushes to `master`; actual Obsidian native tests are manually invoked or dispatched through the plugin's isolated runner. They do not execute in the shipped component. Record exact tested revisions, commands, artifacts and unavailable environments; a unit/browser pass is not native integration evidence.
 - Documentation-only or demonstrably mechanical edits need relevant inventory/documentation checks, not invented behavior tests. Preserve failed evidence and distinguish discovery from coverage.

@@ -15,7 +15,7 @@ import type { RenderEnvironment } from "@excalidraw/element";
 import type { ExcalidrawTextElement } from "@excalidraw/element/types";
 
 import { Excalidraw, convertToExcalidrawElements } from "../index";
-import { useApp } from "../components/App";
+import { useApp } from "../components/App.context";
 import { actionAlignTop } from "../actions/actionAlign";
 import { actionChangeArrowType } from "../actions/actionProperties";
 

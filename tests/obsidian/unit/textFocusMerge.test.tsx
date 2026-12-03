@@ -16,11 +16,11 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Excalidraw } from "@excalidraw/excalidraw";
 import { FONT_FAMILY } from "@excalidraw/common";
 import {
-  CaptureUpdateAction,
   newElementWith,
   newTextElement,
   syncInvalidIndices,
 } from "@excalidraw/element";
+import { CaptureUpdateAction } from "@excalidraw/history";
 import {
   configureObsidianExcalidrawHost,
   OBSIDIAN_EXCALIDRAW_HOST_PROTOCOL_VERSION,

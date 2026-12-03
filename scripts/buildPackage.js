@@ -56,6 +56,16 @@ const precompile = (source, sourcePath) => {
   });
 };
 
+// zsviczian START -- the published fork embeds workspace source packages.
+// Publishing this package does not publish matching @excalidraw workspace
+// packages, especially history, so a clean npm consumer cannot resolve them.
+const workspaceAliases = Object.fromEntries(
+  ["common", "element", "fractional-indexing", "history", "laser-pointer", "math", "utils"].map(
+    (name) => [`@excalidraw/${name}`, path.resolve(__dirname, `../packages/${name}/src`)],
+  ),
+);
+// zsviczian END
+
 // excludes all external dependencies and bundles only the source code
 const getConfig = (outdir) => ({
   outdir,
@@ -71,15 +81,10 @@ const getConfig = (outdir) => ({
   target: "es2020",
   assetNames: "[dir]/[name]",
   chunkNames: "[dir]/[name]-[hash]",
-  alias: {
-    "@excalidraw/utils": path.resolve(__dirname, "../packages/utils/src"),
-  },
-  external: [
-    "@excalidraw/common",
-    "@excalidraw/element",
-    "@excalidraw/math",
-    "@excalidraw/fractional-indexing",
-  ],
+  // zsviczian START -- bundle the local source graph; published dependencies remain external.
+  alias: workspaceAliases,
+  // external: ["@excalidraw/common", "@excalidraw/element", "@excalidraw/history", "@excalidraw/math", "@excalidraw/fractional-indexing"],
+  // zsviczian END
   loader: {
     ".woff2": "file",
   },

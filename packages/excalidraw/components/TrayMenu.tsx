@@ -115,7 +115,7 @@ export const TrayMenu = ({
                   className="tray-misc-tools-container"
                   style={
                     //zsviczian
-                    document.body?.classList.contains("mod-rtl")
+                    app.ownerDocument.body?.classList.contains("mod-rtl")
                       ? {
                           right: "inherit",
                           left: "calc(var(--editor-container-padding) * -1)",
@@ -138,7 +138,7 @@ export const TrayMenu = ({
           )}
         </Section>
         <div //zsviczian
-          className={clsx("layer-ui__wrapper__top-right zen-mode-transition", {
+          className={clsx("obsidian-mobile-stats zen-mode-transition", {
             "transition-right": appState.zenModeEnabled,
           })}
           style={{

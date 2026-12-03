@@ -1,4 +1,4 @@
-import { CaptureUpdateAction } from "@excalidraw/element";
+import { CaptureUpdateAction } from "@excalidraw/history";
 import { deriveStylesPanelMode } from "@excalidraw/common"; // zsviczian -- compact is also supported alongside full/tray, PR #483
 
 import { IconButton } from "../components/IconButton";

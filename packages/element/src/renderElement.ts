@@ -35,19 +35,7 @@ import {
   DEFAULT_ZOOM,
 } from "@excalidraw/common";
 
-import type {
-  AppState,
-  StaticCanvasAppState,
-  Zoom,
-  InteractiveCanvasAppState,
-  ElementRenderOverrides,
-} from "@excalidraw/excalidraw/types";
-
-import type {
-  StaticCanvasRenderConfig,
-  RenderableElementsMap,
-  InteractiveCanvasRenderConfig,
-} from "@excalidraw/excalidraw/scene/types";
+import type { Zoom } from "@excalidraw/common";
 
 import { getCreatePath, getRenderEnvironment } from "./renderEnvironment";
 
@@ -55,12 +43,11 @@ import { getElementAbsoluteCoords, getElementBounds } from "./bounds";
 import { getUncroppedImageElement } from "./cropElement";
 import { LinearElementEditor } from "./linearElementEditor";
 import {
-  getBoundTextElement,
   getContainerCoords,
-  getContainerElement,
   getBoundTextMaxHeight,
   getBoundTextMaxWidth,
 } from "./textElement";
+import { getBoundTextElement, getContainerElement } from "./boundText";
 import { getLineHeightInPx } from "./textMeasurements";
 import {
   isTextElement,
@@ -85,11 +72,12 @@ import {
   type StickyNotePathCommand,
 } from "./stickyNote";
 
+import { elementWithCanvasCache } from "./renderCache";
+
 import type { RenderEnvironment } from "./renderEnvironment";
 
 import type {
   ExcalidrawElement,
-  ExcalidrawTextElement,
   NonDeleted,
   NonDeletedExcalidrawElement,
   ExcalidrawFreeDrawElement,
@@ -100,6 +88,13 @@ import type {
 } from "./types";
 
 import type { RoughCanvas } from "roughjs/bin/canvas";
+import type { ElementsState } from "./types";
+import type {
+  ElementRenderOverrides,
+  StaticCanvasRenderConfig,
+  RenderableElementsMap,
+} from "./types";
+import type { ExcalidrawElementWithCanvas } from "./renderCache";
 
 const isPendingImageElement = (
   element: ExcalidrawElement,
@@ -210,21 +205,6 @@ export const resolveElementRenderState = (
   return { opacity, offset: offset ?? ZERO_RENDER_OFFSET };
 };
 
-export interface ExcalidrawElementWithCanvas {
-  element: ExcalidrawElement | ExcalidrawTextElement;
-  canvas: HTMLCanvasElement;
-  theme: AppState["theme"];
-  scale: number;
-  /** backing-store scale the bitmap was rasterized at, see StaticCanvasRenderConfig["scale"] */
-  deviceScale: number;
-  environment: RenderEnvironment;
-  zoomValue: AppState["zoom"]["value"];
-  canvasOffsetX: number;
-  canvasOffsetY: number;
-  imageCrop: ExcalidrawImageElement["crop"] | null;
-  containingFrameOpacity: number;
-}
-
 const cappedElementCanvasSize = (
   element: NonDeletedExcalidrawElement,
   elementsMap: ElementsMap,
@@ -287,7 +267,7 @@ const generateElementCanvas = (
   elementsMap: NonDeletedSceneElementsMap,
   zoom: Zoom,
   renderConfig: StaticCanvasRenderConfig,
-  appState: StaticCanvasAppState | InteractiveCanvasAppState,
+  appState: Pick<ElementsState, "theme">,
 ): ExcalidrawElementWithCanvas | null => {
   const environment = getRenderEnvironment(renderConfig.renderEnvironment);
   const canvas = environment.createCanvas();
@@ -763,16 +743,11 @@ const drawElementOnCanvas = (
   }
 };
 
-export const elementWithCanvasCache = new WeakMap<
-  ExcalidrawElement,
-  ExcalidrawElementWithCanvas
->();
-
 const generateElementWithCanvas = (
   element: NonDeletedExcalidrawElement,
   elementsMap: NonDeletedSceneElementsMap,
   renderConfig: StaticCanvasRenderConfig,
-  appState: StaticCanvasAppState | InteractiveCanvasAppState,
+  appState: Pick<ElementsState, "shouldCacheIgnoreZoom" | "theme" | "zoom">,
 ) => {
   const zoom: Zoom = renderConfig ? appState.zoom : DEFAULT_ZOOM;
   const renderEnvironment = getRenderEnvironment(
@@ -835,7 +810,7 @@ const generateElementWithCanvas = (
  */
 const canSnapElement = (
   element: ExcalidrawElement,
-  appState: StaticCanvasAppState | InteractiveCanvasAppState,
+  appState: Pick<ElementsState, "shouldCacheIgnoreZoom">,
 ) =>
   !appState?.shouldCacheIgnoreZoom &&
   (!element.angle || isRightAngleRads(element.angle));
@@ -852,7 +827,10 @@ const drawElementFromCanvas = (
   elementWithCanvas: ExcalidrawElementWithCanvas,
   context: CanvasRenderingContext2D,
   renderConfig: StaticCanvasRenderConfig,
-  appState: StaticCanvasAppState | InteractiveCanvasAppState,
+  appState: Pick<
+    ElementsState,
+    "scrollX" | "scrollY" | "shouldCacheIgnoreZoom"
+  >,
   allElementsMap: NonDeletedSceneElementsMap,
   positionOffset: RenderPositionOffset,
 ) => {
@@ -1041,8 +1019,8 @@ const drawElementFromCanvas = (
 export const renderSelectionElement = (
   element: NonDeletedExcalidrawElement,
   context: CanvasRenderingContext2D,
-  appState: InteractiveCanvasAppState,
-  selectionColor: InteractiveCanvasRenderConfig["selectionColor"],
+  appState: Pick<ElementsState, "scrollX" | "scrollY" | "theme" | "zoom">,
+  selectionColor: string,
 ) => {
   context.save();
   context.translate(element.x + appState.scrollX, element.y + appState.scrollY);
@@ -1072,7 +1050,20 @@ export const renderElement = (
   rc: RoughCanvas,
   context: CanvasRenderingContext2D,
   renderConfig: StaticCanvasRenderConfig,
-  appState: StaticCanvasAppState | InteractiveCanvasAppState,
+  appState: Pick<
+    ElementsState,
+    | "croppingElementId"
+    | "frameRendering"
+    | "frameColor" // zsviczian -- host frame palette
+    | "hoveredElementIds"
+    | "openDialog"
+    | "scrollX"
+    | "scrollY"
+    | "selectedElementIds"
+    | "shouldCacheIgnoreZoom"
+    | "theme"
+    | "zoom"
+  >,
   renderState = resolveElementRenderState(
     element,
     elementsMap,
@@ -1130,7 +1121,17 @@ const drawElement = (
   rc: RoughCanvas,
   context: CanvasRenderingContext2D,
   renderConfig: StaticCanvasRenderConfig,
-  appState: StaticCanvasAppState | InteractiveCanvasAppState,
+  appState: Pick<
+    ElementsState,
+    | "croppingElementId"
+    | "frameRendering"
+    | "frameColor" // zsviczian -- host frame palette
+    | "scrollX"
+    | "scrollY"
+    | "shouldCacheIgnoreZoom"
+    | "theme"
+    | "zoom"
+  >,
   renderState: ElementRenderState,
 ) => {
   switch (element.type) {

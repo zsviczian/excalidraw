@@ -11,10 +11,10 @@ import {
   useExcalidrawContainer,
   useEditorInterface,
   useExcalidrawSetAppState,
-  useExcalidrawAppState,
-} from "./App";
+  useExcalidrawAppState, // zsviczian -- propagate host dynamic styling to dialogs
+} from "./App.context";
 import { Island } from "./Island";
-import { isLibraryMenuOpenAtom } from "./LibraryMenu";
+import { isLibraryMenuOpenAtom } from "./libraryMenuAtoms";
 import { Modal } from "./Modal";
 import { CloseIcon } from "./icons";
 

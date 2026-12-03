@@ -5,19 +5,19 @@ contracts and the upstream editing workflows affected by fork changes. Upstream
 merges have their own upstream testing; this suite does not duplicate the full
 web-app suite or adapt its helpers to define fork correctness.
 
-Use Yarn and Node 22.22.3:
+Use pnpm and Node 22.22.3:
 
 ```sh
-yarn test:obsidian:coverage
-yarn test:obsidian:types
-yarn --cwd packages/excalidraw build:esm
-yarn --cwd packages/excalidraw build:obsidian
-yarn test:obsidian:package
-yarn playwright install chromium
-yarn test:obsidian:browser
+pnpm test:obsidian:coverage
+pnpm test:obsidian:types
+pnpm --dir packages/excalidraw build:esm
+pnpm --dir packages/excalidraw build:obsidian
+pnpm test:obsidian:package
+pnpm exec playwright install chromium
+pnpm test:obsidian:browser
 ```
 
-Linux CI needs `yarn playwright install --with-deps chromium`. Reports, coverage,
+Linux CI needs `pnpm exec playwright install --with-deps chromium`. Reports, coverage,
 logs and captured images stay in ignored `.test-work`; set
 `EXCALIDRAW_TEST_REPORT_DIR` for a fresh run. The plugin coordinator's
 `npm run test:regression` runs these independent checks, Extras, plugin
@@ -66,7 +66,7 @@ behavior; the plugin's repository-local native vault establishes actual decoded
 raster/SVG/PDF rendering and source-edit/missing-file recovery. No upstream-owned
 test or runtime file changes are needed for this extension.
 
-`yarn test:obsidian:compatibility` is an optional investigation, not a required
+`pnpm test:obsidian:compatibility` is an optional investigation, not a required
 PR gate. Its separate configuration retains the old helper adapters solely to
 inspect historical failures. The independent regression configuration does not
 load them. The upstream Vitest configuration remains unchanged. Legacy web-app

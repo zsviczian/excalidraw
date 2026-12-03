@@ -8,12 +8,12 @@ import { Popover } from "radix-ui";
 import { trackEvent } from "../analytics";
 
 import { IconButton } from "./IconButton";
-import { isToolButtonDisabled } from "./Tools";
+import { isToolButtonDisabled } from "./toolButtons";
 
 import "./ToolPopover.scss";
 
-import { useExcalidrawContainer } from "./App";
-import { ObsidianRadixPortal } from "./ObsidianRadixPortal";
+import { useExcalidrawContainer } from "./App.context";
+import { ObsidianRadixPortal } from "./ObsidianRadixPortal"; // zsviczian -- owner-document Radix portal
 
 import type { AppClassProperties } from "../types";
 

@@ -11,6 +11,7 @@ export function sourceIdentity(root) {
       cwd: root,
       encoding: "utf8",
       windowsHide: true,
+      maxBuffer: 16 * 1024 * 1024,
     });
   const untracked = git(["ls-files", "--others", "--exclude-standard", "-z"])
     .split("\0")
@@ -32,6 +33,6 @@ export function sourceIdentity(root) {
     diffHash: hash(
       git(["diff", "--binary", "HEAD"]) + JSON.stringify(fingerprints),
     ),
-    lockfileHash: hash(readFileSync(join(root, "yarn.lock"))),
+    lockfileHash: hash(readFileSync(join(root, "pnpm-lock.yaml"))),
   };
 }

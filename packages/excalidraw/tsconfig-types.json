@@ -27,6 +27,8 @@
       "@excalidraw/laser-pointer/*": ["../laser-pointer/src/*"],
       "@excalidraw/fractional-indexing": ["../fractional-indexing/src/index.ts"],
       "@excalidraw/fractional-indexing/*": ["../fractional-indexing/src/*"],
+      "@excalidraw/history": ["../history/src/index.ts"],
+      "@excalidraw/history/*": ["../history/src/*"],
       "@excalidraw/math": ["../math/src/index.ts"],
       "@excalidraw/math/*": ["../math/src/*"],
       "@excalidraw/utils": ["../utils/src/index.ts"],

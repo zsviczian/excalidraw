@@ -8,6 +8,7 @@ import { getScrollToContentState } from "../scene";
 import { SCROLLBAR_WIDTH, SCROLLBAR_MARGIN } from "../scene/scrollbars";
 
 import { ExitViewModeButton, MobileShapeActions } from "./Actions";
+import { RegionPhoneItems } from "./regions/RegionItems";
 import { MobileToolbar } from "./MobileToolbar";
 import { FixedSideContainer } from "./FixedSideContainer";
 
@@ -80,15 +81,14 @@ export const MobileMenu = ({
       return null;
     }
 
+    // host UI renders alongside the editor's own controls, same as on desktop
     const topRightUI = (
-      <>
-        {!appState.viewModeEnabled && ( //zsviczian
-          <div className="excalidraw-ui-top-right">
-            {renderTopRightUI?.(true, appState)}
-          </div>
-        )}
+      <div className="exc-region-top-right-content">
+        {/* zsviczian START -- wrap the library and pen controls with the Obsidian buttons. */}
         {!appState.viewModeEnabled && (
-          <div className="excalidraw-ui-top-right library-and-pen">
+          <div className="exc-region-top-right-host-slot excalidraw-ui-top-right">
+            <DefaultSidebarTriggerTunnel.Out />
+            {renderTopRightUI?.(true, appState)}
             <PenModeButton
               checked={appState.penMode}
               onChange={() => onPenModeToggle(null)}
@@ -96,9 +96,11 @@ export const MobileMenu = ({
               isMobile
               penDetected={appState.penDetected}
             />
-            <DefaultSidebarTriggerTunnel.Out />
           </div>
         )}
+        {/* zsviczian END */}
+        {/* host `<Region.Item>`s are expanded, no collapsing on phones */}
+        <RegionPhoneItems area="top-right" />
         {defaultUIEnabled &&
           appState.viewModeEnabled &&
           app.isInteractionEnabled() && (
@@ -106,13 +108,16 @@ export const MobileMenu = ({
               <ExitViewModeButton actionManager={actionManager} />
             </div>
           )}
-      </>
+      </div>
     );
 
     const topLeftUI = (
-      <div className="excalidraw-ui-top-left">
-        {renderTopLeftUI?.(true, appState)}
+      <div className="exc-region-top-left-content">
+        <div className="exc-region-top-left-host-slot">
+          {renderTopLeftUI?.(true, appState)}
+        </div>
         <MainMenuTunnel.Out />
+        <RegionPhoneItems area="top-left" />
       </div>
     );
 
@@ -218,7 +223,7 @@ export const MobileMenu = ({
       <FixedSideContainer side="top" className="App-top-bar">
         {renderAppTopBar()}
         <div //zsviczian
-          className={clsx("layer-ui__wrapper__top-right zen-mode-transition", {
+          className={clsx("obsidian-mobile-stats zen-mode-transition", {
             "transition-right": appState.zenModeEnabled,
           })}
           style={{

@@ -9,7 +9,7 @@ import { useUIAppState } from "../../context/ui-appState";
 import { useCallbackRefState } from "../../hooks/useCallbackRefState";
 import { useOutsideClick } from "../../hooks/useOutsideClick";
 import { useStable } from "../../hooks/useStable";
-import { useEditorInterface, useExcalidrawContainer } from "../App";
+import { useEditorInterface, useExcalidrawContainer } from "../App.context"; // zsviczian -- owner-document Radix portal
 import { Island } from "../Island";
 import { ObsidianRadixPortal } from "../ObsidianRadixPortal";
 import Stack from "../Stack";

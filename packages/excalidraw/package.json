@@ -20,12 +20,14 @@
       "types": "./types/utils/src/*.d.ts"
     },
     "./fonts/google": {
-      "types": "./dist/types/excalidraw/fonts/google/index.d.ts",
+      "excalidraw-source": "./fonts/google/index.ts",
+      "types": "./types/excalidraw/fonts/google/index.d.ts",
       "development": "./dist/dev/fonts-google.js",
       "production": "./dist/prod/fonts-google.js",
       "default": "./dist/prod/fonts-google.js"
     },
     "./*": {
+      "excalidraw-source": "./*.js",
       "types": "./types/excalidraw/*.d.ts"
     },
     "./index.css": {
@@ -33,10 +35,14 @@
       "production": "./dist/prod/index.css"
     },
     ".": {
+      "excalidraw-source": "./index.tsx",
       "types": "./types/excalidraw/index.d.ts",
       "development": "./dist/dev/index.js",
       "production": "./dist/prod/index.js",
       "default": "./dist/prod/index.js"
+    },
+    "./history/*": {
+      "types": "./types/history/src/*.d.ts"
     }
   },
   "files": [
@@ -45,7 +51,43 @@
   ],
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
-    "access": "public"
+    "access": "public",
+    "exports": {
+      "./common/*": {
+        "types": "./types/common/src/*.d.ts"
+      },
+      "./element/*": {
+        "types": "./types/element/src/*.d.ts"
+      },
+      "./math/*": {
+        "types": "./types/math/src/*.d.ts"
+      },
+      "./utils/*": {
+        "types": "./types/utils/src/*.d.ts"
+      },
+      "./fonts/google": {
+        "types": "./types/excalidraw/fonts/google/index.d.ts",
+        "development": "./dist/dev/fonts-google.js",
+        "production": "./dist/prod/fonts-google.js",
+        "default": "./dist/prod/fonts-google.js"
+      },
+      "./*": {
+        "types": "./types/excalidraw/*.d.ts"
+      },
+      "./index.css": {
+        "development": "./dist/dev/index.css",
+        "production": "./dist/prod/index.css"
+      },
+      ".": {
+        "types": "./types/excalidraw/index.d.ts",
+        "development": "./dist/dev/index.js",
+        "production": "./dist/prod/index.js",
+        "default": "./dist/prod/index.js"
+      },
+      "./history/*": {
+        "types": "./types/history/src/*.d.ts"
+      }
+    }
   },
   "description": "Excalidraw as a React component",
   "license": "MIT",
@@ -88,8 +130,6 @@
     "@codemirror/state": "^6.0.0",
     "@codemirror/view": "^6.0.0",
     "@lezer/highlight": "^1.0.0",
-    "@excalidraw/laser-pointer": "1.3.1",
-    "@excalidraw/random-username": "1.1.0",
     "browser-fs-access": "0.38.0",
     "canvas-roundrect-polyfill": "0.0.1",
     "clsx": "1.1.1",
@@ -107,13 +147,20 @@
     "png-chunk-text": "1.0.0",
     "png-chunks-encode": "1.0.0",
     "png-chunks-extract": "1.0.0",
-    "points-on-curve": "1.0.1",
+    "points-on-curve": "0.2.0",
     "pwacompat": "2.0.17",
     "radix-ui": "1.4.3",
     "roughjs": "4.6.4",
+    "tinycolor2": "1.6.0",
     "tunnel-rat": "0.1.2"
   },
   "devDependencies": {
+    "@excalidraw/common": "workspace:*",
+    "@excalidraw/element": "workspace:*",
+    "@excalidraw/fractional-indexing": "workspace:*",
+    "@excalidraw/history": "workspace:*",
+    "@excalidraw/laser-pointer": "workspace:*",
+    "@excalidraw/math": "workspace:*",
     "@excalidraw/mermaid-to-excalidraw": "3.6.0",
     "@size-limit/preset-big-lib": "9.0.0",
     "@testing-library/dom": "10.4.0",
@@ -123,32 +170,30 @@
     "@types/pako": "2.0.3",
     "@types/pica": "5.1.3",
     "@types/resize-observer-browser": "0.1.7",
+    "@types/tinycolor2": "1.4.6",
     "ansicolor": "2.0.3",
     "autoprefixer": "10.4.7",
     "cross-env": "7.0.3",
+    "csstype": "3.1.3",
     "dotenv": "16.0.1",
     "esbuild": "0.19.10",
+    "esbuild-plugin-external-global": "^1.0.1",
     "esbuild-sass-plugin": "2.16.0",
     "eslint-plugin-react": "^7.37.4",
     "fake-indexeddb": "3.1.7",
     "fonteditor-core": "2.4.1",
     "harfbuzzjs": "0.3.6",
     "jest-diff": "29.7.0",
-    "sass": "1.51.0",
-    "typescript": "5.9.3",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
     "rimraf": "^5.0.5",
-    "esbuild-plugin-external-global": "^1.0.1"
+    "sass": "1.51.0",
+    "size-limit": "9.0.0",
+    "typescript": "5.9.3"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zsviczian/excalidraw.git"
-  },
-  "resolutions": {
-    "strip-ansi": "^7.0.1",
-    "//lodash": "Addresses https://github.com/advisories/GHSA-f23m-r3pf-42rh based on Obsidian scanner results",
-    "lodash": "^4.18.1",
-    "lodash-es": "^4.18.1",
-    "nanoid": "^5.1.11"
   },
   "overrides": {
     "lodash": "^4.18.1",
@@ -158,11 +203,11 @@
   },
   "scripts": {
     "gen:types": "rimraf ./types && tsc --project tsconfig-types.json",
-    "build:esm": "rimraf ./dist && node ../../scripts/buildPackage.js && yarn gen:types",
-    "build:obsidian": "node ../../scripts/buildObsidianPackage.js && yarn gen:types",
-    "prepack": "yarn build:esm && yarn build:obsidian",
+    "build:esm": "rimraf ./dist && node ../../scripts/buildPackage.js && pnpm gen:types",
+    "build:obsidian": "node ../../scripts/buildObsidianPackage.js && pnpm gen:types",
+    "prepack": "pnpm build:esm && pnpm build:obsidian",
     "start": "node ../../scripts/buildExample.mjs && vite",
     "build:example": "node ../../scripts/buildExample.mjs",
-    "prepublishOnly": "node ./scripts/ensure-npm-auth.cjs"
+    "prepublishOnly": "node ../../scripts/ensure-pnpm-publish.js && node ./scripts/ensure-npm-auth.cjs"
   }
 }

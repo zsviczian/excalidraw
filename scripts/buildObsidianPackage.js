@@ -163,7 +163,7 @@ const buildObsidianRuntime = (mode) => {
     sourcemap: isProduction ? false : "inline",
     legalComments: "none",
     treeShaking: true,
-    conditions: [mode, "browser", "default"],
+    conditions: ["excalidraw-source", mode, "browser", "default"], // zsviczian -- link local workspace sources, including history and laser pointer
     mainFields: ["browser", "module", "main"],
     alias: {
       "@excalidraw/common": path.join(REPOSITORY_ROOT, "packages/common/src"),

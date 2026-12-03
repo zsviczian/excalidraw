@@ -1,9 +1,9 @@
 import {
-  ElementsDelta,
   Scene,
   newElementWith,
   newTextElement,
 } from "@excalidraw/element";
+import { ElementsDelta } from "@excalidraw/history";
 
 import {
   getObsidianTextSubmission,

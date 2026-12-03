@@ -301,3 +301,7 @@ The existing published `Fonts` registry is consumed by plugin CJKLoader and Font
 **PR #496:** the existing focus contract is now supplied verbatim by upstream #12700; no API/protocol or saved-scene changes. Keep the Obsidian portal bridge and independent main/popout keyboard coverage. [Review](pr-496-merge-review.md).
 
 When opening a properties popup, an already-focused descendant in that popup owning document retains focus, including when the shared runtime was evaluated in another document. Existing touch autofocus suppression and default behavior for an unfocused popup remain. See [the checkpoint](color-shortcuts-3061.md).
+
+## PR #503 region layout and packaging
+
+Full and compact editors use upstream regions and the existing host callbacks. The Obsidian action rail, pin buttons and mobile/tray workflows remain owned by the active view. Region measuring and scheduled updates use its owner window. The `element/src` and `element/src/store` history type aliases preserve the published declaration references for existing plugin and ExcalidrawAutomate consumers. The pinned pnpm workspace builds both package formats, and the Obsidian consumer still reads its usual four artifacts. [Merge review](pr-503-merge-review.md)

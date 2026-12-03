@@ -18,25 +18,25 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
       - uses: actions/setup-node@v4
         with:
           node-version: "22.22.3"
-          cache: yarn
-      - run: corepack enable
-      - run: yarn install --frozen-lockfile
-      - run: yarn test:typecheck --noEmit
-      - run: yarn test:obsidian:types
-      - run: yarn eslint --format json --max-warnings=0 tests/obsidian vitest.obsidian.config.mts vitest.obsidian-compat.config.mts
-      - run: yarn test:obsidian:coverage
-      - run: yarn --cwd packages/excalidraw build:esm
-      - run: yarn --cwd packages/excalidraw build:obsidian
-      - run: yarn test:obsidian:package
-      - run: yarn playwright install --with-deps chromium
-      - run: yarn test:obsidian:browser
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:typecheck --noEmit
+      - run: pnpm test:obsidian:types
+      - run: pnpm exec eslint --format json --max-warnings=0 tests/obsidian vitest.obsidian.config.mts vitest.obsidian-compat.config.mts
+      - run: pnpm test:obsidian:coverage
+      - run: pnpm --dir packages/excalidraw build:esm
+      - run: pnpm --dir packages/excalidraw build:obsidian
+      - run: pnpm test:obsidian:package
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:obsidian:browser
       - name: Compare reviewed upstream inventory
         run: |
-          git fetch --depth=1 https://github.com/excalidraw/excalidraw.git ea74995af2260a06eae269a4fc814d7b574dbd71
-          python dev-docs/Obsidian/audit.py --upstream-ref ea74995af2260a06eae269a4fc814d7b574dbd71
+          git fetch --depth=1 https://github.com/excalidraw/excalidraw.git 548eff0c3dedbee7a1839f66940098e65d9446a2
+          python dev-docs/Obsidian/audit.py --upstream-ref 548eff0c3dedbee7a1839f66940098e65d9446a2
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -49,14 +49,14 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
       - uses: actions/setup-node@v4
         with:
           node-version: "22.22.3"
-          cache: yarn
-      - run: corepack enable
-      - run: yarn install --frozen-lockfile
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Preserve inherited failures as a failed lane
-        run: yarn test:obsidian:compatibility
+        run: pnpm test:obsidian:compatibility
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -9,9 +9,7 @@
  */
 import { arrayToMap } from "@excalidraw/common";
 import {
-  CaptureUpdateAction,
   deepCopyElement,
-  StoreSnapshot,
   syncInvalidIndicesImmutable,
 } from "@excalidraw/element";
 
@@ -23,7 +21,7 @@ import type {
 } from "@excalidraw/element/types";
 
 import { getDefaultAppState } from "../appState";
-import { HistoryDelta } from "../history";
+import { CaptureUpdateAction, HistoryDelta, StoreSnapshot } from "@excalidraw/history";
 import { rectangleFixture } from "../tests/fixtures/elementFixture";
 
 import { actionToggleFrameRole } from "./actionProperties";

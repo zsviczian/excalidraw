@@ -23,8 +23,6 @@ import {
 import { configureObsidianCommonHost } from "@excalidraw/common/commonObsidianHost";
 import {
   addElementsToFrame,
-  CaptureUpdateAction,
-  ElementsDelta,
   getElementsCompletelyInFrame,
   getElementsInResizingFrame,
   newElement,
@@ -36,6 +34,7 @@ import {
   newElementWith,
   shouldApplyFrameClip,
 } from "@excalidraw/element";
+import { CaptureUpdateAction, ElementsDelta } from "@excalidraw/history";
 
 import { pointFrom } from "@excalidraw/math";
 

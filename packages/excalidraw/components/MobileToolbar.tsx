@@ -16,12 +16,12 @@ import {
   FreedrawToolPopover,
   getToolShortcut,
   HandToolButton,
-  //ImageToolButton,
-  isToolButtonDisabled,
+  // ImageToolButton, // zsviczian -- replaced by the host image actions
   SelectionToolPopover,
   TextToolButton,
   TOOLS,
 } from "./Tools";
+import { isToolButtonDisabled } from "./toolButtons";
 
 import {
   TextIcon,

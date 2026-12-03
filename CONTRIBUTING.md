@@ -6,8 +6,8 @@ Before opening a pull request, please understand that this repository is **not t
 
 ## Development Environment
 
-- Use Node.js 22 or newer. Verify `node --version` before diagnosing Yarn or Corepack failures; a shell that combines a different Node binary with another installation's Corepack can fail before a repository command starts.
-- This monorepo uses Yarn. Do not run npm install commands here or replace `yarn.lock` with an npm lockfile.
+- Use Node.js 22 or newer. Verify `node --version` before diagnosing pnpm or Corepack failures; a shell that combines a different Node binary with another installation's Corepack can fail before a repository command starts.
+- Enable Corepack and install the pinned pnpm workspace with `pnpm install --frozen-lockfile`. This monorepo uses pnpm. Do not run npm install commands here or replace `pnpm-lock.yaml` with an npm lockfile.
 - Read `CLAUDE.md` for the upstream monorepo layout and commands.
 - Read the [persisted Obsidian fork inventory](dev-docs/Obsidian/README.md) and the catalog/contracts relevant to your change before editing.
 - The main consumer for fork-only behavior is the sibling `zsviczian/obsidian-excalidraw-plugin` repository. Treat the repositories as separate Git histories and check the branch, status, and diff in each one before building or handing off changes.
@@ -204,7 +204,7 @@ form when practical and test both the authorized and ordinary paths.
 From `packages/excalidraw`, run:
 
 ```bash
-yarn build:obsidian
+pnpm build:obsidian
 ```
 
 This produces four generated files under `packages/excalidraw/dist/obsidian/`:
@@ -225,7 +225,7 @@ The following boundaries are mandatory:
 - Production output is minified and map-free. Development JavaScript retains readable source information for DevTools; development CSS should not carry a redundant nested source map.
 - Generated `dist/` output is validation evidence, not the place to make or review source fixes.
 
-`yarn prepack` builds both the normal ESM package and the Obsidian artifact. A package intended for the plugin is incomplete if the four `dist/obsidian` files are absent from the npm tarball.
+`pnpm run prepack` builds both the normal ESM package and the Obsidian artifact. A package intended for the plugin is incomplete if the four `dist/obsidian` files are absent from the npm tarball.
 
 ## Obsidian Portals And Popouts
 
@@ -266,20 +266,20 @@ When the maintainer explicitly requests an Obsidian-fork package release:
 
 1. Commit the implementation checkpoint.
 2. Bump only `packages/excalidraw/package.json` in a separate release checkpoint.
-3. Run package-local `yarn prepack`.
+3. Run package-local `pnpm run prepack`.
 4. Create and inspect the npm tarball, including its version, declarations, protocol exports, and all four Obsidian artifacts.
 5. Publish only `@zsviczian/excalidraw`.
 6. Update the plugin's exact dependency, run `npm install`, and build and smoke-test against the published package before committing the plugin handoff.
 
-Do not use the monorepo-root `yarn release` command for this workflow. It rewrites and publishes the upstream package set (`common`, `fractional-indexing`, `math`, `element`, and `excalidraw`), not only this fork package.
+Do not use the monorepo-root `pnpm release` command for this workflow. It rewrites and publishes the upstream package set (`common`, `fractional-indexing`, `math`, `element`, and `excalidraw`), not only this fork package.
 
 ## Validation
 
 For Obsidian-specific component changes, the minimum source validation is:
 
 ```bash
-yarn build:obsidian
-yarn test:typecheck
+pnpm build:obsidian
+pnpm test:typecheck
 ```
 
 Run focused tests and lint/format checks for the files touched. The monorepo can occasionally have unrelated baseline failures; record them accurately, confirm the changed files are absent from those diagnostics, and do not claim a clean pass when the command failed. After refreshing the local consumer artifacts, run `npm run build` in the plugin repository as the integration gate.

@@ -13,7 +13,7 @@ import * as rootAPI from "../index";
 import { getDefaultAppState } from "../appState";
 import * as clipboard from "../clipboard";
 import { exportScene } from "../scene/export";
-import { decodeSvgBase64Payload } from "../scene/export";
+import { decodeSvgBase64Payload } from "../data/encode";
 import * as canvasRenderer from "../renderer/staticScene";
 import * as svgRenderer from "../renderer/staticSvgScene";
 import {

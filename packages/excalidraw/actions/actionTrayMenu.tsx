@@ -3,7 +3,7 @@ import { IconButton } from "../components/IconButton";
 
 import { showSelectedShapeActions } from "@excalidraw/element";
 
-import { CaptureUpdateAction } from "@excalidraw/element";
+import { CaptureUpdateAction } from "@excalidraw/history";
 
 import { palette } from "../components/icons";
 import { t } from "../i18n";

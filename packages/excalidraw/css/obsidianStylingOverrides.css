@@ -42,7 +42,8 @@
   --default-icon-size: 1rem !important;
   --lg-button-size: 1.8rem !important;
   --lg-icon-size: 1rem !important;
-  --editor-container-padding: var(--size-4-2);
+  /* zsviczian -- preserve the region inset when an artifact host has no Obsidian spacing token. */
+  --editor-container-padding: var(--size-4-2, 1rem);
 }
 
 .excalidraw .tray-zoom .zoom-actions {
@@ -211,25 +212,48 @@
   }
 }
 
-.excalidraw .excalidraw-ui-top-right.library-and-pen,
+/* zsviczian -- center each row of the shared phone toolbar. */
 .excalidraw.excalidraw--mobile .excalidraw-ui-top-right {
   flex-direction: row;
   flex-wrap: wrap;
-  gap: var(--size-4-1);
+  gap: var(--size-4-1, 0.25rem);
   justify-content: center;
   align-items: center;
 }
 
-.excalidraw .excalidraw-ui-top-right.library-and-pen .ToolIcon__penMode {
-  margin: auto;
+/* zsviczian -- keep the host action rail narrow enough for desktop toolbar folding. */
+.excalidraw .exc-regions .exc-region-top-right-host-slot {
+  flex-direction: column;
+  gap: 0;
+  max-block-size: 55vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background-color: var(--island-bg-color);
+  border: 1px solid var(--sidebar-border-color);
+  border-radius: var(--border-radius-lg);
 }
 
-.excalidraw :is(.mobile-misc-tools-container, .tray-misc-tools-container) {
-  margin-right: unset;
+.excalidraw .exc-regions .exc-region-top-right-host-slot .ToolIcon__icon {
+  width: 2rem;
+  height: 2rem;
+}
 
-  &.layer-ui__wrapper__top-right--compact {
-    gap: 0; /* there shouldn't be a larger gap in a "compact" mode */
-  }
+.excalidraw.excalidraw--mobile .exc-region-top-right-content {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--size-4-1);
+}
+
+.excalidraw .tray-misc-tools-container {
+  margin-right: unset;
+}
+
+/* zsviczian -- tray/phone stats live outside the desktop region grid. */
+.excalidraw .obsidian-mobile-stats .exc-stats {
+  position: absolute;
+  inset-block-start: 60px;
+  inset-inline-end: 3em;
 }
 
 .excalidraw .FixedSideContainer_side_top {
@@ -392,7 +416,6 @@
   padding: 2px;
 }
 
-.App-menu_top__left,
 .FixedSideContainer.FixedSideContainer_side_top.App-top-bar .Stack.Stack_vertical,
 .FixedSideContainer.FixedSideContainer_side_top.App-top-bar section {
   pointer-events: none;

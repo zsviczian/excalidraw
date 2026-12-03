@@ -4,13 +4,13 @@ import { COLOR_WHITE, applyDarkModeFilter } from "@excalidraw/common";
 
 import { convertToExcalidrawElements } from "@excalidraw/element";
 
-import { exportScene } from "@excalidraw/utils";
-
 import type { RenderEnvironment } from "@excalidraw/element";
 import type {
   NonDeletedExcalidrawElement,
   Theme,
 } from "@excalidraw/element/types";
+
+import { exportScene } from "../../scene/export";
 
 import { EditorLocalStorage } from "../../data/EditorLocalStorage";
 import { prepareMermaidSVGInsert } from "../../obsidianUtils"; // zsviczian -- plugin #3027 owns SVG conversion choice

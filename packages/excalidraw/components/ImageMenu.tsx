@@ -6,7 +6,7 @@ import { runAction, t2 } from "../obsidianUtils";
 
 import DropdownMenu from "./dropdownMenu/DropdownMenu";
 import { Card, ImageIcon, InsertAnyFileIcon, LaTeXIcon } from "./icons";
-import { isToolButtonDisabled } from "./Tools";
+import { isToolButtonDisabled } from "./toolButtons";
 
 type ImageMenuItemsProps = {
   app: AppClassProperties;

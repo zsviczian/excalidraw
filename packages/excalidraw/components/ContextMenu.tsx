@@ -4,7 +4,7 @@ import React from "react";
 import { getShortcutFromShortcutName } from "../actions/shortcuts";
 import { t } from "../i18n";
 
-import { useAppProps, useExcalidrawAppState, useExcalidrawElements } from "./App";
+import { useAppProps, useExcalidrawAppState, useExcalidrawElements } from "./App.context"; // zsviczian -- host context-menu props
 
 import { Popover } from "./Popover";
 
