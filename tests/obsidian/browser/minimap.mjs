@@ -93,6 +93,8 @@ export async function verifyMinimap(page) {
           Math.abs(after.y - before.y) < 0.01,
         "Minimap wheel moved viewport center",
       );
+      const wheelAnchor =
+        mode === "full" ? await verifyWheelAnchor(page) : null;
       const scroll = await page.evaluate(() => ({
         x: window.__testAPI.getAppState().scrollX,
         y: window.__testAPI.getAppState().scrollY,
@@ -103,6 +105,7 @@ export async function verifyMinimap(page) {
         return s.scrollX !== scroll.x || s.scrollY !== scroll.y;
       }, scroll);
       await page.getByTestId("zoom-menu-trigger").click();
+      const zoomStepInputs = mode === "full" ? await verifyZoomSteps(page) : [];
       const reset = page.getByTestId("zoom-menu-resetZoom");
       await reset.waitFor({ state: "visible" });
       await reset.click({ trial: true });
@@ -132,6 +135,8 @@ export async function verifyMinimap(page) {
         ...geometry,
         painted: true,
         centeredWheel: true,
+        wheelAnchor,
+        zoomStepInputs,
         pan: true,
         reset: true,
         escape: true,
@@ -187,4 +192,166 @@ export async function verifyMinimap(page) {
     });
   }
   return evidence;
+}
+
+/** zsviczian -- Reproduce the stale cursor with trusted wheel input, plugin #3087. */
+async function verifyWheelAnchor(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const canvas = page.locator("canvas.excalidraw__canvas.interactive").first();
+  const box = await canvas.boundingBox();
+  const x = Math.round(box.x + box.width * 0.62);
+  const y = Math.round(box.y + box.height * 0.57);
+  await page.mouse.move(Math.round(box.x + box.width * 0.35), y);
+  const readViewport = () =>
+    page.evaluate(() => {
+      const { zoom, scrollX, scrollY, offsetLeft, offsetTop } =
+        window.__testAPI.getAppState();
+      return { zoom: zoom.value, scrollX, scrollY, offsetLeft, offsetTop };
+    });
+  await page.evaluate(() => {
+    window.__wheelAnchorEvents = [];
+    window.__recordWheelAnchor = (event) =>
+      window.__wheelAnchorEvents.push({
+        type: event.type,
+        trusted: event.isTrusted,
+        x: event.clientX,
+        y: event.clientY,
+      });
+    for (const type of ["pointermove", "wheel"]) {
+      document.addEventListener(type, window.__recordWheelAnchor, true);
+    }
+  });
+  try {
+    const before = await readViewport();
+    await cdp.send("Input.dispatchMouseEvent", {
+      type: "mouseWheel",
+      x,
+      y,
+      deltaX: 0,
+      deltaY: -10,
+      modifiers: 2,
+    });
+    await page.waitForFunction(
+      (value) => window.__testAPI.getAppState().zoom.value > value,
+      before.zoom,
+    );
+    const after = await readViewport();
+    const sceneX = (x - before.offsetLeft) / before.zoom - before.scrollX;
+    const sceneY = (y - before.offsetTop) / before.zoom - before.scrollY;
+    const drift = Math.hypot(
+      (sceneX + after.scrollX) * after.zoom + after.offsetLeft - x,
+      (sceneY + after.scrollY) * after.zoom + after.offsetTop - y,
+    );
+    const events = await page.evaluate(() => window.__wheelAnchorEvents);
+    assert.deepEqual(events, [{ type: "wheel", trusted: true, x, y }]);
+    assert.ok(drift < 0.5, `Wheel anchor drifted ${drift} CSS pixels`);
+    return { drift, events };
+  } finally {
+    await cdp.detach();
+    await page.evaluate(() => {
+      for (const type of ["pointermove", "wheel"]) {
+        document.removeEventListener(type, window.__recordWheelAnchor, true);
+      }
+      delete window.__recordWheelAnchor;
+      delete window.__wheelAnchorEvents;
+    });
+  }
+}
+
+/** zsviczian -- Trusted pen input must leave incremental zoom available, plugin #3086. */
+async function verifyZoomSteps(page) {
+  const cdp = await page.context().newCDPSession(page);
+  await page.evaluate(() => {
+    window.__zoomStepEvents = [];
+    window.__recordZoomStep = (event) => {
+      if (event.target.closest('[data-testid^="zoom-menu-zoom"]')) {
+        window.__zoomStepEvents.push({
+          trusted: event.isTrusted,
+          type: event.pointerType,
+        });
+      }
+    };
+    document.addEventListener("pointerdown", window.__recordZoomStep, true);
+  });
+  try {
+    const zoom = () =>
+      page.evaluate(() => window.__testAPI.getAppState().zoom.value);
+    const first = await zoom();
+    const step = 0.05;
+    for (const [action, steps] of [
+      ["zoomIn", 1],
+      ["zoomIn", 2],
+      ["zoomIn", 3],
+      ["zoomOut", 2],
+      ["zoomOut", 1],
+    ]) {
+      const item = page.getByTestId(`zoom-menu-${action}`);
+      await item.waitFor({ state: "visible" });
+      const { x, y, width, height } = await item.boundingBox();
+      for (const type of ["mousePressed", "mouseReleased"]) {
+        await cdp.send("Input.dispatchMouseEvent", {
+          type,
+          button: "left",
+          clickCount: 1,
+          pointerType: "pen",
+          x: x + width / 2,
+          y: y + height / 2,
+        });
+      }
+      await page.waitForFunction(
+        (expected) =>
+          Math.abs(window.__testAPI.getAppState().zoom.value - expected) <
+          0.001,
+        first + step * steps,
+      );
+      assert.equal(await item.isVisible(), true);
+      const percentage = `${((await zoom()) * 100).toFixed(0)}%`;
+      assert.equal(
+        await page.getByTestId("zoom-menu-trigger").innerText(),
+        percentage,
+      );
+    }
+    const inputs = await page.evaluate(() => window.__zoomStepEvents);
+    assert.deepEqual(
+      inputs,
+      Array.from({ length: 5 }, () => ({ trusted: true, type: "pen" })),
+    );
+    const increase = page.getByTestId("zoom-menu-zoomIn");
+    await increase.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      (expected) =>
+        Math.abs(window.__testAPI.getAppState().zoom.value - expected) < 0.001,
+      first + step * 2,
+    );
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      (expected) =>
+        Math.abs(window.__testAPI.getAppState().zoom.value - expected) < 0.001,
+      first + step * 3,
+    );
+    await page.getByTestId("zoom-menu-zoomOut").click();
+    await page.waitForFunction(
+      (expected) =>
+        Math.abs(window.__testAPI.getAppState().zoom.value - expected) < 0.001,
+      first + step * 2,
+    );
+    assert.equal(await increase.isVisible(), true);
+    return [
+      ...inputs,
+      { type: "keyboard", count: 2 },
+      { type: "mouse", count: 1 },
+    ];
+  } finally {
+    await cdp.detach();
+    await page.evaluate(() => {
+      document.removeEventListener(
+        "pointerdown",
+        window.__recordZoomStep,
+        true,
+      );
+      delete window.__recordZoomStep;
+      delete window.__zoomStepEvents;
+    });
+  }
 }
