@@ -741,7 +741,9 @@
   },
   "fontList": {
     "badge": {
-      "old": "舊版"
+      "old": "舊版",
+      "custom": "自訂",
+      "fallback": "正在使用備用字型"
     },
     "sceneFonts": "在此場景中",
     "availableFonts": "可用字型",

@@ -201,7 +201,11 @@ export class FontRegistry {
     if (!fontFaceSet) {
       return;
     }
-    for (const { fontFace } of fontFaces) {
+    // zsviczian START -- never install a remote CSS source managed by the host
+    for (const face of fontFaces) {
+      if (face.hostManaged) continue;
+      const { fontFace } = face;
+      // zsviczian END
       if (!fontFaceSet.has(fontFace)) {
         fontFaceSet.add(fontFace);
       }

@@ -22,7 +22,11 @@ import { Keyboard, Pointer } from "../../tests/helpers/ui";
 import { act, cleanup, render } from "../../tests/test-utils";
 
 import type { FontResolver } from "../../fonts";
-import type { ExcalidrawProps, FontProvider } from "../../types";
+import type {
+  ExcalidrawImperativeAPI,
+  ExcalidrawProps,
+  FontProvider,
+} from "../../types"; // zsviczian -- test through the mounted public API
 
 const metadata: FontMetadata = {
   metrics: {
@@ -75,6 +79,32 @@ import type { AppState } from "../../types";
 
 const { h } = window;
 const getAppState = () => h.state as unknown as AppState; // zsviczian -- use the fork's local state type instead of stale generated test-hook declarations
+
+// zsviczian START -- use the mounted API for picker fixtures instead of the legacy global test hook
+const renderWithSelectedText = async (
+  text: ExcalidrawTextElement,
+  props: ExcalidrawProps,
+) => {
+  let api: ExcalidrawImperativeAPI | null = null;
+  const utils = await render(
+    <Excalidraw
+      {...props}
+      onExcalidrawAPI={(value) => {
+        api = value;
+      }}
+    />,
+  );
+  await waitFor(() => expect(api).not.toBeNull());
+  act(() =>
+    api!.updateScene({
+      elements: [text],
+      appState: { selectedElementIds: { [text.id]: true } },
+      captureUpdate: CaptureUpdateAction.NEVER,
+    }),
+  );
+  return { ...utils, api: api! };
+};
+// zsviczian END
 
 describe("FontPicker", () => {
   let mutedConsoleError: ReturnType<typeof muteExpectedFontErrors>;
@@ -644,6 +674,34 @@ describe("FontPicker", () => {
       restoreIntersectionObserver();
     }
   });
+
+  // zsviczian START -- preserve the family in the scene and disclose host fallback in the picker
+  it("labels the selected unavailable family and passes it to the host footer", async () => {
+    const family = "test.provider:Unavailable Scene Font";
+    const text = API.createElement({
+      type: "text",
+      text: "preserved",
+      fontFamily: family,
+    });
+    const { queryByTestId, api } = await renderWithSelectedText(text, {
+      fontProviders: {
+        "test.provider": {
+          availableFonts: [],
+          isUnavailable: () => true,
+          resolve: createDeferredResolver().resolver,
+        },
+      },
+      fontPickerFooter: (fallback) => <span>{fallback ?? "Ready"}</span>,
+    });
+    fireEvent.click(queryByTestId("font-family-show-fonts")!);
+    const badge = await screen.findByText("Using fallback");
+    expect(badge.closest("button")).toHaveAttribute("value", family);
+    expect(screen.getByText(family)).toBeInTheDocument();
+    expect(api.getSceneElements()).toEqual([
+      expect.objectContaining({ id: text.id, fontFamily: family }),
+    ]);
+  });
+  // zsviczian END
 
   it("shows the retry state when registering a visible font fails", async () => {
     const restoreIntersectionObserver = mockVisibleIntersections();
@@ -2193,12 +2251,22 @@ describe("FontPicker", () => {
       ).map((button) => button.title);
 
     const openFontPicker = async (
-      props?: Pick<ExcalidrawProps, "fontPickerTip" | "fontFavorites">,
+      props?: Pick<
+        ExcalidrawProps,
+        "fontPickerTip" | "fontFavorites" | "fontPickerFooter"
+      >, // zsviczian -- test the host action below the default hint
     ) => {
-      const utils = await render(
-        <Excalidraw handleKeyboardGlobally={true} showDeprecatedFonts={true} {...props} /> // zsviczian -- Virgil is a non-default four-slot drag fixture,
+      // zsviczian START -- select text directly; no host tool shortcut is required to exercise the picker
+      const text = API.createElement({ type: "text", text: "Font picker" });
+      const utils = await renderWithSelectedText(text, {
+        handleKeyboardGlobally: true,
+        showDeprecatedFonts: true, // Virgil is a non-default four-slot drag fixture.
+        ...props,
+      });
+      await waitFor(() =>
+        expect(utils.queryByTestId("font-family-show-fonts")).not.toBeNull(),
       );
-      Keyboard.keyPress(KEYS.T);
+      // zsviczian END
       act(() => {
         utils.queryByTestId("font-family-show-fonts")!.click();
       });
@@ -2491,6 +2559,18 @@ describe("FontPicker", () => {
         document.querySelector<HTMLElement>(".FontPicker__tip")!.textContent,
       ).toBe("");
     });
+
+    // zsviczian START -- the host action must not replace the default hint
+    it("keeps the pin hint when the host adds a footer action", async () => {
+      await openFontPicker({
+        fontPickerFooter: <button type="button">Configure fonts</button>,
+      });
+      const tip = document.querySelector<HTMLElement>(".FontPicker__tip")!;
+      expect(tip.textContent).toBe("Drag a font to pin");
+      expect(tip.querySelector(".FontPicker__tip-icon svg")).not.toBe(null);
+      expect(tip.nextElementSibling?.textContent).toBe("Configure fonts");
+    });
+    // zsviczian END
 
     it("resets customized picks from the tip's reset link", async () => {
       await openFontPicker();

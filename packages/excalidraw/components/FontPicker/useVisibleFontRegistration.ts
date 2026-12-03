@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef } from "react";
 
-import { isCustomFontFamily } from "@excalidraw/common";
+import {
+  isCustomFontFamily,
+  parseProviderFontFamily,
+} from "@excalidraw/common"; // zsviczian -- apply provider preview policy
 
 import type { CustomFontFamily, FontFamily } from "@excalidraw/common";
 
 import { type Fonts } from "../../fonts";
+import type { FontProviders } from "../../types"; // zsviczian -- optional host preview policy
 
 interface VisibleFontRegistrationOptions {
   fonts: Fonts;
@@ -16,6 +20,7 @@ interface VisibleFontRegistrationOptions {
    * costs nothing
    */
   enabled: boolean;
+  providers?: FontProviders; // zsviczian -- host preview policy
 }
 
 const noopRef = () => {};
@@ -30,6 +35,7 @@ export const useVisibleFontRegistration = ({
   registeredFonts,
   failedResolutions,
   enabled,
+  providers, // zsviczian -- apply the current preview policy
 }: VisibleFontRegistrationOptions) => {
   const observerRef = useRef<IntersectionObserver | null>(null);
   const fontItemRefs = useRef(new Map<FontFamily, HTMLButtonElement>());
@@ -46,9 +52,20 @@ export const useVisibleFontRegistration = ({
       // silent one (a probe or export, which never record failures), and
       // joining it attaches the user-visible failure semantics this row needs
       const status = fonts.getResolutionStatus(family);
+      // zsviczian START -- visible rows may use local previews without downloading fonts
+      const parsed = parseProviderFontFamily(family);
+      if (
+        parsed &&
+        providers?.[parsed.providerId]?.canPreloadPreview?.(
+          parsed.familyName,
+        ) === false
+      ) {
+        return false;
+      }
+      // zsviczian END
       return status !== "registered" && status !== "failed";
     },
-    [fonts],
+    [fonts, providers], // zsviczian -- refresh the observer when provider policy changes
   );
 
   const setScrollContainerRef = useCallback(

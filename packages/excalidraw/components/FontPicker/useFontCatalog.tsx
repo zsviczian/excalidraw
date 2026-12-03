@@ -83,7 +83,7 @@ export interface FontDescriptor {
   value: FontFamily;
   icon: JSX.Element;
   text: string;
-  status?: "failed" | "loading" | "unsupported";
+  status?: "failed" | "loading" | "unsupported" | "unavailable"; // zsviczian -- disclose font substitution in the picker
   deprecated?: true;
   badge?: {
     type: ValueOf<typeof DropDownMenuItemBadgeType>;
@@ -267,9 +267,17 @@ export const useFontCatalog = ({
       ) {
         return "unsupported" as const;
       }
+      // zsviczian START -- a face already registered can still render from this session
+      if (
+        !registeredFonts.has(family) &&
+        fontProviders[parsed.providerId].isUnavailable?.(parsed.familyName)
+      ) {
+        return "unavailable" as const;
+      }
+      // zsviczian END
       return failedResolutions.has(family) ? ("failed" as const) : undefined;
     },
-    [fontProviders, failedResolutions, resolvingFamily],
+    [fontProviders, failedResolutions, resolvingFamily, registeredFonts], // zsviczian -- remove the fallback badge on registration
   );
 
   const resultFamilies = useMemo(

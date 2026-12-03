@@ -203,6 +203,7 @@ export class Fonts {
 
   /** the font set this editor installs & loads faces into */
   private readonly fontFaceSet: FontFaceSet | null;
+  private readonly ownerDocument?: Document; // zsviczian -- construct managed faces in the drawing's realm
 
   private readonly getRenderEnvironment: () => RenderEnvironment | undefined;
 
@@ -262,6 +263,7 @@ export class Fonts {
     this.fontResolvers = fontResolvers;
     this.registry = registry;
     this.fontFaceSet = getFontFaceSet(options?.ownerDocument);
+    this.ownerDocument = options?.ownerDocument; // zsviczian -- retain the managed font target
     this.getRenderEnvironment =
       options?.getRenderEnvironment ?? (() => undefined);
     this.hasResolvers = Object.keys(fontResolvers).length > 0;
@@ -852,8 +854,12 @@ export class Fonts {
     charsPerFamily: Record<FontFamily, Set<string>>,
     target: FontFaceSet | Document,
   ): Promise<FontFace[]> {
-    return new Fonts(new Scene()).loadFontFaces(
-      fontFamilies, charsPerFamily, "fonts" in target ? target.fonts : target,
+    return new Fonts(new Scene(), undefined, undefined, {
+      ownerDocument: "fonts" in target ? target : undefined,
+    }).loadFontFaces(
+      fontFamilies,
+      charsPerFamily,
+      "fonts" in target ? target.fonts : target,
     );
   }
   // zsviczian END
@@ -920,6 +926,12 @@ export class Fonts {
     charsPerFamily: Record<FontFamily, Set<string>>,
     fontFaceSet: FontFaceSet,
   ): Generator<Promise<void | readonly [number, FontFace[]]>> {
+    // zsviczian START -- detect the host-managed fallback once per load
+    const cjkFaces = this.registry.registered.get(
+      FONT_FAMILY_FALLBACKS[CJK_HAND_DRAWN_FALLBACK_FONT],
+    )?.fontFaces;
+    const managedCjkFaces = cjkFaces?.[0]?.hostManaged ? cjkFaces : undefined;
+    // zsviczian END
     for (const [index, fontFamily] of fontFamilies.entries()) {
       // zsviczian START -- never reload the host-owned Local Font or the system Helvetica face
       if (fontFamily === FONT_FAMILY["Local Font"] || fontFamily === FONT_FAMILY.Helvetica) {
@@ -945,6 +957,21 @@ export class Fonts {
       // the matching faces are loaded already
       yield promiseTry(async () => {
         try {
+          // zsviczian START -- managed CJK uses host bytes without installing remote CSS
+          if (
+            managedCjkFaces &&
+            containsCJK(text) &&
+            getFontFamilyFallbacks(fontFamily).includes(
+              CJK_HAND_DRAWN_FALLBACK_FONT,
+            )
+          ) {
+            for (const face of managedCjkFaces) {
+              await face.loadManagedFace(text, fontFaceSet, {
+                ownerDocument: this.ownerDocument,
+              });
+            }
+          }
+          // zsviczian END
           // WARN: browser prioritizes loading only font faces with unicode ranges for characters which are present in the document (html & canvas), other font faces could stay unloaded
           // we might want to retry here, i.e.  in case CDN is down, but so far I didn't experience any issues - maybe it handles retry-like logic under the hood
           const fontFaces = await fontFaceSet.load(font, text);
@@ -1071,6 +1098,17 @@ export class Fonts {
 
     return defaultFontRegistry.registered;
   }
+
+  // zsviczian START -- refresh a partial host registration when vault subsets arrive
+  public static invalidateCustomFont(family: FontFamily): FontFace[] {
+    if (!isCustomFontFamily(family)) return [];
+    const previous = defaultFontRegistry.registered.get(family);
+    if (!previous) return [];
+    defaultFontRegistry.registered.delete(family);
+    defaultFontRegistry.emitNow();
+    return previous.fontFaces.map(({ fontFace }) => fontFace);
+  }
+  // zsviczian END
 
   /**
    * Get all the unique font families for the given elements.

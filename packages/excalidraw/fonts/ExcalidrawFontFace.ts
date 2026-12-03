@@ -3,6 +3,7 @@ import { promiseTry, LOCAL_FONT_PROTOCOL } from "@excalidraw/common";
 import { subsetWoff2GlyphsByCodepoints } from "../subset/subset-main";
 import { stringToBase64, toByteString } from "../data/encode";
 import { fetchFontFromVault } from "../obsidianUtils";
+import { getObsidianExcalidrawHost } from "../obsidianExcalidrawHost"; // zsviczian -- host-managed font source
 
 type DataURL = string;
 
@@ -34,6 +35,7 @@ export class ExcalidrawFontFace {
   }
 
   private _fontFace: FontFace | undefined;
+  private managedFace?: Promise<FontFace | null>; // zsviczian -- share local registration between preload and rendering
 
   /**
    * The family as we know it, i.e. "Excalifont" or "google:Roboto" - our
@@ -48,9 +50,71 @@ export class ExcalidrawFontFace {
    */
   public readonly cssFamily: string;
 
-  private readonly descriptors?: FontFaceDescriptors;
+  public readonly descriptors?: FontFaceDescriptors; // zsviczian -- inspect managed subsets without constructing a browser face
 
   private readonly uri: string;
+
+  // zsviczian START -- host-managed local registration
+  /** Managed assets are installed separately once the host has the bytes. */
+  public get hostManaged(): boolean {
+    return (
+      typeof this.urls[0] !== "string" &&
+      getObsidianExcalidrawHost()?.managesFontAsset?.(this.family) === true
+    );
+  }
+
+  /**
+   * Installs one host-managed face. A null character set preloads a known
+   * subset, and a local reader lets the host preload without network access.
+   */
+  public async loadManagedFace(
+    characters: string | null,
+    fontSet: FontFaceSet,
+    options?: {
+      ownerDocument?: Document;
+      readLocal?: () => Promise<ArrayBuffer | undefined>;
+    },
+  ): Promise<boolean> {
+    const source = this.urls[0];
+    if (
+      !this.hostManaged ||
+      !source ||
+      (characters !== null && !this.getUnicodeRangeRegex().test(characters))
+    ) {
+      return false;
+    }
+
+    const load = (this.managedFace ??= Promise.resolve()
+      .then(async () => {
+        const ownerWindow = options?.ownerDocument?.defaultView;
+        const Constructor: typeof FontFace = ownerWindow
+          ? Reflect.get(ownerWindow, "FontFace")
+          : FontFace;
+        const bytes = await (options?.readLocal?.() ?? this.fetchFont(source));
+        return bytes
+          ? new Constructor(this.cssFamily, bytes, this.descriptors).load()
+          : null;
+      })
+      .catch(() => null));
+    const face = await load;
+    if (load !== this.managedFace) return false;
+    if (!face) {
+      this.managedFace = undefined;
+      return false;
+    }
+    if (!fontSet.has(face)) fontSet.add(face);
+    return true;
+  }
+
+  /** Clear all registrations that the host still owns on plugin teardown. */
+  public clearManagedFace(fontSets: readonly FontFaceSet[]): void {
+    const load = this.managedFace;
+    this.managedFace = undefined;
+    void load?.then((face) => {
+      if (face) fontSets.forEach((fonts) => fonts.delete(face));
+    });
+  }
+  // zsviczian END
 
   private static readonly ASSETS_FALLBACK_URL = `https://esm.sh/${
     import.meta.env.PKG_NAME
@@ -92,16 +156,6 @@ export class ExcalidrawFontFace {
       return;
     }
 
-    //zsviczian - only woffs are chopped into glyphs other fonts are returned as is
-    if (
-      typeof this.urls[0] === "string" &&
-      !this.urls[0].startsWith("data:font/woff2")
-    ) {
-      return Promise.resolve(
-        `@font-face { font-family: ${this.fontFace.family}; src: url(${this.urls[0]}); }`,
-      );
-    }
-
     const codepoints = Array.from(characters).map(
       (char) => char.codePointAt(0)!,
     );
@@ -123,15 +177,23 @@ export class ExcalidrawFontFace {
       .filter(Boolean)
       .join(" ");
 
-    return this.getContent(codepoints).then(
-      (content) =>
-        // quoted, as not every built-in name is a valid ident sequence
-        `@font-face { font-family: ${JSON.stringify(
-          this.cssFamily,
-        )}; src: url(${content});${
-          cssDescriptors ? ` ${cssDescriptors}` : ""
-        } }`,
+    // zsviczian START -- subset WOFF2 only and preserve descriptors for every format
+    const source = this.urls[0];
+    const content =
+      typeof source === "string" && !source.startsWith("data:font/woff2")
+        ? Promise.resolve(source)
+        : this.getContent(codepoints);
+    return content.then((content) =>
+      content
+        ? // quoted, as not every built-in name is a valid ident sequence
+          `@font-face { font-family: ${JSON.stringify(
+            this.cssFamily,
+          )}; src: url(${content});${
+            cssDescriptors ? ` ${cssDescriptors}` : ""
+          } }`
+        : "",
     );
+    // zsviczian END
   }
 
   /**
@@ -161,6 +223,8 @@ export class ExcalidrawFontFace {
       i++;
     }
 
+    if (this.hostManaged) return ""; // zsviczian -- never write remote asset URLs into a host-managed SVG
+    if (typeof this.urls[0] === "string") return this.urls[0]; // zsviczian -- retain the local payload if subsetting fails
     console.error(
       `Failed to fetch font family "${this.family}"`,
       JSON.stringify(errorMessages, undefined, 2),
@@ -177,6 +241,8 @@ export class ExcalidrawFontFace {
       if (result) {
         return result;
       }
+      if (this.hostManaged)
+        throw Error("Font asset is unavailable in the host"); // zsviczian
       const response = await fetch(url, {
         // always prefer cache (even stale), otherwise it always triggers an unnecessary validation request
         // which we don't need as we are controlling freshness of the fonts with the stable hash suffix in the url

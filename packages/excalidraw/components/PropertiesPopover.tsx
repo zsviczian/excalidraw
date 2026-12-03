@@ -19,6 +19,7 @@ interface PropertiesPopoverProps {
   onFocusOutside?: Popover.PopoverContentProps["onFocusOutside"];
   onPointerDownOutside?: Popover.PopoverContentProps["onPointerDownOutside"];
   preventAutoFocusOnTouch?: boolean;
+  preferVerticalPlacement?: boolean; // zsviczian -- allow the font picker to fit narrow panes
 }
 
 export const PropertiesPopover = React.forwardRef<
@@ -37,6 +38,7 @@ export const PropertiesPopover = React.forwardRef<
       onPointerLeave,
       onPointerDownOutside,
       preventAutoFocusOnTouch = false,
+      preferVerticalPlacement = false, // zsviczian -- narrow font picker only
     },
     ref,
   ) => {
@@ -45,14 +47,19 @@ export const PropertiesPopover = React.forwardRef<
       editorInterface.formFactor === "phone" && !editorInterface.isLandscape;
 
     return (
-      /* <Popover.Portal container={container}> */
-      <ObsidianRadixPortal portal={Popover.Portal} container={container}> //zsviczian body-level portal prevents vertical displacement in Obsidian popout windows
+      /* zsviczian -- the body portal avoids displaced controls in Obsidian popouts */
+      <ObsidianRadixPortal portal={Popover.Portal} container={container}>
         <Popover.Content
           ref={ref}
           className={clsx("focus-visible-none", className)}
           data-prevent-outside-click
-          side={isMobilePortrait ? "bottom" : "right"}
-          align={isMobilePortrait ? "center" : "start"}
+          side={
+            isMobilePortrait || preferVerticalPlacement ? "bottom" : "right"
+          } // zsviczian -- let Radix flip above narrow triggers
+          align={
+            isMobilePortrait || preferVerticalPlacement ? "center" : "start"
+          } // zsviczian -- center within collision bounds
+          collisionPadding={preferVerticalPlacement ? 8 : undefined} // zsviczian -- keep clearance from narrow pane edges
           alignOffset={-16}
           sideOffset={20}
           collisionBoundary={container ?? undefined}
@@ -90,7 +97,11 @@ export const PropertiesPopover = React.forwardRef<
             // return focus to excalidraw container unless
             // user focuses an interactive element, such as a button, or
             // enters the text editor by clicking on canvas with the text tool
-            if (container && !isInteractive(document.activeElement)) {
+            if (
+              container &&
+              !isInteractive(container.ownerDocument.activeElement)
+            ) {
+              // zsviczian -- preserve focus in the popup's owning window
               container.focus();
             }
 

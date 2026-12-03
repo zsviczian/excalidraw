@@ -127,6 +127,7 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
     insertLinkAction, //zsviczian
     fontProviders,
     fontPickerTip,
+    fontPickerFooter, // zsviczian -- allow the host to add a footer action below the standard hint
     fontFavorites,
     renderScrollbars,
     viewportStatusFrame,
@@ -284,6 +285,7 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
           insertLinkAction={insertLinkAction} //zsviczian
           fontProviders={fontProviders}
           fontPickerTip={fontPickerTip}
+          fontPickerFooter={fontPickerFooter} // zsviczian -- keep the built-in hint intact
           fontFavorites={fontFavorites}
           renderScrollbars={renderScrollbars}
           viewportStatusFrame={viewportStatusFrame}
@@ -624,6 +626,10 @@ export { isElementLink } from "@excalidraw/element";
 
 export { Fonts } from "./fonts/Fonts";
 export { registerFontResolvers } from "./fonts/resolvers";
+// zsviczian START -- reuse the lazy codec and curated family metadata already bundled by upstream
+export { default as loadWoff2Codec } from "./subset/woff2/woff2-loader";
+export { loadGoogleFontCatalog } from "./fonts/google";
+// zsviczian END
 // zsviczian: Obsidian vault font availability and migration of saved ID 4.
 export { FontUnavailableError } from "./fonts/Fonts";
 export {

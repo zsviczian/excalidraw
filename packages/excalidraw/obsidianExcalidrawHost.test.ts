@@ -25,6 +25,7 @@ import {
 } from "./obsidianUtils";
 
 import type { AppState } from "./types";
+import { ExcalidrawFontFace } from "./fonts/ExcalidrawFontFace";
 
 const createFakeHost = (): ObsidianExcalidrawHostAdapter => ({
   protocolVersion: OBSIDIAN_EXCALIDRAW_HOST_PROTOCOL_VERSION,
@@ -66,6 +67,22 @@ describe("Obsidian Excalidraw host registry", () => {
     disposers.push(dispose);
     return dispose;
   };
+
+  it("uses only host bytes for a managed remote font and never emits a remote SVG source", async () => {
+    // zsviczian: exercise both browser and SVG paths with a host that has no local subset.
+    const loadFontFromFile = vi.fn(async () => undefined);
+    configure({ ...createFakeHost(), loadFontFromFile, managesFontAsset: (name) => name === "Xiaolai" });
+    const font = new ExcalidrawFontFace("Xiaolai", "https://example.test/fixture.woff2",
+      { unicodeRange: "U+4E00-9FFF" });
+    const fetch = vi.spyOn(globalThis, "fetch");
+    try {
+      expect(font.hostManaged).toBe(true);
+      await font.loadManagedFace("字", document.fonts);
+      expect(await font.toCSS("字")).toBe("");
+      expect(loadFontFromFile).toHaveBeenCalledWith("fixture.woff2");
+      expect(fetch).not.toHaveBeenCalled();
+    } finally { fetch.mockRestore(); }
+  });
 
   it("starts without requiring an Obsidian plugin or global app", () => {
     expect(getObsidianExcalidrawHost()).toBeNull();

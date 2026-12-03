@@ -3,6 +3,7 @@ import { memo, useCallback } from "react";
 import { getFontFamilyString } from "@excalidraw/common";
 
 import type { FontFamily } from "@excalidraw/common";
+import { t } from "../../i18n"; // zsviczian -- localize the custom font badge
 
 import { DropDownMenuItemBadge } from "../dropdownMenu/DropdownMenuItem";
 
@@ -16,6 +17,7 @@ import type { FontDescriptor } from "./useFontCatalog";
 
 interface FontPickerListItemProps {
   font: FontDescriptor;
+  custom?: boolean; // zsviczian -- marks fonts outside the shared catalog
   isHovered: boolean;
   isSelected: boolean;
   /** the callbacks must be stable - a changed one re-renders every row */
@@ -48,6 +50,7 @@ const renderRetryIcon = (isLoading: boolean) => (
 
 const FontPickerListItemComponent = ({
   font,
+  custom, // zsviczian -- marks fonts outside the shared catalog
   isHovered,
   isSelected,
   onSelect,
@@ -93,13 +96,22 @@ const FontPickerListItemComponent = ({
       <MenuItemContent
         icon={font.icon}
         badge={
+          font.status === "unavailable" ? ( // zsviczian START -- make scene substitution visible alongside the original family
+            <DropDownMenuItemBadge>
+              {t("fontList.badge.fallback")}
+            </DropDownMenuItemBadge>
+          ) : // zsviczian END
           font.status === "failed" || font.status === "loading" ? (
             renderRetryIcon(font.status === "loading")
           ) : font.badge ? (
             <DropDownMenuItemBadge type={font.badge.type}>
               {font.badge.placeholder}
             </DropDownMenuItemBadge>
-          ) : null
+          ) : custom ? ( // zsviczian START -- reuse the picker badge for custom fonts
+            <DropDownMenuItemBadge>
+              {t("fontList.badge.custom")}
+            </DropDownMenuItemBadge>
+          ) : null // zsviczian END
         }
         textStyle={{
           fontFamily: getFontFamilyString({ fontFamily: font.value }),
@@ -124,6 +136,7 @@ export const FontPickerListItem = memo(
     prev.onSelect === next.onSelect &&
     prev.onHover === next.onHover &&
     prev.setItemRef === next.setItemRef &&
+    prev.custom === next.custom && // zsviczian -- catalog availability can change after the first render
     // the descriptors are rebuilt along with the list (the badge follows
     // `deprecated`)
     FONT_DESCRIPTOR_KEYS.every((key) => prev.font[key] === next.font[key]),

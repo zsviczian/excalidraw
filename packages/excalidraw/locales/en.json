@@ -751,7 +751,9 @@
   },
   "fontList": {
     "badge": {
-      "old": "old"
+      "old": "old",
+      "custom": "Custom",
+      "fallback": "Using fallback"
     },
     "sceneFonts": "In this scene",
     "favoriteFonts": "Favorites",

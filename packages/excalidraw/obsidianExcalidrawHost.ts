@@ -57,6 +57,10 @@ export interface ObsidianExcalidrawHostAdapter {
   shouldSyncElementLinkWithText(): boolean;
 
   loadFontFromFile(filename: string): Promise<ArrayBuffer | undefined>;
+  /** zsviczian: whether a remote built-in face must use host-provided bytes. */
+  managesFontAsset?(family: string): boolean;
+  /** zsviczian: whether the application can redistribute a face in an external SVG. */
+  canInlineFont?(family: import("@excalidraw/common").FontFamily): boolean;
   getMermaid(): Promise<ObsidianMermaidService>;
   /** Lucide requires the initiating editor's ID; no active-view state is retained here. */
   runAction(
