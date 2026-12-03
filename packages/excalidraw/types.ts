@@ -809,6 +809,8 @@ export interface FontProvider {
    * font (i.e. "Nunito") shows up as a separate entry next to it.
    */
   availableFonts: readonly ProvidedFont[];
+  canPreloadPreview?(fontFamily: string): boolean; // zsviczian -- allow the host to limit automatic previews
+  isUnavailable?(fontFamily: string): boolean; // zsviczian -- report unavailable host fonts retained in the scene
   /**
    * Text previewing a family, written in that family. Return a sample in the
    * family's script, i.e. "あ" for a Japanese font, and nothing for a Latin
@@ -1395,6 +1397,11 @@ export interface ExcalidrawProps {
    * The editor's reset link for customized top picks stays next to it.
    */
   fontPickerTip?: React.ReactNode;
+  // zsviczian START -- allow recovery for the selected font when it uses a fallback
+  fontPickerFooter?:
+    | React.ReactNode
+    | ((fallbackFamily: FontFamily | null) => React.ReactNode);
+  // zsviczian END
   insertLinkAction?: (linkVal: string) => void; //zsviczian
   renderScrollbars?: boolean;
   viewportStatusFrame?: ViewportStatusFrame | null;
@@ -1735,7 +1742,9 @@ export interface ExcalidrawImperativeAPI {
     undo: InstanceType<typeof App>["undo"]; //zsviczian
     redo: InstanceType<typeof App>["redo"]; //zsviczian
   };
-  setForceRenderAllEmbeddables: InstanceType<typeof App>["setForceRenderAllEmbeddables"]; //zsviczian
+  setForceRenderAllEmbeddables: InstanceType<
+    typeof App
+  >["setForceRenderAllEmbeddables"]; //zsviczian
   zoomToFit: InstanceType<typeof App>["zoomToFit"]; //zsviczian
   refreshEditorInterface: InstanceType<typeof App>["refreshEditorInterface"]; //zsviczian
   isTouchScreen: InstanceType<typeof App>["isTouchScreen"]; //zsviczian

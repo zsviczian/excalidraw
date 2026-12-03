@@ -63,6 +63,7 @@ import { cleanAppStateForExport } from "../appState";
 import { base64ToString, decode, encode, stringToBase64 } from "../data/encode";
 import { serializeAsJSON } from "../data/json";
 import { restoreAppState, restoreElements } from "../data/restore";
+import { getObsidianExcalidrawHost } from "../obsidianExcalidrawHost"; // zsviczian -- external SVG font policy
 import { encodePngMetadata } from "../data/image";
 
 import { Fonts, getExportFontResolvers } from "../fonts";
@@ -1036,6 +1037,7 @@ type ExportToSvgConfig = Pick<
      */
     renderEmbeddables?: boolean;
     skipInliningFonts?: true;
+    inlineRestrictedFonts?: boolean; // zsviczian -- local previews can use the vault's fonts
     reuseImages?: boolean;
     /**
      * Embeds the scene into the SVG, so that it can be imported back into
@@ -1191,12 +1193,27 @@ const exportToSvg = async ({
   // inline font faces
   // ---------------------------------------------------------------------------
 
+  // zsviczian START -- preserve local previews and apply redistribution policy to external SVGs
+  const canInlineFont = config?.inlineRestrictedFonts
+    ? undefined
+    : getObsidianExcalidrawHost()?.canInlineFont;
+  const embeddableFontElements = canInlineFont
+    ? elements.filter(
+        (element) =>
+          element.type !== "text" || canInlineFont(element.fontFamily),
+      )
+    : elements;
   const fontFaces =
     config?.skipInliningFonts !== true
-      ? await Fonts.generateFontFaceDeclarations(elements, fonts, {
-          recordFailure: false,
-        })
+      ? await Fonts.generateFontFaceDeclarations(
+          embeddableFontElements,
+          fonts,
+          {
+            recordFailure: false,
+          },
+        )
       : [];
+  // zsviczian END
 
   const delimiter = "\n      "; // 6 spaces
 

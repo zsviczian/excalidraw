@@ -741,7 +741,9 @@
   },
   "fontList": {
     "badge": {
-      "old": "старый"
+      "old": "старый",
+      "custom": "Свой",
+      "fallback": "Шрифт заменён"
     },
     "sceneFonts": "В этой сцене",
     "availableFonts": "Доступные шрифты",

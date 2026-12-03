@@ -170,11 +170,13 @@ export const exportToSvg = async ({
   renderEmbeddables,
   exportingFrame,
   skipInliningFonts,
+  inlineRestrictedFonts, // zsviczian: local preview only
   reuseImages,
 }: Omit<ExportOpts, "getDimensions"> & {
   exportPadding?: number;
   renderEmbeddables?: boolean;
   skipInliningFonts?: true;
+  inlineRestrictedFonts?: boolean;
   reuseImages?: boolean;
 }): Promise<SVGSVGElement> => {
   const restoredAppState = restoreAppState(appState, null);
@@ -187,6 +189,7 @@ export const exportToSvg = async ({
       exportingFrame,
       renderEmbeddables,
       skipInliningFonts,
+      inlineRestrictedFonts,
       reuseImages,
       embedScene: restoredAppState.exportEmbedScene,
     },

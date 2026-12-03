@@ -741,7 +741,9 @@
   },
   "fontList": {
     "badge": {
-      "old": "viejo"
+      "old": "viejo",
+      "custom": "Personalizada",
+      "fallback": "Usando fuente alternativa"
     },
     "sceneFonts": "En esta escena",
     "availableFonts": "Fuentes disponibles",

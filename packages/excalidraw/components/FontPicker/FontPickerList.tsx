@@ -8,16 +8,30 @@ import React, {
   type KeyboardEventHandler,
 } from "react";
 
-import { isCustomFontFamily, KEYS } from "@excalidraw/common";
+import {
+  FONT_FAMILY, // zsviczian -- recognize the legacy local font slot
+  isCustomFontFamily,
+  KEYS,
+  parseProviderFontFamily,
+} from "@excalidraw/common"; // zsviczian -- match web-compatible Google family IDs
 
 import type { FontFamily } from "@excalidraw/common";
 
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { useSyncExternalStore } from "../../hooks/useSyncExternalStore";
 import { t } from "../../i18n";
+// zsviczian START -- use the shared catalog to identify Excalidraw.com-compatible Google Fonts
+import {
+  loadGoogleFontCatalog,
+  type GoogleFontCatalog,
+} from "../../fonts/google";
+import { GOOGLE_FONT_PROVIDER_KEY } from "../../fonts/providerKey";
+import { hasObsidianExcalidrawHost } from "../../obsidianExcalidrawHost";
+// zsviczian END
 import {
   useApp,
   useAppProps,
+  useExcalidrawAppState, // zsviczian -- reposition an open picker when the pane is resized
   useExcalidrawContainer,
   useExcalidrawSetAppState,
   useStylesPanelMode,
@@ -73,10 +87,40 @@ export const FontPickerList = React.memo(
   }: FontPickerListProps) => {
     const { container } = useExcalidrawContainer();
     const app = useApp();
+    const paneWidth = useExcalidrawAppState().width; // zsviczian -- respect the live drawing pane width
     const setAppState = useExcalidrawSetAppState();
     const fonts = app.fonts.instance;
-    const { showDeprecatedFonts, fontProviders, fontPickerTip, fontFavorites } =
-      useAppProps();
+    // zsviczian START -- preserve the upstream hint when the host adds an action
+    const {
+      showDeprecatedFonts,
+      fontProviders,
+      fontPickerTip,
+      fontFavorites,
+      fontPickerFooter,
+    } = useAppProps();
+    // zsviczian END
+    // zsviczian START -- read the existing lazy catalog once for the picker, including search and scene rows
+    const [webCatalog, setWebCatalog] = useState<GoogleFontCatalog>();
+    const showCustomBadge = hasObsidianExcalidrawHost();
+    const loadWebCatalog =
+      showCustomBadge && Boolean(fontProviders?.[GOOGLE_FONT_PROVIDER_KEY]);
+    useEffect(() => {
+      if (!loadWebCatalog) {
+        return;
+      }
+      let active = true;
+      void loadGoogleFontCatalog()
+        .then((catalog) => {
+          if (active) {
+            setWebCatalog(catalog);
+          }
+        })
+        .catch(() => undefined);
+      return () => {
+        active = false;
+      };
+    }, [loadWebCatalog]);
+    // zsviczian END
     const stylesPanelMode = useStylesPanelMode();
     const hasFontProviders = useMemo(
       () => !!Object.keys(fontProviders ?? {}).length,
@@ -286,6 +330,7 @@ export const FontPickerList = React.memo(
       registeredFonts,
       failedResolutions,
       enabled: hasFontProviders,
+      providers: fontProviders, // zsviczian -- apply host preview policy in the popup
     });
     const scrollContainerRef = useRef<HTMLDivElement | null>(null);
     const setScrollContainerRef = useCallback(
@@ -450,17 +495,32 @@ export const FontPickerList = React.memo(
       }
       groups.push(
         <DropdownMenuGroup title={title} key={key}>
-          {groupFonts.map((font) => (
-            <FontPickerListItem
-              key={font.value}
-              font={font}
-              isHovered={font.value === hoveredFont?.value}
-              isSelected={font.value === selectedFontFamily}
-              onSelect={selectRowFontFamily}
-              onHover={hoverRowFontFamily}
-              setItemRef={setFontItemRef}
-            />
-          ))}
+          {groupFonts.map((font) => {
+            // zsviczian START -- mark vault fonts and families outside the shared Google catalog
+            const family =
+              showCustomBadge &&
+              typeof font.value === "string" &&
+              parseProviderFontFamily(font.value);
+            const custom =
+              showCustomBadge &&
+              (font.value === FONT_FAMILY["Local Font"] ||
+                (family &&
+                  (family.providerId !== GOOGLE_FONT_PROVIDER_KEY ||
+                    (webCatalog && !webCatalog.get(family.familyName)))));
+            // zsviczian END
+            return (
+              <FontPickerListItem
+                key={font.value}
+                font={font}
+                custom={Boolean(custom)} // zsviczian -- show the existing menu badge
+                isHovered={font.value === hoveredFont?.value}
+                isSelected={font.value === selectedFontFamily}
+                onSelect={selectRowFontFamily}
+                onHover={hoverRowFontFamily}
+                setItemRef={setFontItemRef}
+              />
+            );
+          })}
           {footer}
         </DropdownMenuGroup>,
       );
@@ -514,11 +574,23 @@ export const FontPickerList = React.memo(
     );
     pushGroup(t("fontList.didYouMean"), "group_suggestions", searchSuggestions);
 
+    // zsviczian START -- disclose the selected fallback and fit narrow Obsidian panes
+    const usesFallback = selectableFonts.some(
+      (font) =>
+        font.value === selectedFontFamily && font.status === "unavailable",
+    );
+    const footer =
+      typeof fontPickerFooter === "function"
+        ? fontPickerFooter(usesFallback ? selectedFontFamily : null)
+        : fontPickerFooter;
+    const narrow = showCustomBadge && paneWidth > 0 && paneWidth < 480;
+    // zsviczian END
     return (
       <PropertiesPopover
         className="properties-content"
         container={container}
-        style={{ width: "15rem" }}
+        style={{ width: narrow ? "min(15rem, calc(100vw - 1rem))" : "15rem" }} // zsviczian -- prevent clipping on narrow windows
+        preferVerticalPlacement={narrow} // zsviczian -- fit beside neither edge when the pane is narrow
         onClose={() => {
           onClose();
 
@@ -596,6 +668,11 @@ export const FontPickerList = React.memo(
             resetTitle={t("fontList.resetTopPicks")}
           />
         )}
+        {/* zsviczian START -- keep host actions separate from the native hint and Reset link */}
+        {footer && ( // zsviczian -- render the selected family's recovery action
+          <div className="FontPicker__footer">{footer}</div>
+        )}
+        {/* zsviczian END */}
       </PropertiesPopover>
     );
   },

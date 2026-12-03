@@ -192,6 +192,20 @@ Its added `pruneOrphanGroupIds` counts nondeleted group members and removes grou
 <a id="obs-013"></a>
 ## OBS-013 — Local fonts and host font loading
 
+**Unified font management (2026-12-01)** gives the Obsidian host control over
+remote preview admission, built-in font bytes and external SVG inlining.
+The host reuses the lazy WOFF2 codec and the unchanged upstream compatibility
+catalog. These hooks are optional and preserve standalone defaults. See the
+[font host hooks](unified-font-host-hooks.md).
+
+The Obsidian picker uses the same curated catalog to mark vault fonts and
+Google Fonts outside the shared set with the existing menu badge. The plugin
+owns availability and storage. Its local-font native scenarios cover custom
+fonts alongside unmarked bundled and compatible Google fonts in both windows.
+When the provider marks a scene font unavailable, the picker preserves the
+selection and shows **Using fallback**. The host can offer recovery for the
+selected family through the existing footer.
+
 **PR #502 (2026-12-01)** adopts upstream providers, lazy registration and CSS
 names for new vault fonts. A paired Obsidian host migrates the former fourth
 font to its original vault file as the first default pick. Missing vault files
@@ -333,6 +347,10 @@ contracts. Source and built-artifact teardown cases are recorded in the
 <a id="obs-021"></a>
 ## OBS-021 — Owner-document portals, tooltips, and drag ghosts
 
+The Obsidian font picker prefers vertical placement in a narrow pane so its
+body portal stays within the drawing. The properties popover checks focus
+in the popup's owning document when it closes.
+
 PR #497 ties the upstream toast timer to its mounted document window. Toast identity and the stable close callback retain upstream duration semantics across renders and replacement. See [merge review](pr-497-merge-review.md).
 
 **PR #496 (2026-11-22):** upstream #12700 owns the identical PropertiesPopover autofocus guard. Its obsolete fingerprint/comments retire; the separate Obsidian body portal, tooltip isolation and migration tests remain. Public/serialized contracts are unchanged. [Review](pr-496-merge-review.md).
@@ -392,8 +410,9 @@ Consumers include `P: ExcalidrawView.ts` theme updates, custom embed renderers, 
 
 **PR #502** moves the Local Font icon from the customized list to the shared
 upstream catalog. The list implementation is now upstream-identical. The four
-default picks, drag-to-pin and custom widths and sizes remain. The font settings
-shortcut uses the upstream `fontPickerTip` host prop.
+default picks, drag-to-pin and custom widths and sizes remain. The optional
+`fontPickerFooter` host prop now positions the settings shortcut below the
+upstream pin hint and Reset link, retaining their labels, icons and behavior.
 
 **Retain compatibility; evaluate UI simplifications.** Constants/FontPicker/tests expand the default top-pick capacity from three to four (adding Lilita One); Local Font has a custom icon. `actionProperties` adds an extra-small size and five stroke widths, and accepts an arbitrary historical numeric width until a key-based choice clears it. Font-size buttons use modifier-driven zoom scaling and Fibonacci/normal size tables; creation/paste call `getFontSize` to preserve that choice. These mode flags are module-scoped, which matters when one runtime serves multiple roots.
 
