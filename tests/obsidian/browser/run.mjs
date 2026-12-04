@@ -656,6 +656,82 @@ try {
         pixel,
       };
     });
+    // zsviczian -- PR #506 protects saved pen fill styles through both export renderers.
+    await run("extended-pen-fills", async () => {
+      const lib = window.__testLibrary;
+      const appState = {
+        ...window.__testAPI.getAppState(),
+        exportBackground: false,
+        exportWithDarkMode: false,
+      };
+      const [rectangle] = lib.convertToExcalidrawElements([
+        {
+          type: "rectangle",
+          x: 0,
+          y: 0,
+          width: 84,
+          height: 64,
+          backgroundColor: "#c92a2a",
+          strokeColor: "transparent",
+          seed: 7,
+        },
+      ]);
+      const paths = new Set();
+      const evidence = [];
+      for (const fillStyle of ["hachure", "dots", "dashed", "zigzag-line"]) {
+        const saved = lib.serializeAsJSON(
+          [{ ...rectangle, fillStyle }],
+          appState,
+          {},
+          "local",
+        );
+        const elements = lib.restoreElements(JSON.parse(saved).elements, null);
+        if (elements[0]?.fillStyle !== fillStyle) {
+          throw Error(`Restoring a drawing changed its ${fillStyle} fill`);
+        }
+        const options = { elements, appState, files: {}, exportPadding: 0 };
+        const svg = await lib.exportToSvg(options);
+        const path = svg
+          .querySelector('path[stroke="#c92a2a"]')
+          ?.getAttribute("d");
+        if (!path || paths.has(path)) {
+          throw Error(`SVG lost the distinct ${fillStyle} pattern`);
+        }
+        paths.add(path);
+        const blob = await lib.exportToBlob({
+          ...options,
+          mimeType: "image/png",
+        });
+        const image = await createImageBitmap(blob);
+        const canvas = new OffscreenCanvas(image.width, image.height);
+        const context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0);
+        image.close();
+        const { data } = context.getImageData(
+          0,
+          0,
+          canvas.width,
+          canvas.height,
+        );
+        let colored = 0;
+        let clear = 0;
+        for (let index = 0; index < data.length; index += 4) {
+          if (data[index + 3] > 128 && data[index] > data[index + 1] + 100) {
+            colored++;
+          }
+          if (data[index + 3] === 0) {
+            clear++;
+          }
+        }
+        if (!colored || !clear) {
+          throw Error(
+            `PNG lost the foreground or gaps of the ${fillStyle} pattern`,
+          );
+        }
+        evidence.push({ fillStyle, colored, clear });
+      }
+      return evidence;
+    });
     await run("font-subset-cold-warm", async () => {
       // zsviczian -- use a single-face font so full/subset sizes are comparable.
       const lib = window.__testLibrary;

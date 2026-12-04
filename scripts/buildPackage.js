@@ -60,9 +60,19 @@ const precompile = (source, sourcePath) => {
 // Publishing this package does not publish matching @excalidraw workspace
 // packages, especially history, so a clean npm consumer cannot resolve them.
 const workspaceAliases = Object.fromEntries(
-  ["common", "element", "fractional-indexing", "history", "laser-pointer", "math", "utils"].map(
-    (name) => [`@excalidraw/${name}`, path.resolve(__dirname, `../packages/${name}/src`)],
-  ),
+  [
+    "common",
+    "element",
+    "fractional-indexing",
+    "history",
+    "laser-pointer",
+    "math",
+    "sloppy",
+    "utils",
+  ].map((name) => [
+    `@excalidraw/${name}`,
+    path.resolve(__dirname, `../packages/${name}/src`),
+  ]),
 );
 // zsviczian END
 
@@ -83,7 +93,14 @@ const getConfig = (outdir) => ({
   chunkNames: "[dir]/[name]-[hash]",
   // zsviczian START -- bundle the local source graph; published dependencies remain external.
   alias: workspaceAliases,
-  // external: ["@excalidraw/common", "@excalidraw/element", "@excalidraw/history", "@excalidraw/math", "@excalidraw/fractional-indexing"],
+  // external: [
+  //   "@excalidraw/common",
+  //   "@excalidraw/element",
+  //   "@excalidraw/history",
+  //   "@excalidraw/math",
+  //   "@excalidraw/sloppy",
+  //   "@excalidraw/fractional-indexing",
+  // ],
   // zsviczian END
   loader: {
     ".woff2": "file",

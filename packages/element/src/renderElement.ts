@@ -1,4 +1,4 @@
-import rough from "roughjs/bin/rough";
+import { rough } from "@excalidraw/sloppy";
 
 import {
   clamp,
@@ -36,6 +36,8 @@ import {
 } from "@excalidraw/common";
 
 import type { Zoom } from "@excalidraw/common";
+
+import type { RoughCanvas } from "@excalidraw/sloppy";
 
 import { getCreatePath, getRenderEnvironment } from "./renderEnvironment";
 
@@ -87,7 +89,6 @@ import type {
   ElementsMap,
 } from "./types";
 
-import type { RoughCanvas } from "roughjs/bin/canvas";
 import type { ElementsState } from "./types";
 import type {
   ElementRenderOverrides,

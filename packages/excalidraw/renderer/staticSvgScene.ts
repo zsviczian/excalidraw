@@ -52,12 +52,12 @@ import type {
   NonDeletedExcalidrawElement,
 } from "@excalidraw/element/types";
 
-import { getFreeDrawSvgPath } from "../../element/src/freedrawPath";
+import type { Drawable, RoughSVG } from "@excalidraw/sloppy";
+
+import { getFreeDrawSvgPath } from "../../element/src/freedrawPath"; // zsviczian -- share outlined pen geometry with canvas.
+
 import type { RenderableElementsMap, SVGRenderConfig } from "../scene/types";
 import type { AppState, BinaryFiles } from "../types";
-import type { Drawable } from "roughjs/bin/core";
-import type { RoughSVG } from "roughjs/bin/svg";
-
 
 const roughSVGDrawWithPrecision = (
   rsvg: RoughSVG,

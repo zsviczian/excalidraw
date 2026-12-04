@@ -5,7 +5,7 @@
  * Saved custom pens and host link opacity must retain their rendering while
  * every canvas and path is supplied by the requesting editor/export host.
  */
-import { RoughCanvas } from "roughjs/bin/canvas";
+import { RoughCanvas } from "@excalidraw/sloppy"; // zsviczian -- use the renderer shipped in the host artifact.
 import { vi } from "vitest";
 
 import { newElement, newFreeDrawElement } from "@excalidraw/element";

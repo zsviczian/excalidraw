@@ -18,11 +18,18 @@ Repository policies remain in [AGENTS.md](../../AGENTS.md) and [CONTRIBUTING.md]
 
 ## Reviewed merge checkpoints
 
+### PR #506 Sloppy renderer and command palette
+
+The [review](pr-506-merge-review.md) compares the fork with incoming
+`6515c7d22aae3a65a3d2906e35896a0e7ad61672`, the current upstream inventory
+baseline. Sloppy retains every named custom pen fill, including dots, dashed
+and zigzag-line. The fork bundles it in its published and Obsidian artifacts.
+
 ### PR #503 pnpm and editor regions
 
 The [review](pr-503-merge-review.md) compares the fork with
 `548eff0c3dedbee7a1839f66940098e65d9446a2`, the incoming PR #503 parent.
-This is the current upstream inventory baseline. Full and compact use upstream
+This is the historical comparison baseline for PR #503. Full and compact use upstream
 regions. Obsidian keeps its tray, mobile controls, host actions and appearance.
 The fork's workspace uses pinned pnpm; the consuming plugin still uses npm.
 
@@ -303,7 +310,7 @@ Requires Python 3.10+ only. Run from the fork monorepo root. No dependency insta
 
 ```bash
 python dev-docs/Obsidian/test_audit.py
-python dev-docs/Obsidian/audit.py --upstream-ref 548eff0c3dedbee7a1839f66940098e65d9446a2
+python dev-docs/Obsidian/audit.py --upstream-ref 6515c7d22aae3a65a3d2906e35896a0e7ad61672
 ```
 
 `--upstream` can instead name the supplied upstream ZIP. `--fork` defaults to the repository containing this script and can also name a clean directory or ZIP. Comparing the **original** fork ZIP against the handoff ledger should report the two intentional root-policy edits; use the patched checkout for a clean handoff comparison.

@@ -271,9 +271,6 @@ importers:
       nanoid:
         specifier: 3.3.8
         version: 3.3.8
-      roughjs:
-        specifier: 4.6.4
-        version: 4.6.4
       tinycolor2:
         specifier: 1.6.0
         version: 1.6.0
@@ -293,18 +290,15 @@ importers:
       '@excalidraw/math':
         specifier: workspace:*
         version: link:../math
+      '@excalidraw/sloppy':
+        specifier: workspace:*
+        version: link:../sloppy
       lodash.throttle:
         specifier: 4.1.1
         version: 4.1.1
       perfect-freehand:
         specifier: 1.2.0
         version: 1.2.0
-      points-on-curve:
-        specifier: 0.2.0
-        version: 0.2.0
-      roughjs:
-        specifier: 4.6.4
-        version: 4.6.4
     devDependencies:
       '@excalidraw/laser-pointer':
         specifier: workspace:*
@@ -393,18 +387,12 @@ importers:
       png-chunks-extract:
         specifier: 1.0.0
         version: 1.0.0
-      points-on-curve:
-        specifier: 0.2.0
-        version: 0.2.0
       pwacompat:
         specifier: 2.0.17
         version: 2.0.17
       radix-ui:
         specifier: 1.4.3
         version: 1.4.3(@types/react-dom@19.0.4(@types/react@19.0.10))(@types/react@19.0.10)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
-      roughjs:
-        specifier: 4.6.4
-        version: 4.6.4
       tinycolor2:
         specifier: 1.6.0
         version: 1.6.0
@@ -433,6 +421,9 @@ importers:
       '@excalidraw/mermaid-to-excalidraw':
         specifier: 3.6.0
         version: 3.6.0
+      '@excalidraw/sloppy':
+        specifier: workspace:*
+        version: link:../sloppy
       '@size-limit/preset-big-lib':
         specifier: 9.0.0
         version: 9.0.0(esbuild@0.19.10)(size-limit@9.0.0)(supports-color@9.4.0)
@@ -540,6 +531,16 @@ importers:
 
   packages/math: {}
 
+  packages/sloppy:
+    dependencies:
+      '@excalidraw/math':
+        specifier: workspace:*
+        version: link:../math
+    devDependencies:
+      roughjs:
+        specifier: 4.6.4
+        version: 4.6.4
+
   packages/utils:
     dependencies:
       '@braintree/sanitize-url':
@@ -566,9 +567,6 @@ importers:
       png-chunks-extract:
         specifier: 1.0.0
         version: 1.0.0
-      roughjs:
-        specifier: 4.6.4
-        version: 4.6.4
     devDependencies:
       '@excalidraw/common':
         specifier: workspace:*
@@ -582,6 +580,9 @@ importers:
       '@excalidraw/math':
         specifier: workspace:*
         version: link:../math
+      '@excalidraw/sloppy':
+        specifier: workspace:*
+        version: link:../sloppy
       cross-env:
         specifier: 7.0.3
         version: 7.0.3

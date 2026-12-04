@@ -235,6 +235,11 @@ PR #477 / plugin #3022: `getCSSFontDefinition` respects `metadata.local`, return
 <a id="obs-014"></a>
 ## OBS-014 — Custom pens and highlighter rendering
 
+PR #506 replaces Rough.js in the editor with Sloppy. The existing named pen
+fills, including dots, dashed and zigzag-line, retain their saved values and
+dedicated renderer implementations. The freehand path and highlighter
+composition remain fork-owned. See the [merge review](pr-506-merge-review.md).
+
 **PR #469 (2026-10-20):** Upstream owns the exception-safe canvas structure. Custom pen fills/outlines use its environment path factory; the separate highlighter canvas receives the owning environment and DPI. Persisted pen/highlighter metadata is unchanged. [Merge review](pr-469-merge-review.md).
 
 **Retain saved stroke semantics.** [obsidianTypes.ts](../../packages/excalidraw/obsidianTypes.ts), [freedrawPath.ts](../../packages/element/src/freedrawPath.ts), and [easingFunctions.ts](../../packages/element/src/easingFunctions.ts) implement pressure, easing, cap/taper, outline/background, and custom-pen settings. `App` captures options in element `customData`, handles constant pressure, inserts highlighters behind content, and renders a separate underlay. Static/new-element/SVG renderers preserve matching output and dark-mode colors. Generic freedraw-mode controls are suppressed for custom strokes. `actionFinalize` avoids forcing a freedraw loop closed.
