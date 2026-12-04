@@ -288,7 +288,7 @@
   "comparison": {
     "fork": {
       "files": 1460,
-      "sha256": "e52592311f0496e2bdfae67251fb75c1ae2ad443eab4a31a88cf943bcf2f7d7d"
+      "sha256": "1b733d5256504f04881905d3457097611eba6c2c4a2cd325e44587ef4d3d9fc8"
     },
     "upstream": {
       "files": 1404,
@@ -1651,7 +1651,7 @@
     {
       "path": "packages/excalidraw/components/Actions.tsx",
       "status": "modified",
-      "fork_sha256": "556da892730b74ee18f154dbf0b4ffa7b30743f3bdf7072d8423bce6a38fe2e0",
+      "fork_sha256": "8df9a809ba8bf0e5e487995f87b967d82a7aede6c285df014112ac6ad859cc9e",
       "upstream_sha256": "c320d3fb51ab2ba1b06a6bfd0fdc103715f8a179712e4e555bcd676db01628fd",
       "ids": [
         "OBS-015",
@@ -1660,7 +1660,7 @@
         "OBS-028"
       ],
       "kind": "behavior",
-      "note": "Frame-role/finalize controls and live host zoom-menu limits. Retire trayMode prop/Stack wrappers in favor of upstream flex layout and fork-owned tray island. PR #483."
+      "note": "Frame-role/finalize controls and live host zoom-menu limits. Retire trayMode prop/Stack wrappers in favor of upstream flex layout and fork-owned tray island. PR #483. Plugin #3086: keep incremental zoom steps open across input types, preserving one-shot dismissal."
     },
     {
       "path": "packages/excalidraw/components/App.clipboard.ts",
@@ -1773,13 +1773,13 @@
     {
       "path": "packages/excalidraw/components/App.wheel.ts",
       "status": "modified",
-      "fork_sha256": "c858f996af167fbfbd3f313f5944e24a5e0aafeae8c04925cd2b54c7fe247838",
+      "fork_sha256": "a44b633a54aa407a68f878a08af9fb1c1366007b2d85e299967e4c91651c2e35",
       "upstream_sha256": "7041c7dce8669b24e7b605bf6ff81ef36456daec13a34861e43e700d7ebeea68",
       "ids": [
         "OBS-028"
       ],
       "kind": "behavior",
-      "note": "Use composedPath for canvas wheel targeting and invert zoom modifier behavior when allowWheelZoom is enabled. Use the live host minimum before normalizing wheel zoom (plugin #3008). PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md."
+      "note": "Use composedPath for canvas wheel targeting and invert zoom modifier behavior when allowWheelZoom is enabled. Use the live host minimum before normalizing wheel zoom (plugin #3008). PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. Plugin #3087: capture the current wheel event anchor without reassigning the tracked pointer or changing minimap zoom."
     },
     {
       "path": "packages/excalidraw/components/App.wrap.ts",
@@ -3747,7 +3747,7 @@
     {
       "path": "tests/obsidian/browser/minimap.mjs",
       "status": "fork-only",
-      "fork_sha256": "ae19bee8326819ab1963361e8df733893c5708b4ecf0d195fc9f433bedf04eb2",
+      "fork_sha256": "3932d73c31e2cd1d9835241f81d1a555053253a004cdb6ac33e985b3357d38fc",
       "upstream_sha256": null,
       "ids": [
         "OBS-021",
@@ -3756,7 +3756,7 @@
         "OBS-033"
       ],
       "kind": "test",
-      "note": "Actual artifacts: minimap pixels, trusted pan/centered wheel, zoom/reset/Escape, full/compact/tray and portal hit testing. PR #483. PR #503: Assert the full toolbar centers in an unthemed artifact host and a folded tool can be selected at 400px."
+      "note": "Actual artifacts: minimap pixels, trusted pan/centered wheel, zoom/reset/Escape, full/compact/tray and portal hit testing. PR #483. PR #503: Assert the full toolbar centers in an unthemed artifact host and a folded tool can be selected at 400px. Plugin #3086 and #3087: trusted pen steps and wheel anchoring without pointermove."
     },
     {
       "path": "tests/obsidian/browser/run.mjs",
@@ -4161,7 +4161,7 @@
     {
       "path": "tests/obsidian/unit/minimapIntegration.test.tsx",
       "status": "fork-only",
-      "fork_sha256": "f60315de1bc6dd687c8db36058e20bfc2ed1dab3995c51b3091ba07324ea7f5a",
+      "fork_sha256": "a39ddedea0baec87fd80211487d9d073606d25a7f087ca9357df9489712b9170",
       "upstream_sha256": null,
       "ids": [
         "OBS-008",
@@ -4170,7 +4170,7 @@
         "OBS-033"
       ],
       "kind": "test",
-      "note": "Nine real-editor cases: host layout/opt-outs/height, export omission, scene-destroy cleanup, live limits and centered wheel. PR #483."
+      "note": "Nine real-editor cases: host layout/opt-outs/height, export omission, scene-destroy cleanup, live limits and centered wheel. PR #483. Plugin #3086 and #3087: repeated menu steps and queued wheel anchor regressions."
     },
     {
       "path": "tests/obsidian/unit/packedLocales.test.ts",

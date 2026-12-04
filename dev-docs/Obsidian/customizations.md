@@ -435,6 +435,8 @@ upstream pin hint and Reset link, retaining their labels, icons and behavior.
 <a id="obs-028"></a>
 ## OBS-028 — Zoom, pen/touch gestures, and navigation
 
+**Plugin #3087 and #3086 (2026-12-03):** Canvas wheel zoom uses the coordinates of the delivered wheel event, including when Obsidian receives it without a fresh pointer move. Minimap zoom still uses the viewport center. The zoom menu keeps incremental actions open through the selection event, while fit, reset and the existing dismissal paths keep their behavior. The fix belongs where the runtime receives the wheel event and owns menu selection. Both changes can be proposed upstream, with no public API, serialized scene or host protocol changes. Owned tests exercise queued zoom, the center path, and consecutive steps. Artifact browser tests dispatch trusted pen and wheel input. macOS background-window delivery and physical stylus behavior remain outside those browser checks.
+
 **Alt/Option+Arrow correction (2026-11-21):** The reported core-Obsidian move-line hotkeys reproduce the failure in both native windows. The plugin passes only eligible owning-canvas navigation through its root scope, preserving Markdown input and cleanup. Component navigation remains upstream-identical; this branch adds artifact baseline coverage only. See [before/after evidence](alt-arrow-navigation.md).
 
 **PR #485 (2026-11-15):** Adopt upstream caret-anchored keyboard zoom while

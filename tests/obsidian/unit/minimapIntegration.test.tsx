@@ -259,3 +259,71 @@ it("minimap wheel zoom retains viewport center and live host limits", async () =
   fireEvent.wheel(map, { deltaY: -100 });
   expect(api.getAppState().zoom.value).toBe(live.max);
 });
+
+it("anchors queued wheel zoom at the wheel position without a pointer move", async () => {
+  preferences("full");
+  limits();
+  const { container, api } = await mount();
+  const canvas = container.querySelector("canvas.excalidraw__canvas")!;
+  fireEvent(
+    canvas,
+    new MouseEvent("pointermove", {
+      bubbles: true,
+      clientX: 120,
+      clientY: 130,
+    }),
+  );
+  const x = 420;
+  const y = 310;
+  const before = api.getAppState();
+  const sceneX = (x - before.offsetLeft) / before.zoom.value - before.scrollX;
+  const sceneY = (y - before.offsetTop) / before.zoom.value - before.scrollY;
+
+  act(() => {
+    fireEvent.wheel(canvas, {
+      clientX: x,
+      clientY: y,
+      deltaY: -10,
+      ctrlKey: true,
+    });
+    fireEvent.wheel(canvas, {
+      clientX: x,
+      clientY: y,
+      deltaY: -10,
+      ctrlKey: true,
+    });
+  });
+  const after = api.getAppState();
+  expect(after.zoom.value).toBeGreaterThan(1.1);
+  expect(
+    (sceneX + after.scrollX) * after.zoom.value + after.offsetLeft,
+  ).toBeCloseTo(x);
+  expect(
+    (sceneY + after.scrollY) * after.zoom.value + after.offsetTop,
+  ).toBeCloseTo(y);
+});
+
+it("applies repeated menu zoom steps before a reset dismisses the menu", async () => {
+  preferences("full");
+  limits();
+  const { container, api } = await mount();
+  fireEvent.click(
+    container.querySelector('[data-testid="zoom-menu-trigger"]')!,
+  );
+  const item = (name: string) =>
+    document.querySelector(`[data-testid="zoom-menu-${name}"]`);
+  await waitFor(() => expect(item("zoomIn")).toBeInTheDocument());
+
+  for (const [action, zoom] of [
+    ["zoomIn", 1.1],
+    ["zoomIn", 1.2],
+    ["zoomOut", 1.1],
+  ] as const) {
+    fireEvent.click(item(action)!);
+    expect(api.getAppState().zoom.value).toBeCloseTo(zoom);
+    expect(item(action)).toBeInTheDocument();
+  }
+  fireEvent.click(item("resetZoom")!);
+  expect(api.getAppState().zoom.value).toBe(1);
+  await waitFor(() => expect(item("zoomIn")).toBeNull());
+});

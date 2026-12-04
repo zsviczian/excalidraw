@@ -96,7 +96,7 @@ export class AppWheel {
     const { allowWheelZoom } = this.app.state;
     const hasZoomModifier = //zsviczian
       ((event.metaKey || event.ctrlKey) && !allowWheelZoom) ||
-      (!(event.metaKey || event.ctrlKey) && allowWheelZoom)
+      (!(event.metaKey || event.ctrlKey) && allowWheelZoom);
     const shouldZoom =
       // a horizontal-only wheel (tilt wheel, sideways two-finger scroll)
       // has nothing to zoom by; it follows the pan mappings below instead
@@ -106,7 +106,8 @@ export class AppWheel {
           (hasZoomModifier ||
             resolveInputDevice(this.app.state.inputDevice) === "mouse")));
     if (shouldZoom) {
-      this.zoomBy(deltaY);
+      // this.zoomBy(deltaY); // zsviczian -- use the event's position even when an unfocused window receives no pointermove, plugin #3087
+      this.zoomBy(deltaY, "pointer", { x: event.clientX, y: event.clientY }); // zsviczian -- plugin #3087
       return;
     }
 
@@ -143,7 +144,14 @@ export class AppWheel {
    * around the center of the viewport (when wheeling elsewhere than over
    * the canvas, e.g. over the minimap).
    */
-  zoomBy = (deltaY: number, anchor: "pointer" | "center" = "pointer") => {
+  // zoomBy = (deltaY: number, anchor: "pointer" | "center" = "pointer") => {
+  // zsviczian START -- pass a wheel-event anchor without changing center or pointer-only callers, plugin #3087
+  zoomBy = (
+    deltaY: number,
+    anchor: "pointer" | "center" = "pointer",
+    eventPosition?: Readonly<{ x: number; y: number }>,
+  ) => {
+    // zsviczian END
     const { viewport } = this.app;
 
     const sign = Math.sign(deltaY);
@@ -156,7 +164,7 @@ export class AppWheel {
 
     // where the pointer is now — the updater below runs when React flushes,
     // by which time the pointer may have moved on (`lastPosition` is live)
-    const pointer = { ...viewport.lastPosition };
+    const pointer = { ...(eventPosition ?? viewport.lastPosition) }; // zsviczian -- snapshot the event anchor before React flushes, plugin #3087
 
     const didTranslate = viewport.translate(
       // computed from the state the zoom applies to, not `app.state`: wheel

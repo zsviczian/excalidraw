@@ -977,7 +977,15 @@ const ZoomMenu = ({ actionManager }: { actionManager: ActionManager }) => {
       shortcut={shortcut}
       disabled={disabled}
       data-testid={`zoom-menu-${action.name}`}
-      onSelect={() => actionManager.executeAction(action, "ui")}
+      // onSelect={() => actionManager.executeAction(action, "ui")}
+      // zsviczian START -- keep incremental zoom available for repeated pen, touch and keyboard use, plugin #3086
+      onSelect={(event) => {
+        if (action === actionZoomIn || action === actionZoomOut) {
+          event.preventDefault();
+        }
+        actionManager.executeAction(action, "ui");
+      }}
+      // zsviczian END
     >
       {label}
     </DropdownMenu.Item>
