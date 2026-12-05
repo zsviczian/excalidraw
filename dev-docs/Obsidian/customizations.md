@@ -731,6 +731,28 @@ extension. Existing OBS-006/023/030 behavior is retained, not duplicated.
 Validation and platform limits are recorded in `svg-conversion-entry-points.md`.
 **Gate:** V01, V03, V04, V07, V08, V10.
 
+<a id="obs-040"></a>
+## OBS-040 — LaTeX image stroke ink
+
+**Retain the existing stroke action with an element-aware target.** In an
+Obsidian host, an image with string `customData.latex` supports the regular
+stroke palette. `obsidianUtils.ts` owns eligibility. `shapeActionPredicates.ts`,
+`colorTargets.ts` and `actionProperties.tsx` consume it when displaying,
+resolving and applying the existing action. Standard images and standalone
+Excalidraw use the upstream eligibility rule. This uses the existing host
+presence check and element properties, with no adapter or schema change.
+
+`P: src/shared/LaTeX.ts` and the plugin's embedded-file loader own actual
+MathJax SVG generation and rendering. The plugin applies the saved stroke as
+inherited SVG ink and keeps explicit TeX colors. The component has no
+knowledge of the renderer or the drawing registry. Retire this delta if
+upstream supports an element-scoped image stroke color capability the plugin
+can opt into without affecting ordinary images.
+
+The owned `latexStroke.test.ts` exercises host and standalone eligibility and
+the actual stroke action. The paired plugin native suite checks image pixels,
+selection, undo/redo and physical persistence. **Gate:** V01, V03, V04, V08, V10.
+
 ## Runtime compaction checkpoint (OBS-003, OBS-013, OBS-032, OBS-033)
 
 Production packaging compresses exact font-subsetting binaries and shares locale paths while retaining JSON module namespaces. The plugin reuses existing font metadata and narrows its private Chroma entry. Source/namespace/binary/browser/native assertions preserve the existing contracts. See [scope, measurements and acceptance](runtime-compaction.md).
