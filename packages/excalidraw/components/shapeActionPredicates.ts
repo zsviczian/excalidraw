@@ -21,6 +21,7 @@ import type {
   NonDeletedSceneElementsMap,
 } from "@excalidraw/element/types";
 
+import { hasObsidianElementStrokeColor } from "../obsidianUtils"; // zsviczian -- LaTeX has editable stroke ink
 import { alignActionsPredicate } from "../actions/actionAlign";
 import {
   canChangeRoundness,
@@ -57,7 +58,8 @@ export const canChangeStrokeColor = (
       commonSelectedType !== "image" &&
       commonSelectedType !== "frame" &&
       commonSelectedType !== "magicframe") ||
-    targetElements.some((element) => hasStrokeColor(element.type))
+    // targetElements.some((element) => hasStrokeColor(element.type)) // zsviczian -- keep the upstream type-only predicate
+    targetElements.some(hasObsidianElementStrokeColor) // zsviczian -- include equation images
   );
 };
 

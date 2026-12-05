@@ -287,8 +287,8 @@
   },
   "comparison": {
     "fork": {
-      "files": 1494,
-      "sha256": "78e7500f48c2a0b10226926f54c78300cb534ce4fb182343ff746fc1a49a60cf"
+      "files": 1495,
+      "sha256": "92c74fc8ade5f4643771d65fab09f0657e0690616664ff9036c72552a971d3cd"
     },
     "upstream": {
       "files": 1438,
@@ -529,6 +529,12 @@
       "title": "SVG conversion entry points",
       "review_state": "retain-integration",
       "owner": "Component host boundary and plugin SVG maintainers"
+    },
+    {
+      "id": "OBS-040",
+      "title": "LaTeX image stroke ink",
+      "review_state": "retain-integration",
+      "owner": "Component stroke properties and plugin LaTeX maintainers"
     }
   ],
   "files": [
@@ -1489,16 +1495,17 @@
     {
       "path": "packages/excalidraw/actions/actionProperties.tsx",
       "status": "modified",
-      "fork_sha256": "64afd6a97d470e43b20c9a9a9da6430728ddd7780a74f76a599307cb3afbbd7b",
+      "fork_sha256": "b5a3bc68917771567630692e4d09b09daacbb83b5ed8d1a469fcfb231c2100ab",
       "upstream_sha256": "697fa09639fc7abaf7ba51122b76b5add264fca54d75b331e6bf49f6ba352741",
       "ids": [
         "OBS-015",
         "OBS-022",
         "OBS-025",
-        "OBS-026"
+        "OBS-026",
+        "OBS-040"
       ],
       "kind": "behavior",
-      "note": "Frame-role action/member removal, tray/full panel treatment, custom palettes, sticky-aware independent bound-text ink, five stroke widths, and zoom/Fibonacci font-size controls. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #475: Adopt upstream host-metrics forwarding; preserve the existing documented host behavior and compatibility. See pr-475-merge-review.md. PR #501: Keep the frame action type and adopt upstream inside-anchor conversion."
+      "note": "Frame-role action/member removal, tray/full panel treatment, custom palettes, sticky-aware independent bound-text ink, five stroke widths, and zoom/Fibonacci font-size controls. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #475: Adopt upstream host-metrics forwarding; preserve the existing documented host behavior and compatibility. See pr-475-merge-review.md. PR #501: Keep the frame action type and adopt upstream inside-anchor conversion. OBS-040: Apply the existing stroke action to eligible LaTeX images in Obsidian."
     },
     {
       "path": "packages/excalidraw/actions/actionToggleFrameRole.test.ts",
@@ -1562,13 +1569,14 @@
     {
       "path": "packages/excalidraw/actions/colorTargets.ts",
       "status": "modified",
-      "fork_sha256": "8008179799522085bb555af49128c8421db6709303877b3097e57c9ff6d8a2f8",
+      "fork_sha256": "f5d3d49b18d43eee9f5c98a50ce00e5a6fe26436ecc7c44980036376349ad331",
       "upstream_sha256": "8b38fa8105245da99df44e83e38892f834a93542f05010019e74727a83a19c74",
       "ids": [
-        "OBS-025"
+        "OBS-025",
+        "OBS-040"
       ],
       "kind": "behavior",
-      "note": "Use host regular palettes/top picks while retaining upstream sticky-note-specific picks and mixed-selection semantics."
+      "note": "Use host regular palettes/top picks while retaining upstream sticky-note-specific picks and mixed-selection semantics. OBS-040: Include eligible LaTeX images in the existing regular stroke target."
     },
     {
       "path": "packages/excalidraw/actions/index.ts",
@@ -2707,14 +2715,15 @@
     {
       "path": "packages/excalidraw/components/shapeActionPredicates.ts",
       "status": "modified",
-      "fork_sha256": "6ca48b4b80c77f48a2390e6f5ae3400c83c10e22afd0872980d95a891b11fed0",
+      "fork_sha256": "d23d9cedc34709e1a2d5c8c79549a148cd7fade55a66359c2e98bcd445b403c1",
       "upstream_sha256": "23ef2f2b37d2d83e1589e7bdc75656a426978364f695b16ff6ef7ff8c02a5a8e",
       "ids": [
         "OBS-014",
-        "OBS-015"
+        "OBS-015",
+        "OBS-040"
       ],
       "kind": "behavior",
-      "note": "Hide generic freedraw-mode controls for custom strokes and expose frame-role predicate."
+      "note": "Hide generic freedraw-mode controls for custom strokes and expose frame-role predicate. OBS-040: Expose the existing stroke picker for LaTeX images in Obsidian."
     },
     {
       "path": "packages/excalidraw/components/welcome-screen/WelcomeScreen.Center.tsx",
@@ -3119,7 +3128,7 @@
     {
       "path": "packages/excalidraw/obsidianUtils.ts",
       "status": "fork-only",
-      "fork_sha256": "32eb79ebd378a611bcf44504b6881c632b696b8b66ab81db67fb86ccaea52734",
+      "fork_sha256": "c84515efda0743435917783dd397558774b97541c60b8b827adaf0f4d67e1c72",
       "upstream_sha256": null,
       "ids": [
         "OBS-006",
@@ -3133,10 +3142,11 @@
         "OBS-029",
         "OBS-030",
         "OBS-038",
-        "OBS-039"
+        "OBS-039",
+        "OBS-040"
       ],
       "kind": "integration",
-      "note": "Host setting/service delegates, local-font/CSS helpers, pen/touch and zoom helpers, Mermaid wrappers, arrow refresh, and geometry compatibility APIs. PR #472: reviewed lazy-load/status integration against 1d4dc2c0; preserve host Mermaid, selected source and existing preview behavior. See pr-472-merge-review.md. PR #475: refreshAllArrows passes its self-binding midpoint flag as transient fifth-argument options; no leaked persisted property. See pr-475-merge-review.md. Plugin #3019: protocol-3 Lucide action forwards the initiating editor ID; catalog/conversion/target state remain plugin-owned. PR #477 follow-up: maintainer-approved local/system-font CSS no-fetch fix and its independent bundled/local-font regressions; 127 source cases pass, including custom Local Font preservation. Plugin #3027: protocol-4 SVG insertion/menu boundary or coordinated fixture; source and consumers reviewed, no unrelated behavior retired. See svg-conversion-entry-points.md. PR #500: Own the device-local Obsidian paste preference under the existing key in the main-window runtime. PR #502: Resolve editorless vault font loads through the upstream export registry and keep the existing metrics/public CSS contracts."
+      "note": "Host setting/service delegates, local-font/CSS helpers, pen/touch and zoom helpers, Mermaid wrappers, arrow refresh, and geometry compatibility APIs. PR #472: reviewed lazy-load/status integration against 1d4dc2c0; preserve host Mermaid, selected source and existing preview behavior. See pr-472-merge-review.md. PR #475: refreshAllArrows passes its self-binding midpoint flag as transient fifth-argument options; no leaked persisted property. See pr-475-merge-review.md. Plugin #3019: protocol-3 Lucide action forwards the initiating editor ID; catalog/conversion/target state remain plugin-owned. PR #477 follow-up: maintainer-approved local/system-font CSS no-fetch fix and its independent bundled/local-font regressions; 127 source cases pass, including custom Local Font preservation. Plugin #3027: protocol-4 SVG insertion/menu boundary or coordinated fixture; source and consumers reviewed, no unrelated behavior retired. See svg-conversion-entry-points.md. PR #500: Own the device-local Obsidian paste preference under the existing key in the main-window runtime. PR #502: Resolve editorless vault font loads through the upstream export registry and keep the existing metrics/public CSS contracts. OBS-040: Share the host-scoped element stroke predicate. The plugin owns equation SVG color."
     },
     {
       "path": "packages/excalidraw/package.json",
@@ -4147,6 +4157,17 @@
       ],
       "kind": "test-tooling",
       "note": "PR #477 / plugin #3022 follow-up: immutable pairwise host image metadata/shared-source crop and dimension evidence; source restore only, decoded rendering belongs to native coordinator."
+    },
+    {
+      "path": "tests/obsidian/unit/latexStroke.test.ts",
+      "status": "fork-only",
+      "fork_sha256": "40498e4c8b8cf5e95d5a3fd681f0b13a1f95be42630cabc50e4cd45c4f10ae25",
+      "upstream_sha256": null,
+      "ids": [
+        "OBS-040"
+      ],
+      "kind": "test",
+      "note": "OBS-040: Exercise standalone and hosted eligibility, mixed image selection, actual stroke action and current-item default."
     },
     {
       "path": "tests/obsidian/unit/mermaidPreviewBackground.test.ts",

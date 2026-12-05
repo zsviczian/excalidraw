@@ -20,6 +20,12 @@ Callback signatures, host protocols and saved fields are unchanged. See
 
 **Persisted drawing data.** Vaults, embedded scene data, old exports, element references, and library contents outlive a plugin release. Old fields cannot be deleted merely because current creation paths no longer write them. Restore, edit, undo, duplicate, serialize, and export must retain their intended meaning. The plugin's public scripting and saved-data policies apply separately from internal adapter cleanup.
 
+**OBS-040 LaTeX image ink.** The rendered SVG consumes the existing image
+`strokeColor` on elements with `customData.latex`. Obsidian owns MathJax
+rendering and preserves explicit TeX colors and legacy default ink. The
+ordinary stroke action updates the property and its regular current-item
+default. The saved fields, public APIs and host protocol remain compatible.
+
 <a id="artifact-contract"></a>
 ## Runtime and delivery contract — OBS-002/003/004/019/020/021
 

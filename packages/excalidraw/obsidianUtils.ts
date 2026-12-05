@@ -17,6 +17,7 @@ import { lineSegment } from "@excalidraw/math";
 
 import {
   getLineHeightInPx,
+  hasStrokeColor, // zsviczian -- LaTeX images use the Obsidian stroke color control
   isArrowElement,
   isBindableElement,
   LinearElementEditor,
@@ -43,7 +44,12 @@ import { Fonts } from "./fonts";
 import { getExportFontResolvers } from "./fonts/resolvers"; // zsviczian: editorless Obsidian scene loading
 import { migrateObsidianLocalFontFamily } from "./fonts/obsidianLocalFontMigration"; // zsviczian
 import { loadMermaidLib } from "./components/TTDDialog/MermaidToExcalidrawLib";
-import { getObsidianExcalidrawHost } from "./obsidianExcalidrawHost";
+// zsviczian START -- Obsidian's LaTeX renderer uses the element stroke as its default ink.
+import {
+  getObsidianExcalidrawHost,
+  hasObsidianExcalidrawHost,
+} from "./obsidianExcalidrawHost";
+// zsviczian END
 
 import type {
   ObsidianExcalidrawHostAdapter, // zsviczian -- plugin #3019 derives named action types from the host
@@ -52,6 +58,21 @@ import type {
 } from "./obsidianExcalidrawHost";
 
 import type { AppClassProperties, AppState } from "./types";
+
+// zsviczian START -- target formula images from the existing stroke action and picker.
+/**
+ * Obsidian generates equation SVGs from the image stroke and saved LaTeX.
+ * Ordinary images and standalone Excalidraw continue using the upstream rule.
+ * Author: zsviczian. Obsidian Excalidraw LaTeX and file insertion follow-up to #3093.
+ */
+export const hasObsidianElementStrokeColor = (
+  element: ExcalidrawElement,
+): boolean =>
+  hasStrokeColor(element.type) ||
+  (hasObsidianExcalidrawHost() &&
+    element.type === "image" &&
+    typeof element.customData?.latex === "string");
+// zsviczian END
 
 // zsviczian -- retain the device-local key introduced by PR #499.
 const OBSIDIAN_SPLIT_ON_PASTE_KEY = "excalidraw-paste-text-as-lines";

@@ -12,7 +12,7 @@ import {
 import {
   getColorTargetElement,
   hasBackground,
-  hasStrokeColor,
+  // hasStrokeColor, // zsviczian -- use the element-aware predicate for equation images
   isStickyNoteBoundText,
   isStickyNoteElement,
   isTextElement,
@@ -23,6 +23,7 @@ import {
 import type { ColorPaletteCustom, ColorTuple } from "@excalidraw/common";
 import type { ElementsMap, ExcalidrawElement } from "@excalidraw/element/types";
 
+import { hasObsidianElementStrokeColor } from "../obsidianUtils"; // zsviczian -- LaTeX has editable stroke ink
 import { getSelectedElements } from "../scene";
 
 import type { AppState } from "../types";
@@ -112,7 +113,8 @@ export const resolveColorTarget = (
   const elementsMap = arrayToMap(elements);
   const supports = (element: ExcalidrawElement) =>
     property === "strokeColor"
-      ? hasStrokeColor(element.type)
+      ? // ? hasStrokeColor(element.type) // zsviczian -- keep the upstream type-only predicate
+        hasObsidianElementStrokeColor(element) // zsviczian -- include equation images
       : hasBackground(element.type);
 
   const targets: ExcalidrawElement[] = getSelectedElements(elements, appState, {

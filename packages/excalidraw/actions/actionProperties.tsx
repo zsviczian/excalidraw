@@ -67,7 +67,7 @@ import {
   getColorTargetElement,
   getColorUpdate,
   hasFillStyle,
-  hasStrokeColor,
+  // hasStrokeColor, // zsviczian -- use the element-aware predicate for equation images
 } from "@excalidraw/element";
 
 import {
@@ -85,6 +85,8 @@ import {
   CaptureUpdateAction,
   type CaptureUpdateActionType,
 } from "@excalidraw/history";
+
+import { hasObsidianElementStrokeColor } from "../obsidianUtils"; // zsviczian -- LaTeX has editable stroke ink
 
 import type { FontFamily } from "@excalidraw/common";
 
@@ -428,7 +430,8 @@ export const actionChangeStrokeColor = register<
               }
             }
             // zsviczian END
-            return hasStrokeColor(el.type)
+            // return hasStrokeColor(el.type) // zsviczian -- keep the upstream type-only predicate
+            return hasObsidianElementStrokeColor(el) // zsviczian -- apply ink to equation images
               ? newElementWith(
                   el,
                   getColorUpdate(el, "strokeColor", color, elementsMap),
