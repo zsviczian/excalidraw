@@ -4,7 +4,8 @@ import { addEventListener } from "@excalidraw/common";
 
 import { useUIAppState } from "../../context/ui-appState";
 import { t } from "../../i18n";
-// import { MERMAID_TO_EXCALIDRAW_CONFIG } from "../../mermaid"; // zsviczian -- host dialog adapter applies upstream defaults, PR #482
+import { MERMAID_TO_EXCALIDRAW_CONFIG } from "../../mermaid";
+import { hasObsidianExcalidrawHost } from "../../obsidianExcalidrawHost"; // zsviczian -- select Extras when the host is registered.
 import { useApp } from "../App.context";
 import { Dialog } from "../Dialog";
 import { withInternalFallback } from "../hoc/withInternalFallback";
@@ -15,14 +16,14 @@ import TTDDialogTabs from "./TTDDialogTabs";
 import { TTDDialogTabTriggers } from "./TTDDialogTabTriggers";
 import { TTDDialogTabTrigger } from "./TTDDialogTabTrigger";
 import { TTDDialogTab } from "./TTDDialogTab";
-// import { isModuleLoadError } from "./utils/mermaidError"; // zsviczian -- host API wrapper owns chunk errors, PR #472
+import { isModuleLoadError } from "./utils/mermaidError";
 
 import "./TTDDialog.scss";
 
 import { TTDWelcomeMessage } from "./TTDWelcomeMessage";
 // zsviczian -- adapt the stable host service without importing Mermaid, PR #472
 import {
-  loadMermaidDialogAPI as loadMermaidToExcalidrawLib,
+  loadMermaidDialogAPI,
   MermaidHostUnavailableError,
 } from "./MermaidToExcalidrawLib";
 
@@ -53,22 +54,68 @@ export const TTDDialog = (
 
 TTDDialog.WelcomeMessage = TTDWelcomeMessage;
 
-// zsviczian START -- upstream module loader replaced by the host adapter above, PR #472
-/*
+// zsviczian START -- compile out the standalone import in both fork package builds.
+declare const __EXCALIDRAW_HOST_MERMAID_ONLY__: boolean;
+const loadStandaloneMermaid =
+  typeof __EXCALIDRAW_HOST_MERMAID_ONLY__ !== "undefined" &&
+  __EXCALIDRAW_HOST_MERMAID_ONLY__
+    ? null
+    : () => import("@excalidraw/mermaid-to-excalidraw");
+// zsviczian END
+
+/** waits before each retry of a lazy chunk that failed to load */
+const CHUNK_LOAD_RETRY_DELAYS = [500, 1500];
+
+/**
+ * Re-runs `load` while it fails to load a lazy chunk (e.g. a network blip).
+ * Browsers no longer cache a failed dynamic import (Chrome 156+, Firefox,
+ * Safari), so a retry fetches the chunk again. Older browsers fail every
+ * retry straight away, and a chunk a deploy removed keeps failing: both end
+ * up asking for a reload. Offline, we fail right away instead and retry once
+ * the browser is back online.
+ */
+const retryChunkLoad = async <T,>(
+  load: () => Promise<T>,
+  ownerWindow: Window, // zsviczian -- standalone dialogs can also be hosted in another document.
+): Promise<T> => {
+  for (const delay of CHUNK_LOAD_RETRY_DELAYS) {
+    try {
+      return await load();
+    } catch (error) {
+      if (!isModuleLoadError(error) || !ownerWindow.navigator.onLine) {
+        throw error;
+      }
+    }
+    await new Promise((resolve) => ownerWindow.setTimeout(resolve, delay));
+  }
+  return load();
+};
+
 const loadMermaidToExcalidrawLib = (
+  ownerWindow: Window, // zsviczian -- pair retry scheduling with the dialog window.
   onChunkLoadError: (api: MermaidToExcalidrawLibProps["api"]) => void,
 ): MermaidToExcalidrawLibProps["api"] => {
-  const api: MermaidToExcalidrawLibProps["api"] = import(
-    "@excalidraw/mermaid-to-excalidraw"
+  // zsviczian START -- one host attempt with the existing Extras activation and errors.
+  if (!loadStandaloneMermaid || hasObsidianExcalidrawHost()) {
+    return loadMermaidDialogAPI(onChunkLoadError);
+  }
+  // zsviczian END
+  const api: MermaidToExcalidrawLibProps["api"] = retryChunkLoad(
+    loadStandaloneMermaid, // zsviczian -- use the standalone loader only in the web app.
+    ownerWindow,
   ).then((lib) => ({
     // Pele lazy-loads a chunk per diagram type, which can fail to load
-    // (e.g. offline) even though the lib itself loaded fine
+    // (e.g. offline) even though the lib itself loaded fine. Both the lib and
+    // Pele import such a chunk again on each call, so the parse is retried
     parseMermaidToExcalidraw: async (
       definition,
       config = MERMAID_TO_EXCALIDRAW_CONFIG,
     ) => {
       try {
-        return await lib.parseMermaidToExcalidraw(definition, config);
+        return await retryChunkLoad(
+          () => lib.parseMermaidToExcalidraw(definition, config),
+          ownerWindow,
+        );
       } catch (error) {
         if (isModuleLoadError(error)) {
           onChunkLoadError(api);
@@ -83,8 +130,6 @@ const loadMermaidToExcalidrawLib = (
   api.catch(() => {});
   return api;
 };
-*/
-// zsviczian END
 
 /**
  * Text to diagram (TTD) dialog
@@ -108,6 +153,10 @@ const TTDDialogBase = withInternalFallback(
     | { __fallback: true }
   )) => {
     const app = useApp();
+    const ownerWindow = app.ownerWindow;
+    // zsviczian -- retain host-only dialog affordances.
+    const usesHostMermaid =
+      !loadStandaloneMermaid || hasObsidianExcalidrawHost();
 
     const [mermaidToExcalidrawLib, setMermaidToExcalidrawLib] =
       useState<MermaidToExcalidrawLibProps>(() => ({
@@ -118,7 +167,8 @@ const TTDDialogBase = withInternalFallback(
         // zsviczian END
       }));
 
-    // `api` (or one of the chunks it lazy-loads) failed to load
+    // `api` (or one of the chunks it lazy-loads) failed to load, after the
+    // retries if online
     const setLoadError = useCallback(
       (api: MermaidToExcalidrawLibProps["api"]) => {
         const reloadRequired = app.ownerWindow.navigator.onLine; // zsviczian -- use the owning window, PR #472
@@ -139,9 +189,9 @@ const TTDDialogBase = withInternalFallback(
     useEffect(() => {
       setMermaidToExcalidrawLib({
         status: "loading",
-        api: loadMermaidToExcalidrawLib(setLoadError),
+        api: loadMermaidToExcalidrawLib(ownerWindow, setLoadError),
       });
-    }, [setLoadError]);
+    }, [ownerWindow, setLoadError]);
     // zsviczian END
 
     const retryLoadingMermaidToExcalidrawLib = useCallback(() => {
@@ -150,11 +200,11 @@ const TTDDialogBase = withInternalFallback(
           ? {
               ...prev,
               status: "loading",
-              api: loadMermaidToExcalidrawLib(setLoadError),
+              api: loadMermaidToExcalidrawLib(ownerWindow, setLoadError),
             }
           : prev,
       );
-    }, [setLoadError]);
+    }, [ownerWindow, setLoadError]);
 
     const { api: mermaidToExcalidrawLibApi } = mermaidToExcalidrawLib;
     useEffect(() => {
@@ -208,7 +258,7 @@ const TTDDialogBase = withInternalFallback(
     ]);
 
     // zsviczian START -- keep host activation prompts visible, PR #472
-    if (mermaidToExcalidrawLib.status === "loading") {
+    if (mermaidToExcalidrawLib.status === "loading" && usesHostMermaid) {
       return null;
     }
     const appState = app.state;
@@ -222,7 +272,7 @@ const TTDDialogBase = withInternalFallback(
         size={1520}
         title={false}
         {...rest}
-        showCloseButton // zsviczian -- both Mermaid and text-to-diagram need a visible close affordance.
+        showCloseButton={usesHostMermaid} // zsviczian -- keep a visible close affordance in Obsidian.
         autofocus={false}
       >
         <TTDDialogTabs dialog="ttd" tab={tab}>

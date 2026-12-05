@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "review": {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "dependency_precommit_tests": "1,163 portable cases including 36 real-artifact browser cases, focused main/popout native recolor/toolbar/panel tests, full/owned types, coverage, package consumers, strict errors and cleanup pass. Baseline and original window bounds restored. Exact evidence: color-shortcuts-3061-results.json.",
-    "method": "PR #506: reviewed Sloppy and command palette updates against both parents, including clean auto-merges.",
+    "method": "PR #508: reviewed standalone export and Mermaid updates against both parents, including clean auto-merges.",
     "self_exclusion": "dev-docs/Obsidian/ (inventory documentation and tooling only; root AGENTS.md and CONTRIBUTING.md remain included)",
     "merge": {
-      "fork_parent": "5257934ce7ab202901afdd0c68e6ef70e130e54e",
-      "upstream_parent": "6515c7d22aae3a65a3d2906e35896a0e7ad61672",
-      "merge_base": "548eff0c3dedbee7a1839f66940098e65d9446a2",
-      "reference": "https://github.com/zsviczian/excalidraw/pull/506",
-      "state": "See pr-506-merge-review.md for exact validation and merge status."
+      "fork_parent": "1ff222f3d1372bb95b6e0ede798e6d85f0491475",
+      "upstream_parent": "597a2c8fcbfba4f99d3a4d3b0758c663eb18657c",
+      "merge_base": "6515c7d22aae3a65a3d2906e35896a0e7ad61672",
+      "reference": "https://github.com/zsviczian/excalidraw/pull/508",
+      "state": "See pr-508-merge-review.md for exact validation and merge status."
     },
-    "runtime_validation": "See pr-506-merge-review.md.",
+    "runtime_validation": "See pr-508-merge-review.md.",
     "dependency_checkpoint": "2026-10-11: Obsidian artifact/declaration and plugin production/library builds pass. Local fork Windows Obsidian 1.14.4 smoke passes. Published 0.18.140 main/direct-popout/moved-popout input/save/cleanup smoke passes. Plugin npm tree/audit confirms no braces and source-map-js 1.2.2. Component full typecheck remains blocked by documented window.h/stale test-type failures. Packed manifest confirms Sass dev-only; no publication/version bump. The 5 MB target is 5 * 1024 * 1024 = 5,242,880 bytes. Plugin main.js: 5,051,865 bytes with published component (191,015 bytes of headroom), 5,057,617 with local fork (185,263 bytes of headroom); both are below the target. No full scanner, macOS or physical-mobile run in this checkpoint.",
     "layout_followup": "Validated follow-up: W/menu predicate enabled for full/tray/compact, excluded in mobile. 25 focused tests, isolated source typecheck, declarations/artifacts and plugin production/development builds pass. Full typecheck retains 262 existing diagnostics. Baseline tray/compact keyboard tests already passed; original reported tray failure was not reproduced. Extra live probe passed full-layout keyboard/link/history then stopped on unavailable host command-palette rendering; cleanup restored settings and removed owned drawing/controller. No full live layout-matrix pass claimed.",
     "layout_precommit": "Precommit snapshot-update run stopped at explicit maintainer request to skip further testing and commit/merge. Unrelated generated snapshots restored. Prior focused tests/builds remain the validation evidence.",
@@ -249,15 +249,15 @@
   "sources": {
     "fork": {
       "kind": "Git working tree",
-      "parent_commit": "5257934ce7ab202901afdd0c68e6ef70e130e54e",
+      "parent_commit": "1ff222f3d1372bb95b6e0ede798e6d85f0491475",
       "package": "@zsviczian/excalidraw",
       "version": "0.18.151",
-      "working_tree_changes": "PR #506 Sloppy renderer and command palette. See the merge review."
+      "working_tree_changes": "PR #508 display-scale export and Mermaid chunk retries. See the merge review."
     },
     "upstream": {
       "kind": "local Git commit",
-      "commit": "6515c7d22aae3a65a3d2906e35896a0e7ad61672",
-      "tree": "1c118278603bf9c984b4d7b168579be855b2d855",
+      "commit": "597a2c8fcbfba4f99d3a4d3b0758c663eb18657c",
+      "tree": "17da5610a5e452dad80c3fa778499fb40955836e",
       "package": "@excalidraw/excalidraw",
       "version": "0.18.0"
     },
@@ -288,11 +288,11 @@
   "comparison": {
     "fork": {
       "files": 1495,
-      "sha256": "92c74fc8ade5f4643771d65fab09f0657e0690616664ff9036c72552a971d3cd"
+      "sha256": "de360b079d24d86d870a7addc940c9288fb50a5cf991c67f56109c24c4cf1300"
     },
     "upstream": {
       "files": 1438,
-      "sha256": "7c9473ff2aebcb4653b302c02064df5740ea7e88654d970c1cdf8e30962ed63f"
+      "sha256": "d28ab393a66e9a6802b5969694fde54266a07fe42b05606da5d34a5f879dd28c"
     }
   },
   "customizations": [
@@ -541,7 +541,7 @@
     {
       "path": ".github/workflows/obsidian-tests.yml",
       "status": "fork-only",
-      "fork_sha256": "1f9090ada51c9f13a649705e313edf4956cdc42f86a08afc35fc5cadba92a6ba",
+      "fork_sha256": "115d20de83dd369e13f12f15ee9054e80aee543eb52a774a707f8b85b8e2f39f",
       "upstream_sha256": null,
       "ids": [
         "OBS-001",
@@ -549,7 +549,7 @@
         "OBS-034"
       ],
       "kind": "ci",
-      "note": "PR #477 / plugin #3022: additive independent owned/inherited validation, exact source/artifact evidence and fail-closed reporting; never shipped. PR #477 final focused lint: mechanical import/bracing/template formatting, explicit built-payload evaluation/XML-control justifications and stdout/stderr reporting. Zero errors/warnings with JSON formatter; source/model/browser assertions preserved. #3022 correction: current fork behavior is accepted; independent regression and trusted built-browser workflows replace inherited helper coupling. Historical upstream audit is manual only. PR #478: advance the explicit reviewed upstream baseline to a758e93d6. PR closeout: compare against the already-reviewed upstream 2c3dcc06e baseline; the prior a758e93d6 pin predates the merged source and cannot validate the current ledger. PR #496 advances the source-inventory comparison to incoming upstream 9c2e462ec. PR #497 advances the source-inventory comparison to incoming upstream eaa7fa32a. PR #499 advances the source-inventory comparison to incoming upstream b55c9ee92. PR #500: Advance the source-inventory comparison to f4e5226a. PR #501: Advance the source-inventory comparison to a0d99e719. PR #502: Advance the reviewed upstream inventory baseline to ea74995af. Fetch the PR #502 upstream baseline before comparing it in a shallow CI checkout. PR #503: Use the pinned pnpm workspace and compare with the explicit PR #503 upstream parent. PR #506: Verify the inventory against the exact PR #506 upstream parent."
+      "note": "PR #477 / plugin #3022: additive independent owned/inherited validation, exact source/artifact evidence and fail-closed reporting; never shipped. PR #477 final focused lint: mechanical import/bracing/template formatting, explicit built-payload evaluation/XML-control justifications and stdout/stderr reporting. Zero errors/warnings with JSON formatter; source/model/browser assertions preserved. #3022 correction: current fork behavior is accepted; independent regression and trusted built-browser workflows replace inherited helper coupling. Historical upstream audit is manual only. PR #478: advance the explicit reviewed upstream baseline to a758e93d6. PR closeout: compare against the already-reviewed upstream 2c3dcc06e baseline; the prior a758e93d6 pin predates the merged source and cannot validate the current ledger. PR #496 advances the source-inventory comparison to incoming upstream 9c2e462ec. PR #497 advances the source-inventory comparison to incoming upstream eaa7fa32a. PR #499 advances the source-inventory comparison to incoming upstream b55c9ee92. PR #500: Advance the source-inventory comparison to f4e5226a. PR #501: Advance the source-inventory comparison to a0d99e719. PR #502: Advance the reviewed upstream inventory baseline to ea74995af. Fetch the PR #502 upstream baseline before comparing it in a shallow CI checkout. PR #503: Use the pinned pnpm workspace and compare with the explicit PR #503 upstream parent. PR #506: Verify the inventory against the exact PR #506 upstream parent. PR #508: Use the named PR #508 upstream comparison."
     },
     {
       "path": ".github/workflows/test-coverage-pr.yml",
@@ -1457,8 +1457,8 @@
     {
       "path": "packages/excalidraw/actions/actionCanvas.tsx",
       "status": "modified",
-      "fork_sha256": "95fd532c12ea2c5ae8d81a08a2f4ed8c25bf36c28801ea42f0eb4ba3b37ebe20",
-      "upstream_sha256": "0b6eb09a34d708d68eaa08fffdeb66c7d71bb050dc15d835df301bd8c4827208",
+      "fork_sha256": "b2b89a1c3b731bb68a1317a626cc2cb8d2c47e8ba8e38a3ba007b54d8c23f436",
+      "upstream_sha256": "9687a945b7a376ed8ad5d5783f6eb731487230c0f3fb03359a2bff03427b4da9",
       "ids": [
         "OBS-008",
         "OBS-025",
@@ -1466,7 +1466,7 @@
         "OBS-032"
       ],
       "kind": "behavior",
-      "note": "Host canvas palette, preserve selected host state on clear, host zoom bounds/step, upstream-backed zoom-to-fit wrapper, and altered onThemeChange flow. PR #485: reviewed against incoming 9e9621b87; preserve recorded host behavior while adopting upstream text editing. See pr-485-merge-review.md."
+      "note": "Host canvas palette, preserve selected host state on clear, host zoom bounds/step, upstream-backed zoom-to-fit wrapper, and altered onThemeChange flow. PR #485: reviewed against incoming 9e9621b87; preserve recorded host behavior while adopting upstream text editing. See pr-485-merge-review.md. PR #508: Apply the owning-window default on clearing a standalone canvas."
     },
     {
       "path": "packages/excalidraw/actions/actionElementLink.ts",
@@ -1631,8 +1631,8 @@
     {
       "path": "packages/excalidraw/appState.ts",
       "status": "modified",
-      "fork_sha256": "747314c46a9a6e9866839840bcca92a58cac294957706a7a997b6fe29ad97982",
-      "upstream_sha256": "671d9ae06b9543277850f2fef11192e500629d79078a84cd243e0cb9133a28f7",
+      "fork_sha256": "ba947e8e554032cbb5973b52115e06c1841060a9b540051596ee7295c59d28db",
+      "upstream_sha256": "697ac5d8d1244997219b3f09d0376057b99fd30feca2c2adb56a51db18b8b4be",
       "ids": [
         "OBS-008",
         "OBS-015",
@@ -1643,7 +1643,7 @@
         "OBS-036"
       ],
       "kind": "compatibility",
-      "note": "Host state defaults/storage rules, exportScale 1, frame flags, legacy width/default role, and declaration-only isLaserPointerActive. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. PR #500: Adopt splitOnPaste with browser-only persistence and retain the fork's state extensions."
+      "note": "Host state defaults/storage rules, exportScale 1, frame flags, legacy width/default role, and declaration-only isLaserPointerActive. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. PR #500: Adopt splitOnPaste with browser-only persistence and retain the fork's state extensions. PR #508: Preserve the 1× Obsidian default alongside the standalone display scale."
     },
     {
       "path": "packages/excalidraw/components/Actions.scss",
@@ -1738,8 +1738,8 @@
     {
       "path": "packages/excalidraw/components/App.tsx",
       "status": "modified",
-      "fork_sha256": "0f73daedac4548e8f58800262e3594f60e456b53ab2ecbb64121c70b1e4b4d90",
-      "upstream_sha256": "acd1b82af46c1239b79753c9ffc6f3045f79a8a81de7560f0c20b16e0eaa7d97",
+      "fork_sha256": "666ab344fe7b51d04d9d521c904ef6c55f06af20481d27c29c8eca86009e7180",
+      "upstream_sha256": "6c8d455ea3f196373826f54c75f46c447a03dd0836d719c6a7787600eba65092",
       "ids": [
         "OBS-007",
         "OBS-008",
@@ -1763,7 +1763,7 @@
         "OBS-037"
       ],
       "kind": "integration",
-      "note": "Main cross-cutting integration: public adapters, early state, scaled webviews, highlighter layer, frame/link UI, image lifecycle, teardown/test-hook suppression, menus/input ordering, host layout, and selection/geometry wrappers. See catalog and API contract table. PR #458: setSelection retained byte-for-byte; selection and transform handlers follow the upstream extraction, with unlocked-hit override now in App.selectionTool.ts. PR #462: reviewed against incoming e65eca999; see pr-462-merge-review.md. PR #463: crop/text-resize integration reviewed against incoming 2df993fb; see pr-463-merge-review.md. PR #465: reviewed crop-independent wrap/frame integration against incoming 541653c7; see pr-465-merge-review.md. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #475: Adopt upstream host-metrics forwarding; preserve the existing documented host behavior and compatibility. See pr-475-merge-review.md. PR #482: reviewed source and both parents, preserving all prior fork contracts; accounts separately for pre-existing #480/#481 frame changes and version 0.18.146. See pr-482-merge-review.md; 876 portable and 387 native cases pass, with additional focused Mermaid/SVG checks. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. YouTube video and playlist wrappers use the existing iframe fallback so HTML fullscreen and postMessage stay in the owning document; generic desktop webviews and Vimeo remain unchanged. Plugin #3048 / PR #3052. Two fingerprinted conditions; no host protocol, URL transformation, permission or saved-data change. PR #485: reviewed against incoming 9e9621b87; preserve recorded host behavior while adopting upstream text editing. See pr-485-merge-review.md. PR #491: reviewed against incoming 2c3dcc06e; see pr-491-merge-review.md. Prior #487–#489 upstream autosize/app changes and carried version 0.18.148 are accounted separately. PR #501: Adopt upstream stationary Alt/Shift arrow previews and inside binding hints. Retain host keyboard, pointer and document handling."
+      "note": "Main cross-cutting integration: public adapters, early state, scaled webviews, highlighter layer, frame/link UI, image lifecycle, teardown/test-hook suppression, menus/input ordering, host layout, and selection/geometry wrappers. See catalog and API contract table. PR #458: setSelection retained byte-for-byte; selection and transform handlers follow the upstream extraction, with unlocked-hit override now in App.selectionTool.ts. PR #462: reviewed against incoming e65eca999; see pr-462-merge-review.md. PR #463: crop/text-resize integration reviewed against incoming 2df993fb; see pr-463-merge-review.md. PR #465: reviewed crop-independent wrap/frame integration against incoming 541653c7; see pr-465-merge-review.md. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #475: Adopt upstream host-metrics forwarding; preserve the existing documented host behavior and compatibility. See pr-475-merge-review.md. PR #482: reviewed source and both parents, preserving all prior fork contracts; accounts separately for pre-existing #480/#481 frame changes and version 0.18.146. See pr-482-merge-review.md; 876 portable and 387 native cases pass, with additional focused Mermaid/SVG checks. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. YouTube video and playlist wrappers use the existing iframe fallback so HTML fullscreen and postMessage stay in the owning document; generic desktop webviews and Vimeo remain unchanged. Plugin #3048 / PR #3052. Two fingerprinted conditions; no host protocol, URL transformation, permission or saved-data change. PR #485: reviewed against incoming 9e9621b87; preserve recorded host behavior while adopting upstream text editing. See pr-485-merge-review.md. PR #491: reviewed against incoming 2c3dcc06e; see pr-491-merge-review.md. Prior #487–#489 upstream autosize/app changes and carried version 0.18.148 are accounted separately. PR #501: Adopt upstream stationary Alt/Shift arrow previews and inside binding hints. Retain host keyboard, pointer and document handling. PR #508: Apply the owning-window export default when a scene does not supply a scale."
     },
     {
       "path": "packages/excalidraw/components/App.wheel.obsidian.test.ts",
@@ -2287,13 +2287,13 @@
     {
       "path": "packages/excalidraw/components/RadioGroup.tsx",
       "status": "modified",
-      "fork_sha256": "f26d0c65b94abc9c355f9f2fd05a49baf5f6c03c33fae09f93324c7cc278ee14",
-      "upstream_sha256": "e204ba3ccda340f24a58b2f54071cedd72d7c6c28f9ffe334fcee8bed441fa06",
+      "fork_sha256": "79e5e4e065ac39485b5ae04cd6738811bdafd85ed8d529327d771e1b4f1de1c6",
+      "upstream_sha256": "8b651fa9cd4df9a82ef0427846e1e4a665da459e465af59276733a1c7faf9033",
       "ids": [
         "OBS-024"
       ],
       "kind": "presentation",
-      "note": "Suppress upstream radio aria-label; accessibility justification requires revalidation."
+      "note": "Suppress upstream radio aria-label; accessibility justification requires revalidation. PR #508: Adopt upstream scale option styling and preserve the fork radio behavior."
     },
     {
       "path": "packages/excalidraw/components/SearchMenu.scss",
@@ -2434,13 +2434,13 @@
     {
       "path": "packages/excalidraw/components/TTDDialog/TTDDialog.tsx",
       "status": "modified",
-      "fork_sha256": "fd3abb359fd380fce0dbdef3ef96320c54e364b2093788af985779bc96ea10ca",
-      "upstream_sha256": "e44fd1c9745b0488ee16666950fa738663a60039d84d7861c28dc5f2ee3ee01e",
+      "fork_sha256": "ea2ad54c35b5f8e7dfc8511d9fa86ec9263534748616849e645d0e81621e2526",
+      "upstream_sha256": "b012b308348234a608eb50eb8a0c113d21064f7e9b728e86d342fb1f4a67b36e",
       "ids": [
         "OBS-030"
       ],
       "kind": "integration",
-      "note": "Replace package dynamic import with host lazy loader, mount/cancellation guard, and selected elements for diagram editing. PR #472: reviewed lazy-load/status integration against 1d4dc2c0; preserve host Mermaid, selected source and existing preview behavior. See pr-472-merge-review.md. PR #478: upstream comment update inside the retained disabled loader; active host service is unchanged. 2026-10-31: Opt-in shared TTD close control and owned browser validation; see ttd-close-button.md. PR #482: reviewed source and both parents, preserving all prior fork contracts; accounts separately for pre-existing #480/#481 frame changes and version 0.18.146. See pr-482-merge-review.md; 876 portable and 387 native cases pass, with additional focused Mermaid/SVG checks."
+      "note": "Replace package dynamic import with host lazy loader, mount/cancellation guard, and selected elements for diagram editing. PR #472: reviewed lazy-load/status integration against 1d4dc2c0; preserve host Mermaid, selected source and existing preview behavior. See pr-472-merge-review.md. PR #478: upstream comment update inside the retained disabled loader; active host service is unchanged. 2026-10-31: Opt-in shared TTD close control and owned browser validation; see ttd-close-button.md. PR #482: reviewed source and both parents, preserving all prior fork contracts; accounts separately for pre-existing #480/#481 frame changes and version 0.18.146. See pr-482-merge-review.md; 876 portable and 387 native cases pass, with additional focused Mermaid/SVG checks. PR #508: Use standalone lazy retries for web builds and the existing Extras adapter for the host."
     },
     {
       "path": "packages/excalidraw/components/TTDDialog/TextToDiagram.tsx",
@@ -2456,14 +2456,14 @@
     {
       "path": "packages/excalidraw/components/TTDDialog/common.ts",
       "status": "modified",
-      "fork_sha256": "a79cd0d029b083a9b4d6b0c61da974548ee97667d75bf141422158680fa48757",
-      "upstream_sha256": "64f2ced1308ebb6c49ccfed1a2ec4bd26f76ca725f06351355a6424dccffefac",
+      "fork_sha256": "eca2b9af2a12d2bed9f7a4786ff2fe9e91e40396f06bd8748a07beae94380c7f",
+      "upstream_sha256": "6c00386959bf50d4c605c011e0edd3d1429d642e5d7b815d235b4395aeaa84fd",
       "ids": [
         "OBS-030",
         "OBS-039"
       ],
       "kind": "compatibility",
-      "note": "Attach mermaidText to generated image elements before conversion. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #475: Copy readonly image skeletons while retaining editable Mermaid source; adopt host renderEnvironment. See pr-475-merge-review.md. 2026-10-31: Match the rendered preview background using the renderer dark-mode filter, independent of host CSS variables; see mermaid-preview-background.md. Plugin #3027: protocol-4 SVG insertion/menu boundary or coordinated fixture; source and consumers reviewed, no unrelated behavior retired. See svg-conversion-entry-points.md."
+      "note": "Attach mermaidText to generated image elements before conversion. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #475: Copy readonly image skeletons while retaining editable Mermaid source; adopt host renderEnvironment. See pr-475-merge-review.md. 2026-10-31: Match the rendered preview background using the renderer dark-mode filter, independent of host CSS variables; see mermaid-preview-background.md. Plugin #3027: protocol-4 SVG insertion/menu boundary or coordinated fixture; source and consumers reviewed, no unrelated behavior retired. See svg-conversion-entry-points.md. PR #508: Preserve the original module error without retrying a different diagram definition."
     },
     {
       "path": "packages/excalidraw/components/TTDDialog/hooks/useMermaidRenderer.ts",
@@ -2479,15 +2479,15 @@
     {
       "path": "packages/excalidraw/components/TTDDialog/types.ts",
       "status": "modified",
-      "fork_sha256": "13e631477039f8453a0613f7ebec041ea0570f6bd67dd476950429cf30ffebde",
-      "upstream_sha256": "0bf8a83ed626eff31423a67ded6e7f69ae2baa0461203638f3ea19acf978552a",
+      "fork_sha256": "09f6dc3aff10f0f1aebb1ef0c36b868d467f12763fbb28266f69b42cf0aac78f",
+      "upstream_sha256": "f7114270cf5caf8dc0ff82ff1d22578ead4d533dd2ffe71510dbf1acb8a651de",
       "ids": [
         "OBS-004",
         "OBS-006",
         "OBS-030"
       ],
       "kind": "host contract types",
-      "note": "PR #482: fingerprinted import retains legacy caller curve options in the unchanged host service. Canonical compatibility type derives all new converter options; no protocol break."
+      "note": "PR #482: fingerprinted import retains legacy caller curve options in the unchanged host service. Canonical compatibility type derives all new converter options; no protocol break. PR #508: Adopt upstream error-state documentation while preserving host converter types."
     },
     {
       "path": "packages/excalidraw/components/Toast.tsx",
@@ -2538,13 +2538,13 @@
     {
       "path": "packages/excalidraw/components/Tooltip.tsx",
       "status": "modified",
-      "fork_sha256": "863e684cb243839f4efffba3c3ed202ccd19cd501a21e9ab3ae8da699e6ef3fd",
-      "upstream_sha256": "0ccd81aa5349ac2411061e2ec35f3b7b04dce0baebf99efd348c6e29a54d2bae",
+      "fork_sha256": "51c5e74ee1c62df240c4db29504edde5d7e036f2d24218befa8fc157ce248fc0",
+      "upstream_sha256": "a6a6b200d0767c398c532a810c2f9c5bc4a00cfabf3485837b9981edda970a9d",
       "ids": [
         "OBS-021"
       ],
       "kind": "integration",
-      "note": "Document-local tooltip nodes/state, owning-window timers/observers, viewport measurement, and cleanup. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md."
+      "note": "Document-local tooltip nodes/state, owning-window timers/observers, viewport measurement, and cleanup. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #508: Schedule the upstream numeric delay with the trigger document’s existing timer state."
     },
     {
       "path": "packages/excalidraw/components/TrayMenu.tsx",
@@ -2960,15 +2960,15 @@
     {
       "path": "packages/excalidraw/locales/en.json",
       "status": "modified",
-      "fork_sha256": "2e9a22ed6bcc8ff3b913ce1d101994025f571bca1c432126257728af8117e4aa",
-      "upstream_sha256": "1e7d362b34e38bf539c8fbc8894427b01156cae198072a0f0b70eced8898db54",
+      "fork_sha256": "7fe2f2f39ee92495045ceebcce36897662c4481dfd486c9d2837da48ce70174d",
+      "upstream_sha256": "5e4eed69b54217a2c0556a480099155a9413e9f29ea63ca5205f98ef2b8ebad5",
       "ids": [
         "OBS-015",
         "OBS-026",
         "OBS-013"
       ],
       "kind": "presentation",
-      "note": "Add frame-role, extra-small, extra-thin, and extra-bold labels. PR #465: reviewed crop-independent wrap/frame integration against incoming 541653c7; see pr-465-merge-review.md. PR #472: reviewed lazy-load/status integration against 1d4dc2c0; preserve host Mermaid, selected source and existing preview behavior. See pr-472-merge-review.md. PR #482: reviewed source and both parents, preserving all prior fork contracts; accounts separately for pre-existing #480/#481 frame changes and version 0.18.146. See pr-482-merge-review.md; 876 portable and 387 native cases pass, with additional focused Mermaid/SVG checks. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. PR #485: reviewed against incoming 9e9621b87; preserve recorded host behavior while adopting upstream text editing. See pr-485-merge-review.md. PR #491: reviewed against incoming 2c3dcc06e; see pr-491-merge-review.md. Prior #487–#489 upstream autosize/app changes and carried version 0.18.148 are accounted separately. PR #497: Adopt upstream paste strings with English fallback. Preserve the independent fork labels. PR #499 adopts the two upstream preference/merge toast strings and retains all existing fork labels. Localized Custom font badge for the Obsidian picker. Localize the fallback badge."
+      "note": "Add frame-role, extra-small, extra-thin, and extra-bold labels. PR #465: reviewed crop-independent wrap/frame integration against incoming 541653c7; see pr-465-merge-review.md. PR #472: reviewed lazy-load/status integration against 1d4dc2c0; preserve host Mermaid, selected source and existing preview behavior. See pr-472-merge-review.md. PR #482: reviewed source and both parents, preserving all prior fork contracts; accounts separately for pre-existing #480/#481 frame changes and version 0.18.146. See pr-482-merge-review.md; 876 portable and 387 native cases pass, with additional focused Mermaid/SVG checks. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. PR #485: reviewed against incoming 9e9621b87; preserve recorded host behavior while adopting upstream text editing. See pr-485-merge-review.md. PR #491: reviewed against incoming 2c3dcc06e; see pr-491-merge-review.md. Prior #487–#489 upstream autosize/app changes and carried version 0.18.148 are accounted separately. PR #497: Adopt upstream paste strings with English fallback. Preserve the independent fork labels. PR #499 adopts the two upstream preference/merge toast strings and retains all existing fork labels. Localized Custom font badge for the Obsidian picker. Localize the fallback badge. PR #508: Adopt the standalone export scale labels and keep the fork translations."
     },
     {
       "path": "packages/excalidraw/locales/es-ES.json",
@@ -3239,8 +3239,8 @@
     {
       "path": "packages/excalidraw/scene/export.ts",
       "status": "modified",
-      "fork_sha256": "b280a37987bd6d1528aff59a55aca162e8a0c7a81267d94355b7c1a7a4ace8f4",
-      "upstream_sha256": "d1857337cecd45630836e53093b656917a7ab1e3138ee3b2a8eac45b0d2f263f",
+      "fork_sha256": "156eb792e1f1db2f480fa69e0fd7885764b4c3f1d5b728ccac3c2508606d8239",
+      "upstream_sha256": "63afd26f1d15f71b8c45b158a03f828bf774040ec3684949c4625ddefaa87d72",
       "ids": [
         "OBS-007",
         "OBS-009",
@@ -3248,7 +3248,7 @@
         "OBS-018"
       ],
       "kind": "compatibility",
-      "note": "PR #468: consolidate PDF marker exclusion before shared upstream export preparation; preserve custom labels/rawText and explicit host frame colors; narrow canvas environment hook supports legacy independent viewport/scale. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #475: Adopt upstream CPU-backed PNG context; retain legacy host exports, marker filtering and frame/rawText semantics. See pr-475-merge-review.md. Unified font management adds optional, standalone-compatible host hooks. See unified-font-host-hooks.md."
+      "note": "PR #468: consolidate PDF marker exclusion before shared upstream export preparation; preserve custom labels/rawText and explicit host frame colors; narrow canvas environment hook supports legacy independent viewport/scale. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #475: Adopt upstream CPU-backed PNG context; retain legacy host exports, marker filtering and frame/rawText semantics. See pr-475-merge-review.md. Unified font management adds optional, standalone-compatible host hooks. See unified-font-host-hooks.md. PR #508: Adopt standalone output-size measurement and retain the fork export pipeline."
     },
     {
       "path": "packages/excalidraw/scene/normalize.ts",
@@ -3347,8 +3347,8 @@
     {
       "path": "packages/excalidraw/tests/crossDocument.test.tsx",
       "status": "modified",
-      "fork_sha256": "abc5c4d41961f62ab84ac678cb0a43fbc4240d98614ac7d63f64d4e262c384ed",
-      "upstream_sha256": "8bebe45a729dc519a0d5c6a85a10a7febdb80834d730526dc0a4575e1dbad9cb",
+      "fork_sha256": "6edcafabb4a664876307afddc998bb208312df93f9fada0ac669bbb3ccccede5",
+      "upstream_sha256": "a6f6a144836cc8d67e4242df91dd4d25249aa334459657cd271256de06a6e752",
       "ids": [
         "OBS-017",
         "OBS-020",
@@ -3356,7 +3356,7 @@
         "OBS-033"
       ],
       "kind": "test",
-      "note": "Add owner-window drag/tooltip and awaited image decoding checks; updated element fixture. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #496: retain the upstream color-picker regression verbatim, plus existing fork migration/tooltip coverage; combine only COLOR_PALETTE/MIME_TYPES imports."
+      "note": "Add owner-window drag/tooltip and awaited image decoding checks; updated element fixture. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #496: retain the upstream color-picker regression verbatim, plus existing fork migration/tooltip coverage; combine only COLOR_PALETTE/MIME_TYPES imports. PR #508: Verify standalone display scale alongside fork popout and migration regressions."
     },
     {
       "path": "packages/excalidraw/tests/fixtures/elementFixture.ts",
@@ -3409,7 +3409,7 @@
     {
       "path": "packages/excalidraw/tests/obsidianExport.test.ts",
       "status": "fork-only",
-      "fork_sha256": "8479048977b671a6a55c2b7e5e381437d72fdba30310296e24f4d1642c8d631f",
+      "fork_sha256": "364e655410d7676500218455904d7b23cafb3702a1176f46fb3e2243aad73932",
       "upstream_sha256": null,
       "ids": [
         "OBS-007",
@@ -3419,7 +3419,7 @@
         "OBS-033"
       ],
       "kind": "regression-test",
-      "note": "PR #468: ten independent real-pipeline tests cover legacy/root/utility exports, dimensions, colors, markers, SVG metadata/links, frame clipping, JPEG and clipboard. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #477: hoist actual root/utility imports out of individual five-second cold-import assertions; all ten real export checks preserved, no blanket timeout increase. PR #477 final focused lint: mechanical import/bracing/template formatting, explicit built-payload evaluation/XML-control justifications and stdout/stderr reporting. Zero errors/warnings with JSON formatter; source/model/browser assertions preserved."
+      "note": "PR #468: ten independent real-pipeline tests cover legacy/root/utility exports, dimensions, colors, markers, SVG metadata/links, frame clipping, JPEG and clipboard. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #477: hoist actual root/utility imports out of individual five-second cold-import assertions; all ten real export checks preserved, no blanket timeout increase. PR #477 final focused lint: mechanical import/bracing/template formatting, explicit built-payload evaluation/XML-control justifications and stdout/stderr reporting. Zero errors/warnings with JSON formatter; source/model/browser assertions preserved. PR #508: Verify the 1× host default and dimensions from a 4.7× export."
     },
     {
       "path": "packages/excalidraw/tests/obsidianFonts.test.ts",
@@ -3632,7 +3632,7 @@
     {
       "path": "scripts/buildObsidianPackage.js",
       "status": "fork-only",
-      "fork_sha256": "60b6988ece964237830ac63b68f487c706304659fe792e074039732d149bc806",
+      "fork_sha256": "bd7d5b582421860c3755b611fcc04804460415b5c343500b4ecb4e2027245fd8",
       "upstream_sha256": null,
       "ids": [
         "OBS-003",
@@ -3640,19 +3640,19 @@
         "OBS-032"
       ],
       "kind": "packaging",
-      "note": "Dedicated esbuild IIFE dev/prod JS/CSS, private React externals, workspace aliases, embedded assets, lazy CJK resolution, and scoped output cleanup. PR #491 release-size preservation: production-only empty/English-equivalent translation compaction with exhaustive fallback and four-language browser verification; unchanged 5 MiB gate passes at 5,218,572 bytes. Runtime compaction: production exact WASM/shared locale paths and first/warm actual-browser subset regression; see runtime-compaction.md. PR #503: Resolve pnpm workspace source exports, including history, without publishing sibling packages."
+      "note": "Dedicated esbuild IIFE dev/prod JS/CSS, private React externals, workspace aliases, embedded assets, lazy CJK resolution, and scoped output cleanup. PR #491 release-size preservation: production-only empty/English-equivalent translation compaction with exhaustive fallback and four-language browser verification; unchanged 5 MiB gate passes at 5,218,572 bytes. Runtime compaction: production exact WASM/shared locale paths and first/warm actual-browser subset regression; see runtime-compaction.md. PR #503: Resolve pnpm workspace source exports, including history, without publishing sibling packages. PR #508: Compile out the standalone Mermaid import in the single-file artifact."
     },
     {
       "path": "scripts/buildPackage.js",
       "status": "modified",
-      "fork_sha256": "a62c78a77b60306fc1a53fb66239a4b3e60c5cc9646a45ec5005410d9528ed5f",
+      "fork_sha256": "c3d5b080d838be26731d90edb9a5b56fc067f1c0aa8c74255448565eb7665d6b",
       "upstream_sha256": "49faea5fb0865b5c4e7a52bec3eefe8c50db8c1b686c8ccee41e597a4dfc24d1",
       "ids": [
         "OBS-002",
         "OBS-004"
       ],
       "kind": "packaging",
-      "note": "Bundle workspace implementations into the separately published ESM package so consumers can install it without matching unpublished workspace packages. PR #506: Bundle Sloppy in the independently consumable fork ESM."
+      "note": "Bundle workspace implementations into the separately published ESM package so consumers can install it without matching unpublished workspace packages. PR #506: Bundle Sloppy in the independently consumable fork ESM. PR #508: Compile out the standalone Mermaid import in the fork npm artifacts."
     },
     {
       "path": "scripts/compactTranslations.cjs",

@@ -112,6 +112,7 @@ function buildDev(config) {
     ...config,
     sourcemap: true,
     define: {
+      __EXCALIDRAW_HOST_MERMAID_ONLY__: "true", // zsviczian -- retain the fork npm package's Extras boundary.
       "import.meta.env": JSON.stringify(ENV_VARS.development),
     },
   });
@@ -122,6 +123,7 @@ function buildProd(config) {
     ...config,
     minify: true,
     define: {
+      __EXCALIDRAW_HOST_MERMAID_ONLY__: "true", // zsviczian -- retain the fork npm package's Extras boundary.
       "import.meta.env": JSON.stringify(ENV_VARS.production),
     },
   });

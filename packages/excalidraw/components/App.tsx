@@ -311,7 +311,11 @@ import { ActionManager } from "../actions/manager";
 import { actions } from "../actions/register";
 import { getShortcutFromShortcutName } from "../actions/shortcuts";
 import { trackEvent } from "../analytics";
-import { getDefaultAppState, isEraserActive } from "../appState";
+import {
+  getDefaultAppState,
+  getDefaultExportScale,
+  isEraserActive,
+} from "../appState";
 import {
   copyTextToSystemClipboard,
   parseDataTransferEvent,
@@ -823,7 +827,7 @@ class App extends React.Component<AppProps, AppState> {
 
   constructor(props: AppProps) {
     super(props);
-    const defaultAppState = getDefaultAppState();
+    const defaultAppState = getDefaultAppState(this.ownerWindow);
     const {
       viewModeEnabled = false,
       zenModeEnabled = false,
@@ -3663,7 +3667,7 @@ class App extends React.Component<AppProps, AppState> {
       this.elementRenderOffsets = new Map();
       this.scene.replaceAllElements([]);
       this.setState((state) => ({
-        ...getDefaultAppState(),
+        ...getDefaultAppState(this.ownerWindow),
         isLoading: opts?.resetLoadingState ? false : state.isLoading,
         theme: this.state.theme,
       }));
@@ -3730,6 +3734,11 @@ class App extends React.Component<AppProps, AppState> {
       deleteInvisibleElements: true,
     });
     let restoredAppState = restoreAppState(initialData?.appState, null);
+    if (initialData?.appState?.exportScale == null) {
+      // the default follows the editor's window (e.g. a pop-out on another
+      // display), which `restoreAppState` doesn't know about
+      restoredAppState.exportScale = getDefaultExportScale(this.ownerWindow);
+    }
     const activeTool = restoredAppState.activeTool;
 
     if (!restoredAppState.preferredSelectionTool.initialized) {

@@ -3,6 +3,10 @@
  * Avoid the upstream window.h test harness; exercise the real export pipeline.
  * https://github.com/zsviczian/excalidraw/pull/468
  */
+import {
+  OBSIDIAN_COMMON_HOST_PROTOCOL_VERSION,
+  configureObsidianCommonHost,
+} from "@excalidraw/common";
 import { newElement, newFrameElement } from "@excalidraw/element";
 import { vi } from "vitest";
 
@@ -61,6 +65,30 @@ it("preserves legacy raster scale defaults and native dimension truncation", asy
     config: { padding: 5.3 },
   });
   expect([next.width, next.height]).toEqual([111, 61]);
+});
+
+it("keeps the Obsidian default at 1× and honors arbitrary explicit export scales", async () => {
+  const display = { devicePixelRatio: 2.5 } as Window;
+  expect(getDefaultAppState(display).exportScale).toBe(2.5);
+  const dispose = configureObsidianCommonHost({
+    protocolVersion: OBSIDIAN_COMMON_HOST_PROTOCOL_VERSION,
+    getDeviceInfo: () => null,
+    getDesktopUIMode: () => "full",
+    getPreferredUIMode: () => "full",
+    getCanvasLimits: () => ({ areaLimit: 16000000, widthHeightLimit: 4096 }),
+    getHighlightColor: () => "#fff",
+  });
+  try {
+    expect(getDefaultAppState(display).exportScale).toBe(1);
+    const canvas = await exportScene({
+      type: "canvas",
+      data: data(),
+      config: { padding: 0, scale: 4.7 },
+    });
+    expect([canvas.width, canvas.height]).toEqual([470, 235]);
+  } finally {
+    dispose();
+  }
 });
 
 it("preserves independent getDimensions viewport and drawing scale", async () => {

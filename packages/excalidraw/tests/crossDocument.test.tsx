@@ -23,7 +23,10 @@ import type {
   DataURL,
 } from "../types"; // zsviczian -- migration fixture
 
-const mountEditorInOwnDocument = (currentItemFontFamily?: FontFamily) => {
+const mountEditorInOwnDocument = (
+  currentItemFontFamily?: FontFamily,
+  devicePixelRatio?: number,
+) => {
   const iframe = document.createElement("iframe");
   document.body.append(iframe);
 
@@ -50,6 +53,7 @@ const mountEditorInOwnDocument = (currentItemFontFamily?: FontFamily) => {
       value: window.requestAnimationFrame.bind(window),
     },
     ResizeObserver: { value: window.ResizeObserver },
+    ...(devicePixelRatio && { devicePixelRatio: { value: devicePixelRatio } }),
   });
   Object.defineProperty(ownerDocument, "defaultView", { value: ownerWindow });
   Object.defineProperty(ownerWindow.HTMLCanvasElement.prototype, "getContext", {
@@ -530,4 +534,19 @@ describe("cross-document rendering", () => {
     }
   });
   // zsviczian END
+
+  it("defaults the export scale to its own window's pixel ratio", async () => {
+    // e.g. a pop-out on a 150% display, opened from a 100% one
+    expect(window.devicePixelRatio).toBe(1);
+    const editor = mountEditorInOwnDocument(undefined, 1.5);
+
+    try {
+      await waitFor(() =>
+        expect(editor.getAPI()?.getAppState().isLoading).toBe(false),
+      );
+      expect(editor.getAPI()!.getAppState().exportScale).toBe(1.5);
+    } finally {
+      editor.cleanup();
+    }
+  });
 });

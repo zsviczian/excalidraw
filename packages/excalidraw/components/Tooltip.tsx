@@ -186,8 +186,11 @@ export const showTooltip = (
     position = "bottom",
   }: {
     long?: boolean;
-    /** show after a short delay (unless a tooltip was visible just now) */
-    delay?: boolean;
+    /**
+     * show after a delay (unless a tooltip was visible just now):
+     * `true` for the default delay, or a number of ms
+     */
+    delay?: boolean | number;
     position?: "bottom" | "top";
   } = {},
 ) => {
@@ -206,7 +209,10 @@ export const showTooltip = (
   };
   ownerWindow.clearTimeout(state.showTooltipTimer);
   if (delay && Date.now() - state.tooltipHiddenAt > TOOLTIP_WARM_WINDOW) {
-    state.showTooltipTimer = ownerWindow.setTimeout(show, TOOLTIP_DELAY);
+    state.showTooltipTimer = ownerWindow.setTimeout(
+      show,
+      typeof delay === "number" ? delay : TOOLTIP_DELAY,
+    ); // zsviczian -- keep the custom delay in the trigger document.
   } else {
     show();
   }
@@ -219,8 +225,11 @@ type TooltipProps = {
   style?: React.CSSProperties;
   className?: string;
   disabled?: boolean;
-  /** show after a short delay (unless a tooltip was visible just now) */
-  delay?: boolean;
+  /**
+   * show after a delay (unless a tooltip was visible just now):
+   * `true` for the default delay, or a number of ms
+   */
+  delay?: boolean | number;
 };
 
 export const Tooltip = ({

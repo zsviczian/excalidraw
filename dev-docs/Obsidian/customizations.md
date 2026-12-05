@@ -313,6 +313,10 @@ See the [merge review](pr-471-merge-review.md) for coverage and platform limits.
 <a id="obs-018"></a>
 ## OBS-018 — Image inversion, canvas limits, and export fidelity
 
+PR #508 adds display-scale choices to the standalone image export dialog.
+Obsidian keeps its 1× editor default and independent granular export control.
+See the [merge review](pr-508-merge-review.md).
+
 **PR #469 (2026-10-20):** SVG measurement and creation follow upstream config.environment, including its reverted measured frame/embed paths. Preserve host inversion/canvas limits, markers/palettes and legacy export geometry/compositing. See the exact-build comparison and its limits. [Merge review](pr-469-merge-review.md).
 
 PR #468 retains the public legacy export calls through fork-owned obsidianExport.ts adapters and one upstream renderer; root/utility exports retain both clipboard shapes. Independent viewport/scale and native rounding remain compatible through a narrow environment hook. Exact SVG/image-symbol markup and seeded PNG pixels match live before/after fixtures; plugin export-link filtering/rewriting/hook coverage passes. See [merge review](pr-468-merge-review.md).
@@ -504,6 +508,10 @@ saved binding and leaves the inside fixed point in place. See the
 
 <a id="obs-030"></a>
 ## OBS-030 — Host Mermaid conversion and editable diagram metadata
+
+PR #508 enables the upstream web app's lazy chunk retries. The fork package
+builds still use the Extras adapter and exclude the standalone Mermaid import.
+See the [merge review](pr-508-merge-review.md).
 
 **PR #482 (2026-11-05):** Converter 3.6.0 / Pele 1.13.0 remain Extras-provided
 with the existing service contract 3.0.0. Clipboard and the active host dialog

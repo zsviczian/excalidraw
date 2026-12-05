@@ -176,6 +176,7 @@ const buildObsidianRuntime = (mode) => {
       "@excalidraw/utils": path.join(REPOSITORY_ROOT, "packages/utils/src"),
     },
     define: {
+      __EXCALIDRAW_HOST_MERMAID_ONLY__: "true", // zsviczian -- keep Mermaid out of the Obsidian artifact.
       "import.meta.env": JSON.stringify(ENV_VARS[mode]),
       // Obsidian evaluates one in-memory bundle, so no worker module URL exists.
       "import.meta.url": "undefined",

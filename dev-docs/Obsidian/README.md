@@ -18,11 +18,18 @@ Repository policies remain in [AGENTS.md](../../AGENTS.md) and [CONTRIBUTING.md]
 
 ## Reviewed merge checkpoints
 
+### PR #508 display-scale export and Mermaid chunk retries
+
+The [review](pr-508-merge-review.md) compares against incoming
+`597a2c8fcbfba4f99d3a4d3b0758c663eb18657c`, the current upstream inventory
+baseline. The standalone app adopts both changes. Obsidian keeps its export
+scale policy and obtains Mermaid through Extras.
+
 ### PR #506 Sloppy renderer and command palette
 
 The [review](pr-506-merge-review.md) compares the fork with incoming
-`6515c7d22aae3a65a3d2906e35896a0e7ad61672`, the current upstream inventory
-baseline. Sloppy retains every named custom pen fill, including dots, dashed
+`6515c7d22aae3a65a3d2906e35896a0e7ad61672`, the historical comparison baseline.
+Sloppy retains every named custom pen fill, including dots, dashed
 and zigzag-line. The fork bundles it in its published and Obsidian artifacts.
 
 ### PR #503 pnpm and editor regions
@@ -310,7 +317,7 @@ Requires Python 3.10+ only. Run from the fork monorepo root. No dependency insta
 
 ```bash
 python dev-docs/Obsidian/test_audit.py
-python dev-docs/Obsidian/audit.py --upstream-ref 6515c7d22aae3a65a3d2906e35896a0e7ad61672
+python dev-docs/Obsidian/audit.py --upstream-ref 597a2c8fcbfba4f99d3a4d3b0758c663eb18657c
 ```
 
 `--upstream` can instead name the supplied upstream ZIP. `--fork` defaults to the repository containing this script and can also name a clean directory or ZIP. Comparing the **original** fork ZIP against the handoff ledger should report the two intentional root-policy edits; use the patched checkout for a clean handoff comparison.
