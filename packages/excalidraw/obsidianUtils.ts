@@ -10,6 +10,7 @@ import {
   //  TOUCH_CTX_MENU_TIMEOUT,
   //  DRAGGING_THRESHOLD,
   deriveStylesPanelMode,
+  KEYS,
 } from "@excalidraw/common";
 
 import { intersectElementWithLineSegment } from "@excalidraw/element/collision";
@@ -58,6 +59,7 @@ import type {
 } from "./obsidianExcalidrawHost";
 
 import type { AppClassProperties, AppState } from "./types";
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 
 // zsviczian START -- target formula images from the existing stroke action and picker.
 /**
@@ -425,6 +427,40 @@ export const isFullPanelMode = (app: AppClassProperties): boolean => {
 
 export const isContextMenuDisabled = (): boolean => {
   return getObsidianExcalidrawHost()?.isContextMenuDisabled() ?? false;
+};
+
+/**
+ * zsviczian, PR #511. The host can return plain JSX buttons that don't
+ * participate in Radix's item collection. Keep the existing Tab order across
+ * host and editor buttons. Radix still owns arrows, typeahead and submenus.
+ */
+export const focusObsidianContextMenuItemOnTab = (
+  event: ReactKeyboardEvent<HTMLDivElement>,
+) => {
+  if (event.key !== KEYS.TAB) {
+    return;
+  }
+  const active = event.currentTarget.ownerDocument.activeElement;
+  const menu = active?.closest('[role="menu"]');
+  if (!menu?.classList.contains("context-menu")) {
+    return;
+  }
+  const buttons = Array.from(
+    menu.querySelectorAll<HTMLElement>(
+      '.obsidian-context-menu-items button:not(:disabled), [role="menuitem"]:not([data-disabled])',
+    ),
+  ).filter((item) => item.closest('[role="menu"]') === menu);
+  if (!buttons.length) {
+    return;
+  }
+  const index = buttons.findIndex((item) => item === active);
+  const step = event.shiftKey ? -1 : 1;
+  const next = index === -1 && event.shiftKey
+    ? buttons.length - 1
+    : (index + step + buttons.length) % buttons.length;
+  event.preventDefault();
+  event.stopPropagation();
+  buttons[next].focus();
 };
 
 export const refreshAllArrows = (scene: Scene, store: Store) => {

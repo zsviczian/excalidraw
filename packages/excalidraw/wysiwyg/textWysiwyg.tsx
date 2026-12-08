@@ -38,6 +38,7 @@ import {
   getBoundTextMaxHeight,
   getBoundTextMaxWidth,
   computeContainerDimensionForBoundText,
+  containerGrowsWithBoundText,
   computeBoundTextPosition,
   getBoundTextElement,
 } from "@excalidraw/element";
@@ -451,7 +452,7 @@ export const textWysiwyg = ({
           }
 
           // autogrow container height if text exceeds
-          if (!isArrowElement(container) && height > maxHeight) {
+          if (containerGrowsWithBoundText(container) && height > maxHeight) {
             const targetContainerHeight = computeContainerDimensionForBoundText(
               height,
               container.type,
@@ -467,7 +468,7 @@ export const textWysiwyg = ({
           } else if (
             // autoshrink container height until original container height
             // is reached when text is removed
-            !isArrowElement(container) &&
+            containerGrowsWithBoundText(container) &&
             container.height > originalContainerData.height &&
             height < maxHeight
           ) {

@@ -45,6 +45,7 @@ export const embeddableFixture: ExcalidrawElement = {
 export const ellipseFixture: ExcalidrawElement = {
   ...elementBase,
   type: "ellipse",
+  arc: null,
 };
 export const diamondFixture: ExcalidrawElement = {
   ...elementBase,

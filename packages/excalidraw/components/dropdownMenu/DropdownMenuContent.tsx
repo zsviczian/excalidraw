@@ -5,7 +5,6 @@ import { CLASSES, EVENT, KEYS } from "@excalidraw/common";
 
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 
-import { useUIAppState } from "../../context/ui-appState";
 import { useCallbackRefState } from "../../hooks/useCallbackRefState";
 import { useOutsideClick } from "../../hooks/useOutsideClick";
 import { useStable } from "../../hooks/useStable";
@@ -23,6 +22,9 @@ const MenuContent = ({
   onSelect,
   open = true,
   align = "end",
+  side,
+  sideOffset = 8,
+  collisionPadding,
   style,
 }: {
   children?: React.ReactNode;
@@ -35,10 +37,12 @@ const MenuContent = ({
   open?: boolean;
   style?: React.CSSProperties;
   align?: "start" | "center" | "end";
+  side?: "top" | "right" | "bottom" | "left";
+  sideOffset?: number;
+  collisionPadding?: number;
 }) => {
   const editorInterface = useEditorInterface();
   const { container } = useExcalidrawContainer(); //zsviczian -- resolve the correct Obsidian popout document and collision boundary
-  const appState = useUIAppState(); //zsviczian
   const [menuNode, setMenuNode] = useCallbackRefState<HTMLDivElement>();
   // Radix mounts the content lazily. Rebind outside-click listeners when the
   // node becomes available so they attach to its owner document.
@@ -91,7 +95,7 @@ const MenuContent = ({
     "dropdown-menu--tray":
       editorInterface.formFactor !== "phone" &&
       editorInterface.desktopUIMode === "tray" &&
-      appState.openMenu === "canvas", //zsviczian
+      className === "main-menu", // zsviczian -- tray placement belongs to the canvas main menu
   }).trim();
 
   return (
@@ -107,7 +111,9 @@ const MenuContent = ({
           style={style}
           data-testid="dropdown-menu"
           align={align}
-          sideOffset={8}
+          side={side}
+          sideOffset={sideOffset}
+          collisionPadding={collisionPadding}
           collisionBoundary={container ?? undefined} //zsviczian -- constrain the portaled menu to the Excalidraw viewport, #10221
           onCloseAutoFocus={(event: Event) => event.preventDefault()}
         >

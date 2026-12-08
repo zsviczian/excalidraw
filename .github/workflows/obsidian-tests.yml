@@ -35,8 +35,8 @@ jobs:
       - run: pnpm test:obsidian:browser
       - name: Compare reviewed upstream inventory
         run: |
-          git fetch --depth=1 https://github.com/excalidraw/excalidraw.git 597a2c8fcbfba4f99d3a4d3b0758c663eb18657c
-          python dev-docs/Obsidian/audit.py --upstream-ref 597a2c8fcbfba4f99d3a4d3b0758c663eb18657c
+          git fetch --depth=1 https://github.com/excalidraw/excalidraw.git f50332d53b64180fa3907308a477120cf9559632
+          python dev-docs/Obsidian/audit.py --upstream-ref f50332d53b64180fa3907308a477120cf9559632
       - uses: actions/upload-artifact@v4
         if: always()
         with:

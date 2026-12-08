@@ -1,5 +1,11 @@
 # Validation record and upstream-merge playbook
 
+## PR #511 context menu and ellipse arcs
+
+The [merge review](pr-511-merge-review.md) records the Windows CLI baseline,
+the same Full and Tray scenarios against the merged artifacts, and the
+geometry, consumer-type and saved drawing evidence.
+
 ## PR #485 text editing merge - 2026-11-15
 
 The [twenty-path review](pr-485-merge-review.md) and

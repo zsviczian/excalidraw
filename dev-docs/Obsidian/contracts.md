@@ -260,7 +260,8 @@ Canonical shapes: [element/types.ts](../../packages/element/src/types.ts), [obsi
 | --- | --- |
 | Text `rawText` | Markdown source separate from `text`/`originalText`; restored, edited, pasted, transformed, serialized, and exported. Upstream restoration in this snapshot removes legacy rawText, so a blind merge loses this contract. |
 | Base `hasTextLink?`, ordinary `link`, text/container link ownership | Render and activate links encoded in text without inventing a duplicate explicit link. |
-| `customData.legacyTextWrap` | Preserve historical ellipse/diamond text wrapping geometry. Requires old-file fixtures before retirement. |
+| `customData.legacyTextWrap` | Preserve historical whole-ellipse and diamond wrapping. Pie slices use upstream's outside label dimensions. |
+| Ellipse `arc?: EllipseArc \| null` | Existing SVG and scripting consumers can omit the arc for a whole ellipse. Creation and restore normalize it to `null`. Partial arcs persist in radians. |
 | Selective eight-character alphanumeric element IDs | Markdown-addressable references; not all elements use this generator. Preserve old references regardless of the generator used for new elements. |
 | Font ID `4` / Local Font | Persistent/public numeric identity used by host fonts and scripts. Preserve fallback, local replacement, export, and reload behavior. |
 | `customData.strokeOptions` | Custom pen/highlighter settings and their nested pressure/easing/outline/cap/taper interpretation. Saved highlighters require the matching layered renderer and SVG path. |

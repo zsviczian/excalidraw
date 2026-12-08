@@ -31,7 +31,10 @@ const DropdownMenuSubContent = ({
       if (parentRect) {
         const menuWidth = node.getBoundingClientRect().width;
 
-        const viewportWidth = window.innerWidth;
+        // const viewportWidth = window.innerWidth; // zsviczian -- use the submenu's window in popouts
+        const viewportWidth =
+          node.ownerDocument.defaultView?.innerWidth ??
+          node.ownerDocument.documentElement.clientWidth; // zsviczian
         const spaceRemaining = viewportWidth - parentRect.right;
         if (spaceRemaining < menuWidth + 20) {
           setSideOffset(spaceRemaining - menuWidth + BASE_ALIGN_OFFSET);

@@ -270,7 +270,7 @@ export class AppPan {
           upEvent &&
           "clientX" in upEvent
         ) {
-          app.openContextMenu({
+          app.contextMenu.open({
             clientX: upEvent.clientX,
             clientY: upEvent.clientY,
             button: upEvent.button,

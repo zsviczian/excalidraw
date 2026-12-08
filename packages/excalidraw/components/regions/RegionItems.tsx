@@ -193,12 +193,13 @@ export const RegionCluster = ({
     // the region's column: its top region, a gap, then this region
     const column = region.parentElement;
     const top = region.previousElementSibling;
+    const columnHeight = column?.getBoundingClientRect().height;
     const ownerWindow = region.ownerDocument.defaultView; // zsviczian -- measure in the editor window
-    if (!column || !top || !ownerWindow) {
+    if (!column || !top || !columnHeight || !ownerWindow) { // zsviczian
       return 0;
     }
     return (
-      column.getBoundingClientRect().height -
+      columnHeight -
       top.getBoundingClientRect().height -
       (parseFloat(ownerWindow.getComputedStyle(column).rowGap) || 0) -
       (parseFloat(ownerWindow.getComputedStyle(region).marginBottom) || 0)
@@ -236,8 +237,18 @@ export const RegionCluster = ({
         displayed.add(id);
       }
     }
-    const style = ownerWindow.getComputedStyle(vertical ? region : container);
-    const gap = parseFloat(vertical ? style.rowGap : style.columnGap) || 0;
+    // read only once there's something to space out: this runs after every
+    // render, and `getComputedStyle` is very slow in jsdom (where nothing has
+    // a size)
+    let gap: number | null = null;
+    const getGap = () => {
+      if (gap === null) {
+        // const style = getComputedStyle(vertical ? region : container); // zsviczian
+        const style = ownerWindow.getComputedStyle(vertical ? region : container); // zsviczian -- measure the computed gap in the editor window
+        gap = parseFloat(vertical ? style.rowGap : style.columnGap) || 0;
+      }
+      return gap;
+    };
     const sizeIn = (item: RegionItemSpec, state: ItemState) => {
       if (state === "hidden") {
         return 0;
@@ -265,7 +276,7 @@ export const RegionCluster = ({
           count++;
         }
       }
-      return sum + gap * Math.max(0, count - 1);
+      return count > 1 ? sum + getGap() * (count - 1) : sum;
     };
 
     const collapsedState = (item: RegionItemSpec): ItemState =>

@@ -44,6 +44,7 @@ import {
   isValidPolygon,
   projectFixedPointOntoDiagonal,
   isNonDeletedElement,
+  normalizeEllipseArc,
 } from "@excalidraw/element";
 import { normalizeFixedPoint } from "@excalidraw/element";
 import {
@@ -782,8 +783,11 @@ export const restoreElement = (
       return handleOversizedLinearElements(normalizedRestoredElement);
     }
 
-    // generic elements
     case "ellipse":
+      return restoreElementWithProperties(element, {
+        arc: normalizeEllipseArc(element.arc),
+      });
+    // generic elements
     case "rectangle":
     case "diamond":
       return restoreElementWithProperties(element, {});

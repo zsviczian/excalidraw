@@ -197,6 +197,57 @@
   height: fit-content;
 }
 
+/* zsviczian START -- #511 styles for JSX injected by Obsidian's onContextMenu renderer. */
+.excalidraw .context-menu .obsidian-context-menu-items {
+  display: contents;
+}
+
+.excalidraw .context-menu .obsidian-context-menu-items > li {
+  list-style: none;
+}
+
+.excalidraw .context-menu .obsidian-context-menu-items .context-menu-item {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--border-radius-md);
+  color: var(--color-on-surface);
+  display: flex;
+  font: inherit;
+  font-size: 0.8125rem;
+  gap: 0.75rem;
+  min-height: 1.75rem;
+  padding-inline: 2.125rem 0.5rem;
+  text-align: start;
+  width: 100%;
+}
+
+.excalidraw .context-menu.dropdown-menu--mobile .obsidian-context-menu-items .context-menu-item {
+  font-size: 0.875rem;
+  min-height: 2.25rem;
+}
+
+.excalidraw .context-menu .obsidian-context-menu-items .context-menu-item:not(:disabled):is(:hover, :focus-visible) {
+  background-color: var(--button-hover-bg);
+}
+
+.excalidraw .context-menu .obsidian-context-menu-items .context-menu-item:disabled {
+  opacity: 0.5;
+}
+
+.excalidraw .context-menu .obsidian-context-menu-items .context-menu-item.checkmark::after {
+  content: "✓";
+  margin-inline-start: auto;
+}
+
+.excalidraw .context-menu .obsidian-context-menu-items .context-menu-item-separator {
+  align-self: stretch;
+  border: 0;
+  border-top: 1px solid var(--color-border-outline);
+  margin: 0.25rem 0;
+}
+/* zsviczian END */
+
 .excalidraw .App-bottom-bar .App-toolbar {
   justify-content: start;
 }

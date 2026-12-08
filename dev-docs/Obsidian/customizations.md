@@ -144,6 +144,11 @@ caret-zoom regressions cover full/tray/compact and fractional device scales;
 
 **Retain saved-data compatibility.** [obsidianText.ts](../../packages/excalidraw/obsidianText.ts) and [App.text.ts](../../packages/excalidraw/components/App.text.ts) separate raw Markdown from parsed display/original text before editing and submission, recalculate dimensions, and coordinate link synchronization. Factories, conversion, clipboard, search placeholder text, embed placeholders, fixtures, and restore preserve `rawText`; `hasTextLink` is independent of an explicit link. Upstream's supplied restore path explicitly deletes legacy rawText, so taking that side loses an active host contract. `legacyTextWrap` in [textElement.ts](../../packages/element/src/textElement.ts) preserves old ellipse/diamond text geometry.
 
+PR #511 preserves internal wrapping for legacy whole ellipses and diamonds.
+Once a legacy ellipse becomes a pie slice, the outside label uses upstream
+width and height. The flag stays with the element so it still applies if the
+ellipse becomes whole again.
+
 `P: ExcalidrawView.ts` implements the callbacks and raw/display workflows; plugin scene-data parsing, Markdown links, and scripts depend on stable element content. WYSIWYG attaches the host inline suggester, closes it on submission, adjusts caret and scaled width, and recognizes host panels to avoid ending editing prematurely. Upstream `originalText` alone is not an equivalent representation of raw Markdown plus rendered content. Keep the helper boundary and all creation/restore paths aligned. A migration would need explicit legacy-file fixtures and round-trip guarantees, not a field rename. **Gate:** V04, V08, V10.
 
 Issue [plugin #2976](https://github.com/zsviczian/obsidian-excalidraw-plugin/issues/2976) makes scene `rawText` authoritative after undo/redo while the plugin refreshes its stale Markdown cache on submission. `AppText.handleTextWysiwyg` snapshots the element before raw-source preparation; `restoreObsidianTextAfterEditing` restores it only if all non-metadata properties match after submission. This prevents a raw/parsed presentation round trip from creating a version-only history delta that clears redo. Real source, geometry and link changes retain normal history. The plugin callbacks cannot suppress the component's version-only delta themselves; upstream has no host Markdown preparation step. No public callback, host protocol, or saved-data field changes. Focused component tests and the Windows native 16-case raw/parsed, keyboard/toolbar matrix pass, including `[[link]]]` and aliased links; physical mobile, macOS, popout and bound-text coverage remain manual gates. See the [validation checkpoint](validation.md#issue-2976-text-edit-history).
@@ -375,6 +380,10 @@ Do not delete the bridge just because upstream offers a portal container: the co
 <a id="obs-022"></a>
 ## OBS-022 — Tray layout and host device/UI preferences
 
+PR #511 scopes the tray dropdown placement to the main menu. The shared
+dropdown no longer reads LayerUI state, so the pointer menu can render from
+App in both Full and Tray. See the [merge review](pr-511-merge-review.md).
+
 PR #503 adopts upstream full and compact regions. The phone library button joins
 the wrapping Obsidian actions, pinned scripts and pen controls, so it remains
 on the first row when the button list wraps. Each row is centered within the
@@ -393,6 +402,15 @@ PR #497 exposes the same clickable paste split action above the compact, full, t
 <a id="obs-023"></a>
 ## OBS-023 — Host commands and context-menu integration
 
+PR #511 moves menu opening policy into
+[AppContextMenu](../../packages/excalidraw/components/App.contextMenu.tsx).
+The shared Radix menu renders the existing host JSX ahead of the editor
+actions. Plain host buttons remain reachable with Tab and invoke the same
+close callback. The component stylesheet now matches upstream. Host button
+styles live in [obsidianStylingOverrides.css](../../packages/excalidraw/css/obsidianStylingOverrides.css).
+Windows Obsidian exercised these actions in Full and Tray in the main window
+and a popout. See the [merge review](pr-511-merge-review.md).
+
 **Plugin #3019:** the same shared image menu now opens the plugin's Lucide
 sidepanel, forwarding the initiating `app.id` through protocol-3 `runAction`.
 The plugin owns catalog access, SVG conversion, session state, target validation
@@ -401,7 +419,7 @@ package is added here. Desktop/tray/mobile consumers retain one menu definition.
 Host tests cover ID forwarding and rejection of protocol 2; physical touch and
 restored/cold-start popouts remain independent gates.
 
-**Retain the semantic integration; reduce UI patch surface.** [ImageMenu.tsx](../../packages/excalidraw/components/ImageMenu.tsx) supplies system-image, vault-file, card, and LaTeX items through host `runAction`/`getLabel`; desktop, tray, mobile, and mobile-overflow menus reuse it. `ContextMenu` inserts host JSX with the current elements/appState/onClose. `App` respects host/global and per-state context-menu suppression, with the navigation-only `M` shortcut deliberately opening the canvas menu at the latest pointer coordinates even when ordinary touch context/pan paths would block it. Upstream element-link actions are hidden in Obsidian.
+**Retain the semantic integration; reduce UI patch surface.** [ImageMenu.tsx](../../packages/excalidraw/components/ImageMenu.tsx) supplies system-image, vault-file, card, and LaTeX items through host `runAction`/`getLabel`; desktop, tray, mobile, and mobile-overflow menus reuse it. `ContextMenu` inserts host JSX with the current elements/appState/onClose. `AppContextMenu` respects the live host touch preference and per-drawing suppression for pointer gestures. The `M` shortcut opens at the latest pointer coordinates when interaction is enabled and bypasses pointer-specific suppression. Obsidian supplies its own element-copy-link action.
 
 `P: obsidianExcalidrawHostAdapter.ts` and `ExcalidrawView.ts` own the commands/menu content; `ExcalidrawRoot.ts` wires the renderer. Preserve mobile overflow ordering, cancellation of selection, key event realm, and menu close semantics. `renderTopRightUI` and composition slots are existing upstream capabilities worth using for future UI additions, but they are not a direct replacement for pre-action context menu injection or image-tool overflow integration. **Gate:** V04, V07, V09.
 

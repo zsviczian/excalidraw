@@ -130,6 +130,7 @@
     "libraries": "Browse libraries",
     "loadingScene": "Loading scene…",
     "loadScene": "Load scene from file",
+    "arrange": "Arrange",
     "align": "Align",
     "alignTop": "Align top",
     "alignBottom": "Align bottom",
@@ -173,6 +174,7 @@
       "breakPolygon": "Break polygon",
       "convertToPolygon": "Convert to polygon"
     },
+    "convertToPieSlice": "Convert to pie slice",
     "elementLock": {
       "lock": "Lock",
       "unlock": "Unlock",
@@ -574,6 +576,10 @@
   },
   "stats": {
     "angle": "Angle",
+    "arcSweep": "Sweep",
+    "arcStart": "Start",
+    "arcShowInDegrees": "{{property}} (click for degrees)",
+    "arcShowInPercent": "{{property}} (click for percent)",
     "shapes": "Shapes",
     "height": "Height",
     "scene": "Scene",
