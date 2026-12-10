@@ -2217,13 +2217,18 @@ const _renderInteractiveScene = ({
 
   context.restore();
 
-  renderRemoteCursors({
+  const remoteCursorsMoving = renderRemoteCursors({
     context,
-    renderConfig,
+    remoteCursors: app.remoteCursors,
     appState,
     normalizedWidth,
     normalizedHeight,
   });
+  nextAnimationState = {
+    ...nextAnimationState,
+    bindingHighlight: nextAnimationState?.bindingHighlight,
+    remoteCursors: remoteCursorsMoving || undefined,
+  };
 
   // Paint scrollbars
   let scrollBars;

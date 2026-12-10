@@ -56,6 +56,11 @@ There is no new runtime dependency, inflater or asset boundary. See
 <a id="obs-004"></a>
 ## OBS-004 — Declarations and build-time dependency boundaries
 
+PR #512 adopts the standalone utils declaration finalizer. The utils
+TypeScript configuration explicitly emits the fork's `obsidianExport`
+adapter declarations so all four legacy exports remain typed in standalone
+consumers. See the [merge review](pr-512-merge-review.md).
+
 **Review and narrow.** [tsconfig-types.json](../../packages/excalidraw/tsconfig-types.json) emits declarations into `types/`, unlike inherited package export entries pointing into `dist/types/`. Its aliases, target, JS inclusion, and exclusions also differ from the upstream declaration path. Other differences are the explicit sibling easing-function inclusion, base-project exclusions, a Buffer/ArrayBuffer assertion in `data/encode.ts`, exported `UnbrandForValue`, and a local branded-type identity implementation in [math/range.ts](../../packages/math/src/range.ts) to avoid a runtime common/math cycle. `index-node.ts` also supplies the fork's required rawText field.
 
 Consumers include plugin imports/ambient declarations and normal ESM consumers, not just the IIFE. Do not call the declaration layout correct merely because a source typecheck passes. Verify all `exports.types` targets inside an actual tarball, module resolution from a clean consumer, and absence of unintended compiled-JS input under `dist/` in the separate type config. The math change is an upstreamable dependency-graph fix rather than inherently Obsidian behavior. Restore upstream implementation only when its import graph no longer recreates the cycle. **Gate:** V01, V02; F02, D16.
@@ -155,6 +160,11 @@ Issue [plugin #2976](https://github.com/zsviczian/obsidian-excalidraw-plugin/iss
 
 <a id="obs-010"></a>
 ## OBS-010 — Obsidian links, suggestions, and link presentation
+
+PR #512 detects touch and pen at the editor container before the interaction
+handlers run. The existing disabled element-link actions and hidden hyperlink
+picker entry still apply. The plugin handles link opening through its existing
+callback. The native grouped-link flow passed in Obsidian.
 
 **PR #486:** Adopt upstream retained-container W behavior. Transfer explicit
 links only when W actually removes its generated container; retained containers
@@ -494,6 +504,12 @@ The fork also retains `toggleLaserPointerTool` in the action-name/shortcut maps 
 
 <a id="obs-029"></a>
 ## OBS-029 — Selection, line editing, and geometry API adapters
+
+PR #512 counts visible arrow labels as direct hits, including overlap with
+filled shapes and geometry checks when saved text coordinates are stale.
+Selection, editing and Alt-drag duplication use the upstream hit rules.
+Host text callbacks and existing selection adapters retain their ownership.
+See the [merge review](pr-512-merge-review.md).
 
 PR #497 adopts upstream same-frame group retention and cross-frame ungrouping. The fork’s independent unlocked-hit selection rule stays in the pointer-down path. See [merge review](pr-497-merge-review.md).
 

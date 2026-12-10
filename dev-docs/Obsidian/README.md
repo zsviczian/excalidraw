@@ -9,7 +9,7 @@ This directory records **why this fork differs from Excalidraw upstream, who con
 | [Customization catalog](customizations.md) | 40 stable `OBS-xxx` behavior/maintenance groups, implementation owners, consumers, upstream overlap, and retirement gates. |
 | [Integration and compatibility contracts](contracts.md) | Exact host protocols, extra props and APIs, saved data, public scripting, and artifact constraints. |
 | [Decustomization backlog](decustomization.md) | Ranked source-proven cleanup, conditional migrations, non-candidates, and correctness debt discovered during review. |
-| [File ledger](file-inventory.md) / [JSON](file-inventory.json) | All 315 currently differing source paths, including unmarked differences and observed absences. JSON is the editable ledger. Markdown is generated. |
+| [File ledger](file-inventory.md) / [JSON](file-inventory.json) | All 316 currently differing source paths, including unmarked differences and observed absences. JSON is the editable ledger. Markdown is generated. |
 | [Validation and merge playbook](validation.md) | What was actually verified, existing regression tests, missing runtime evidence, and behavior-specific gates. |
 | [Obsidian runtime testing](OBSIDIAN_RUNTIME_TESTING.md) | Guarded CLI test-vault deployment, exact-build desktop smoke, reports, and feature-specific host probes. |
 | [Local audit checker](audit.py) / [checker tests](test_audit.py) | Dependency-free, offline source accounting; detects changed, new, or retired differences and stale tree fingerprints. |
@@ -18,11 +18,18 @@ Repository policies remain in [AGENTS.md](../../AGENTS.md) and [CONTRIBUTING.md]
 
 ## Reviewed merge checkpoints
 
+### PR #512 arrow labels and utility declarations
+
+The [review](pr-512-merge-review.md) compares against incoming
+`02fbf77ded170d9405ca7c4b94f30c4652d8278a`, the current upstream inventory
+baseline. Obsidian adopts the arrow-label hit fix and retains its own linking
+and single-user integration. Utility declarations include the fork's export adapters.
+
 ### PR #511 context menus and pie slices
 
 The [review](pr-511-merge-review.md) compares against incoming
-`f50332d53b64180fa3907308a477120cf9559632`, the current upstream inventory
-baseline. Obsidian uses the upstream menu and Arrange submenu in Full and
+`f50332d53b64180fa3907308a477120cf9559632`, the historical inventory
+baseline for that merge. Obsidian uses the upstream menu and Arrange submenu in Full and
 Tray, with its existing actions and drawing preferences.
 
 ### PR #508 display-scale export and Mermaid chunk retries
@@ -324,7 +331,7 @@ Requires Python 3.10+ only. Run from the fork monorepo root. No dependency insta
 
 ```bash
 python dev-docs/Obsidian/test_audit.py
-python dev-docs/Obsidian/audit.py --upstream-ref f50332d53b64180fa3907308a477120cf9559632
+python dev-docs/Obsidian/audit.py --upstream-ref 02fbf77ded170d9405ca7c4b94f30c4652d8278a
 ```
 
 `--upstream` can instead name the supplied upstream ZIP. `--fork` defaults to the repository containing this script and can also name a clean directory or ZIP. Comparing the **original** fork ZIP against the handoff ledger should report the two intentional root-policy edits; use the patched checkout for a clean handoff comparison.

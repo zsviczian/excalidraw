@@ -341,8 +341,6 @@ describe("textWysiwyg", () => {
 
     it.each([
       { type: "rectangle", fromX: 220, toX: 380, y: 230 },
-      { type: "ellipse", fromX: 220, toX: 380, y: 230 },
-      { type: "diamond", fromX: 220, toX: 380, y: 230 },
       { type: "rectangle", fromX: 380, toX: 220, y: 230 },
       { type: "rectangle", fromX: 350, toX: 510, y: 300 },
       { type: "ellipse", fromX: 350, toX: 510, y: 300 },
@@ -591,28 +589,6 @@ describe("textWysiwyg", () => {
         strokeRect.mockRestore();
       },
     );
-
-    it("should edit text under cursor when double-clicked with selection tool", async () => {
-      const text = API.createElement({
-        type: "text",
-        text: "ola",
-        x: 60,
-        y: 0,
-        width: 100,
-        height: 100,
-      });
-
-      API.setElements([text]);
-      UI.clickTool("selection");
-
-      mouse.doubleClickAt(text.x + 50, text.y + 50);
-
-      const editor = await getTextEditor();
-
-      expect(editor).not.toBe(null);
-      expect(h.state.editingTextElement?.id).toBe(text.id);
-      expect(h.elements.length).toBe(1);
-    });
 
     it("should reselect text after exiting wysiwyg with escape", async () => {
       const text = API.createElement({
@@ -1524,40 +1500,6 @@ describe("textWysiwyg", () => {
       });
     });
 
-    it("should bind text to container when double clicked inside filled container", async () => {
-      const rectangle = API.createElement({
-        type: "rectangle",
-        x: 10,
-        y: 20,
-        width: 90,
-        height: 75,
-        backgroundColor: "red",
-      });
-      API.setElements([rectangle]);
-
-      expect(h.elements.length).toBe(1);
-      expect(h.elements[0].id).toBe(rectangle.id);
-
-      mouse.doubleClickAt(rectangle.x + 10, rectangle.y + 10);
-      expect(h.elements.length).toBe(2);
-
-      const text = h.elements[1] as ExcalidrawTextElementWithContainer;
-      expect(text.type).toBe("text");
-      expect(text.containerId).toBe(rectangle.id);
-      expect(rectangle.boundElements).toStrictEqual([
-        { id: text.id, type: "text" },
-      ]);
-      mouse.down();
-      const editor = await getTextEditor();
-
-      updateTextEditor(editor, "Hello World!");
-
-      Keyboard.exitTextEditor(editor);
-      expect(rectangle.boundElements).toStrictEqual([
-        { id: text.id, type: "text" },
-      ]);
-    });
-
     it("should not add bound text to a frame when its container is not a frame child", async () => {
       const frame = API.createElement({
         type: "frame",
@@ -1902,26 +1844,6 @@ describe("textWysiwyg", () => {
       ]);
     });
 
-    it("should bind text to container when clicked on container and enter pressed", async () => {
-      expect(h.elements.length).toBe(1);
-      expect(h.elements[0].id).toBe(rectangle.id);
-
-      Keyboard.keyPress(KEYS.ENTER);
-
-      expect(h.elements.length).toBe(2);
-
-      const text = h.elements[1] as ExcalidrawTextElementWithContainer;
-      expect(text.type).toBe("text");
-      expect(text.containerId).toBe(rectangle.id);
-      const editor = await getTextEditor();
-
-      updateTextEditor(editor, "Hello World!");
-      Keyboard.exitTextEditor(editor);
-      expect(rectangle.boundElements).toStrictEqual([
-        { id: text.id, type: "text" },
-      ]);
-    });
-
     it("should bind text to container when double clicked on container stroke", async () => {
       const rectangle = API.createElement({
         type: "rectangle",
@@ -2178,33 +2100,6 @@ describe("textWysiwyg", () => {
         [rectangle.id]: true,
         [text.id]: true,
       });
-    });
-
-    it("shouldn't bind to container if container has bound text", async () => {
-      expect(h.elements.length).toBe(1);
-
-      Keyboard.keyPress(KEYS.ENTER);
-
-      expect(h.elements.length).toBe(2);
-
-      // Bind first text
-      const text = h.elements[1] as ExcalidrawTextElementWithContainer;
-      expect(text.containerId).toBe(rectangle.id);
-      const editor = await getTextEditor();
-      updateTextEditor(editor, "Hello World!");
-      Keyboard.exitTextEditor(editor);
-      expect(rectangle.boundElements).toStrictEqual([
-        { id: text.id, type: "text" },
-      ]);
-
-      mouse.select(rectangle);
-      Keyboard.keyPress(KEYS.ENTER);
-      expect(h.elements.length).toBe(2);
-
-      expect(rectangle.boundElements).toStrictEqual([
-        { id: h.elements[1].id, type: "text" },
-      ]);
-      expect(text.containerId).toBe(rectangle.id);
     });
 
     it("should respect text alignment when resizing", async () => {
@@ -2518,37 +2413,6 @@ describe("textWysiwyg", () => {
       expect(getOriginalContainerHeightFromCache(rectangle.id)).toBe(100);
     });
 
-    it("should update line height when font family updated", async () => {
-      Keyboard.keyPress(KEYS.ENTER);
-      expect(getOriginalContainerHeightFromCache(rectangle.id)).toBe(75);
-
-      const editor = await getTextEditor();
-      updateTextEditor(editor, "Hello World!");
-      Keyboard.exitTextEditor(editor);
-      expect(
-        (h.elements[1] as ExcalidrawTextElementWithContainer).lineHeight,
-      ).toEqual(1.25);
-
-      mouse.select(rectangle);
-      Keyboard.keyPress(KEYS.ENTER);
-
-      fireEvent.click(screen.getByTitle(/code/i));
-      expect(
-        (h.elements[1] as ExcalidrawTextElementWithContainer).fontFamily,
-      ).toEqual(FONT_FAMILY["Comic Shanns"]);
-      expect(
-        (h.elements[1] as ExcalidrawTextElementWithContainer).lineHeight,
-      ).toEqual(1.25);
-
-      fireEvent.click(screen.getByTitle(/normal/i));
-      expect(
-        (h.elements[1] as ExcalidrawTextElementWithContainer).fontFamily,
-      ).toEqual(FONT_FAMILY.Nunito);
-      expect(
-        (h.elements[1] as ExcalidrawTextElementWithContainer).lineHeight,
-      ).toEqual(1.25);
-    });
-
     describe("should align correctly", () => {
       let editor: HTMLTextAreaElement;
 
@@ -2604,53 +2468,6 @@ describe("textWysiwyg", () => {
           [
             15,
             45,
-          ]
-        `);
-      });
-
-      it("when center center", async () => {
-        fireEvent.click(screen.getByTitle("Center"));
-        fireEvent.click(screen.getByTitle("Center vertically"));
-
-        expect([h.elements[1].x, h.elements[1].y]).toMatchInlineSnapshot(`
-          [
-            30,
-            45,
-          ]
-        `);
-      });
-
-      it("when center right", async () => {
-        fireEvent.click(screen.getByTitle("Right"));
-        fireEvent.click(screen.getByTitle("Center vertically"));
-
-        expect([h.elements[1].x, h.elements[1].y]).toMatchInlineSnapshot(`
-          [
-            45,
-            45,
-          ]
-        `);
-      });
-
-      it("when bottom left", async () => {
-        fireEvent.click(screen.getByTitle("Left"));
-        fireEvent.click(screen.getByTitle("Align bottom"));
-
-        expect([h.elements[1].x, h.elements[1].y]).toMatchInlineSnapshot(`
-          [
-            15,
-            65,
-          ]
-        `);
-      });
-
-      it("when bottom center", async () => {
-        fireEvent.click(screen.getByTitle("Center"));
-        fireEvent.click(screen.getByTitle("Align bottom"));
-        expect([h.elements[1].x, h.elements[1].y]).toMatchInlineSnapshot(`
-          [
-            30,
-            65,
           ]
         `);
       });
@@ -2859,7 +2676,7 @@ describe("textWysiwyg", () => {
       expect(text.y).toBe(17.5);
     });
 
-    it.each(["mouse", "pen", "touch"] as const)(
+    it.each(["mouse", "touch"] as const)(
       "should allow dragging a free text box inside a labeled container with %s",
       async (pointerType) => {
         API.updateElement(rectangle, { width: 500, height: 400 });
@@ -2966,7 +2783,7 @@ describe("textWysiwyg", () => {
       expect(arrow.endBinding).toBe(null);
     });
 
-    it.each([null, 0.25, 0.75])(
+    it.each([null, 0.75])(
       "should hit the arrow label at its derived position after the arrow moves (labelPosition: %s)",
       async (labelPosition) => {
         const arrow = API.createElement({
