@@ -603,8 +603,27 @@ export type {
 
 export { zoomToFitBounds, DEFAULT_OVERSCROLL } from "./viewport";
 
-export { PointerBatcher } from "./pointerBatcher";
-export type { PointerBatch } from "./pointerBatcher";
+export {
+  COLLAB_UPDATE_INTERVAL,
+  PointerBatcher,
+  throttleCollabUpdate,
+} from "./pointerBatcher";
+export type { PointerBatch, PointerBatchDelivery } from "./pointerBatcher";
+
+export {
+  COLLAB_PROTOCOL,
+  ElementRequests,
+  LegacyPeers,
+  MessageOutbox,
+  SentElements,
+  ToldSelection,
+  UnknownFrameFormatError,
+  decodeMessages,
+  encodeMessages,
+  mergeByIndex,
+  resolveElementPatches,
+} from "./collabMessageFormat";
+export type { ElementPatch } from "./collabMessageFormat";
 
 export type {
   FontKind,

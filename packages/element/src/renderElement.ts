@@ -104,6 +104,17 @@ const isPendingImageElement = (
   isInitializedImageElement(element) &&
   !renderConfig.imageCache.has(element.fileId);
 
+/** the image an image element is drawn with, `null` while it's a placeholder */
+const getLoadedImage = (
+  element: ExcalidrawElement,
+  renderConfig: StaticCanvasRenderConfig,
+) => {
+  const image = isInitializedImageElement(element)
+    ? renderConfig.imageCache.get(element.fileId)?.image
+    : null;
+  return image && !(image instanceof Promise) ? image : null;
+};
+
 const getCanvasPadding = (element: ExcalidrawElement) => {
   switch (element.type) {
     case "freedraw":
@@ -327,6 +338,7 @@ const generateElementCanvas = (
     containingFrameOpacity:
       getContainingFrame(element, elementsMap)?.opacity || 100,
     imageCrop: isImageElement(element) ? element.crop : null,
+    image: getLoadedImage(element, renderConfig),
   };
 };
 
@@ -771,7 +783,10 @@ const generateElementWithCanvas = (
     prevElementWithCanvas.deviceScale !== renderConfig.scale ||
     prevElementWithCanvas.environment !== renderEnvironment ||
     prevElementWithCanvas.imageCrop !== imageCrop ||
-    prevElementWithCanvas.containingFrameOpacity !== containingFrameOpacity
+    prevElementWithCanvas.containingFrameOpacity !== containingFrameOpacity ||
+    // a placeholder whose image has loaded since, whichever object it was
+    // drawn for (a moved copy inherits the bitmap)
+    prevElementWithCanvas.image !== getLoadedImage(element, renderConfig)
   ) {
     const elementWithCanvas = generateElementCanvas(
       element,
