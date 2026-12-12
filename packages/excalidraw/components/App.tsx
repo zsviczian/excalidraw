@@ -360,7 +360,11 @@ import {
   resolveColorTarget,
 } from "../actions/colorTargets";
 
-import { updateActiveTool, isSelectionLikeTool } from "../appState";
+import {
+  highlighterStrokeWidths,
+  updateActiveTool,
+  isSelectionLikeTool,
+} from "../appState";
 
 import ConvertElementTypePopup, {
   getConversionTypeFromElements,
@@ -6222,7 +6226,10 @@ class App extends React.Component<AppProps, AppState> {
   });
 
   setActiveTool = (
-    tool: ({ type: ToolType } | { type: "custom"; customType: string }) & {
+    tool: (
+      | { type: ToolType; variant?: "highlighter" }
+      | { type: "custom"; customType: string }
+    ) & {
       locked?: boolean;
       fromSelection?: boolean;
     },
@@ -8273,11 +8280,17 @@ class App extends React.Component<AppProps, AppState> {
     //fires only once, if pen is detected, penMode is enabled
     //the user can disable this by toggling the penMode button
     if (!this.state.penDetected && event.pointerType === "pen") {
-      this.setState(() => {
+      this.setState((prevState) => {
+        const isHighlighter = prevState.activeTool.variant === "highlighter";
         return {
           penMode: true,
           penDetected: true,
-          currentItemStrokeVariability: "variable",
+          currentItemStrokeVariability: isHighlighter
+            ? prevState.currentItemStrokeVariability
+            : "variable",
+          currentHighlighterStrokeVariability: isHighlighter
+            ? "variable"
+            : prevState.currentHighlighterStrokeVariability,
         };
       });
     }
@@ -8878,23 +8891,34 @@ class App extends React.Component<AppProps, AppState> {
       ? false
       : event.pressure === 0.5;
 
-    const strokeVariability = this.state.currentItemStrokeVariability;
+    const drawTool = this.state.activeTool.variant ?? "pen";
+    const isHighlighter = drawTool === "highlighter";
 
     const element = newFreeDrawElement({
       type: elementType,
       x: gridX,
       y: gridY,
-      strokeColor: this.state.currentItemStrokeColor,
-      backgroundColor: this.state.currentItemBackgroundColor,
+      strokeColor: isHighlighter
+        ? this.state.currentHighlighterStrokeColor
+        : this.state.currentItemStrokeColor,
+      backgroundColor: isHighlighter
+        ? this.state.currentHighlighterBackgroundColor
+        : this.state.currentItemBackgroundColor,
       fillStyle: this.state.currentItemFillStyle,
-      strokeWidth: this.getCurrentItemStrokeWidth("freedraw"),
+      strokeWidth: isHighlighter
+        ? highlighterStrokeWidths[this.state.currentHighlighterStrokeWidthKey]
+        : this.getCurrentItemStrokeWidth("freedraw"),
       strokeStyle: this.state.currentItemStrokeStyle,
       roughness: this.state.currentItemRoughness,
-      opacity: this.state.currentItemOpacity,
+      opacity: isHighlighter
+        ? this.state.currentHighlighterOpacity
+        : this.state.currentItemOpacity,
       roundness: null,
       simulatePressure,
       strokeOptions: {
-        variability: strokeVariability,
+        variability: isHighlighter
+          ? this.state.currentHighlighterStrokeVariability
+          : this.state.currentItemStrokeVariability,
         streamline:
           event.pointerType !== "mouse"
             ? DEFAULT_STROKE_STREAMLINE_PRECISE

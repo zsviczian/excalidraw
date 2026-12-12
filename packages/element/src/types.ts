@@ -683,9 +683,11 @@ export type ActiveTool =
   | {
       type: ToolType;
       customType: null;
+      variant?: "highlighter";
     }
   | {
       type: "custom";
+      variant?: "highlighter";
       customType: string;
     };
 

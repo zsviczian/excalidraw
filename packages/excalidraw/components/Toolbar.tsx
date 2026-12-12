@@ -36,6 +36,7 @@ import {
   EraserToolButton,
   FreedrawToolPopover,
   FreedrawToolButton,
+  HighlighterToolButton,
   getToolLetter,
   getToolShortcut,
   HandToolButton,
@@ -358,6 +359,9 @@ export const Toolbar = ({
           ) : (
             <FreedrawToolButton {...toolProps} />
           ))}
+        {shows("freedraw") && !isCompactStylesPanel && (
+          <HighlighterToolButton {...toolProps} />
+        )}
         {shows("text") && <TextToolButton {...toolProps} />}
         {/*UIOptions.tools?.image !== false && <ImageToolButton {...toolProps} />*/}
         {/*zsviczian custom image menu replaces default ImageToolButton */}
