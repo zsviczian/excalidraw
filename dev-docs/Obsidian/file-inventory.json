@@ -247,25 +247,24 @@
     ],
     "latest_integration": {
       "date": "2026-12-12",
-      "incoming_merge": "https://github.com/zsviczian/excalidraw/pull/513",
-      "fork_master_parent": "8419865bcd07707e81a8988e20bdf16b7abcaee9",
-      "incoming_upstream_parent": "1a5b7f4e99f65895865e79f2aeb9e8d73d3d9518",
-      "branch_commit": "5a6af9032f7fcbaa032b651b09b16b93bacffdbc",
-      "method": "The ten overlapping fork differences adopt the incoming upstream patch. The editor layout branch merges without conflicts. The inventory and CI use the incoming upstream parent."
+      "incoming_merge": "https://github.com/zsviczian/excalidraw/pull/515",
+      "fork_master_parent": "13f7d159dcfe6fa6a957839386691847d6ef39f8",
+      "incoming_upstream_parent": "0d9da45cd4662f75a024acaf31d35f4384b1df40",
+      "method": "Keep the fork's Toolbar imports and editor-window measurement while adopting the upstream folding order. The new inherited test accounts for the fork's Image menu and deferred activation."
     }
   },
   "sources": {
     "fork": {
       "kind": "Git working tree",
-      "parent_commit": "8419865bcd07707e81a8988e20bdf16b7abcaee9",
+      "parent_commit": "13f7d159dcfe6fa6a957839386691847d6ef39f8",
       "package": "@zsviczian/excalidraw",
       "version": "0.18.153",
-      "working_tree_changes": "Integrate the Obsidian editor layouts and picker changes against master after PR #513."
+      "working_tree_changes": "PR #515 toolbar priorities with existing Obsidian toolbar, layout, and owner-window behavior."
     },
     "upstream": {
       "kind": "local Git commit",
-      "commit": "1a5b7f4e99f65895865e79f2aeb9e8d73d3d9518",
-      "tree": "522d25ea34196e389a9289d573911b7dcc1dd6f2",
+      "commit": "0d9da45cd4662f75a024acaf31d35f4384b1df40",
+      "tree": "6397a42549d82773d7609411e8b4f57c222ced28",
       "package": "@excalidraw/excalidraw",
       "version": "0.18.0"
     },
@@ -296,11 +295,11 @@
   "comparison": {
     "fork": {
       "files": 1526,
-      "sha256": "5551a3040e9b0283985114330047a939ddd92e35afd9764106af15e82f1dc0fe"
+      "sha256": "c5ad72a9baf4b6ea6a75fc5156b5776219b0fccae12fe982b54aa010da16fd14"
     },
     "upstream": {
       "files": 1465,
-      "sha256": "dfa10276ad2ff706af967c4ea3d12c407ef531b5272213a04af1b6e0fd094cac"
+      "sha256": "201c2f321376d2126d698a7082834f6c62c63025677e51d3b4d84b78d809d054"
     }
   },
   "customizations": [
@@ -549,7 +548,7 @@
     {
       "path": ".github/workflows/obsidian-tests.yml",
       "status": "fork-only",
-      "fork_sha256": "a6c303ed7841b496551d115c35f8a2a251ffc9ba63e9fcf63837166bd45e2041",
+      "fork_sha256": "ad92f7a531e79289b05ab3f7e0775e936417575e8ce6b25d637dfb8084d62220",
       "upstream_sha256": null,
       "ids": [
         "OBS-001",
@@ -557,7 +556,7 @@
         "OBS-034"
       ],
       "kind": "ci",
-      "note": "PR #477 / plugin #3022: additive independent owned/inherited validation, exact source/artifact evidence and fail-closed reporting; never shipped. PR #477 final focused lint: mechanical import/bracing/template formatting, explicit built-payload evaluation/XML-control justifications and stdout/stderr reporting. Zero errors/warnings with JSON formatter; source/model/browser assertions preserved. #3022 correction: current fork behavior is accepted; independent regression and trusted built-browser workflows replace inherited helper coupling. Historical upstream audit is manual only. PR #478: advance the explicit reviewed upstream baseline to a758e93d6. PR closeout: compare against the already-reviewed upstream 2c3dcc06e baseline; the prior a758e93d6 pin predates the merged source and cannot validate the current ledger. PR #496 advances the source-inventory comparison to incoming upstream 9c2e462ec. PR #497 advances the source-inventory comparison to incoming upstream eaa7fa32a. PR #499 advances the source-inventory comparison to incoming upstream b55c9ee92. PR #500: Advance the source-inventory comparison to f4e5226a. PR #501: Advance the source-inventory comparison to a0d99e719. PR #502: Advance the reviewed upstream inventory baseline to ea74995af. Fetch the PR #502 upstream baseline before comparing it in a shallow CI checkout. PR #503: Use the pinned pnpm workspace and compare with the explicit PR #503 upstream parent. PR #506: Verify the inventory against the exact PR #506 upstream parent. PR #508: Use the named PR #508 upstream comparison. PR #511. Use the exact PR #511 upstream parent for the inventory check. PR #512. Use the exact PR #512 upstream parent for the inventory check. Advance the inventory audit pin to the incoming upstream parent of PR #513."
+      "note": "PR #477 / plugin #3022: additive independent owned/inherited validation, exact source/artifact evidence and fail-closed reporting; never shipped. PR #477 final focused lint: mechanical import/bracing/template formatting, explicit built-payload evaluation/XML-control justifications and stdout/stderr reporting. Zero errors/warnings with JSON formatter; source/model/browser assertions preserved. #3022 correction: current fork behavior is accepted; independent regression and trusted built-browser workflows replace inherited helper coupling. Historical upstream audit is manual only. PR #478: advance the explicit reviewed upstream baseline to a758e93d6. PR closeout: compare against the already-reviewed upstream 2c3dcc06e baseline; the prior a758e93d6 pin predates the merged source and cannot validate the current ledger. PR #496 advances the source-inventory comparison to incoming upstream 9c2e462ec. PR #497 advances the source-inventory comparison to incoming upstream eaa7fa32a. PR #499 advances the source-inventory comparison to incoming upstream b55c9ee92. PR #500: Advance the source-inventory comparison to f4e5226a. PR #501: Advance the source-inventory comparison to a0d99e719. PR #502: Advance the reviewed upstream inventory baseline to ea74995af. Fetch the PR #502 upstream baseline before comparing it in a shallow CI checkout. PR #503: Use the pinned pnpm workspace and compare with the explicit PR #503 upstream parent. PR #506: Verify the inventory against the exact PR #506 upstream parent. PR #508: Use the named PR #508 upstream comparison. PR #511. Use the exact PR #511 upstream parent for the inventory check. PR #512. Use the exact PR #512 upstream parent for the inventory check. Advance the inventory audit pin to the incoming upstream parent of PR #513. Advance the inventory audit pin to PR #515."
     },
     {
       "path": ".github/workflows/test-coverage-pr.yml",
@@ -1439,8 +1438,8 @@
     {
       "path": "packages/excalidraw/CHANGELOG.md",
       "status": "modified",
-      "fork_sha256": "ae79b784333e30f617a4a1838dcbbac60f134d6f3ee63fea22fe368fe01ac010",
-      "upstream_sha256": "1d51a05fb9738df7a026c49843e52159da50491fe07f95452ac67b0679d966c8",
+      "fork_sha256": "ee71054bca0e09ac74c67d8c29a590ee45025089ea558550ab98895b23dbf3d8",
+      "upstream_sha256": "2fa4c4fe86f07e286e8668e869a8ca9a0f6806a83d5ec4d57cf56864d9a0279f",
       "ids": [
         "OBS-001",
         "OBS-007",
@@ -1448,7 +1447,7 @@
         "OBS-011"
       ],
       "kind": "documentation",
-      "note": "Historical additions describe drop/text hooks, but text-hook signatures no longer match current types; catalog is the current contract. PR #462: reviewed against incoming e65eca999; see pr-462-merge-review.md. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #475: Adopt incoming upstream release notes; existing historical fork notes retained. See pr-475-merge-review.md. PR #478: adopt upstream per-diagram-loading release note while preserving fork history. PR #482: reviewed source and both parents, preserving all prior fork contracts; accounts separately for pre-existing #480/#481 frame changes and version 0.18.146. See pr-482-merge-review.md; 876 portable and 387 native cases pass, with additional focused Mermaid/SVG checks. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. PR #511. Retain fork release and compatibility history with incoming editor entries. PR #512. Preserve the fork release history with upstream arrow-label, touch and cursor entries. PR #513 adopts the incoming upstream patch and retains the previously reviewed fork differences."
+      "note": "Historical additions describe drop/text hooks, but text-hook signatures no longer match current types; catalog is the current contract. PR #462: reviewed against incoming e65eca999; see pr-462-merge-review.md. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #475: Adopt incoming upstream release notes; existing historical fork notes retained. See pr-475-merge-review.md. PR #478: adopt upstream per-diagram-loading release note while preserving fork history. PR #482: reviewed source and both parents, preserving all prior fork contracts; accounts separately for pre-existing #480/#481 frame changes and version 0.18.146. See pr-482-merge-review.md; 876 portable and 387 native cases pass, with additional focused Mermaid/SVG checks. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. PR #511. Retain fork release and compatibility history with incoming editor entries. PR #512. Preserve the fork release history with upstream arrow-label, touch and cursor entries. PR #513 adopts the incoming upstream patch and retains the previously reviewed fork differences. PR #515 documents upstream's toolbar priorities and preserves the historical Obsidian entries."
     },
     {
       "path": "packages/excalidraw/actions/actionBoundText.tsx",
@@ -2523,14 +2522,14 @@
     {
       "path": "packages/excalidraw/components/Toolbar.tsx",
       "status": "modified",
-      "fork_sha256": "70a4292a1b238fa88563573e9260e5cdcdd8b6f971a7f4305c6c2463d44daa6b",
-      "upstream_sha256": "ad8bde07db0963d74c17d8f85ed6a68c054c095302f633dc81ad73a993a096e7",
+      "fork_sha256": "78b81dffa25304c3dc63390e75aa4f6cc2d28d577cacb9c269aabf6e693010fb",
+      "upstream_sha256": "18ebb14a25e3607cde3fab46f90f5c02399a40ea3ba2b0b96f33ee27893da495",
       "ids": [
         "OBS-022",
         "OBS-023"
       ],
       "kind": "behavior",
-      "note": "Treat tray as full UI and replace plain image button with shared host command menu."
+      "note": "Treat tray as full UI and replace plain image button with shared host command menu. PR #515 adopts upstream getFoldedTools while retaining the Image menu and full tool controls in Tray."
     },
     {
       "path": "packages/excalidraw/components/Tooltip.scss",
@@ -2787,15 +2786,15 @@
     {
       "path": "packages/excalidraw/css/styles.scss",
       "status": "modified",
-      "fork_sha256": "ecf905de58e7d5f74de5d049d349d71fd9af633d8b1b0b19fa17475dc738d2df",
-      "upstream_sha256": "f9135e17d8f598a60ccc6bfd2c1578f62ffe39925f847bbe9cf219a7ee480a09",
+      "fork_sha256": "44c311252995211dae3211859cc073f930f8b7aa601c4aefc89d3abf5e84610d",
+      "upstream_sha256": "4056d39ea696b8cce4ebf80b1ee27952c08d50c665365a9fcaafa48965fc6a0c",
       "ids": [
         "OBS-014",
         "OBS-022",
         "OBS-024"
       ],
       "kind": "presentation",
-      "note": "Tray layout and classes, host theme/control/sidebar adjustments, text-editor reset, and embedded placeholder sizing. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. PR #503: Retain the tray islands, hint spacing, keyboard hints and textarea reset at their active owners; legacy desktop regions give way to the upstream grid."
+      "note": "Tray layout and classes, host theme/control/sidebar adjustments, text-editor reset, and embedded placeholder sizing. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. PR #503: Retain the tray islands, hint spacing, keyboard hints and textarea reset at their active owners; legacy desktop regions give way to the upstream grid. PR #515 adopts the upstream folding-priority comment. Existing Obsidian styles remain in place."
     },
     {
       "path": "packages/excalidraw/css/variables.module.scss",
@@ -2930,14 +2929,14 @@
     {
       "path": "packages/excalidraw/hooks/useToolbarFolding.ts",
       "status": "modified",
-      "fork_sha256": "c877a43a26a48a3ae57bf2b7ed4893464d11387b3755d42b10cd86501c8df34c",
-      "upstream_sha256": "f63e31e406d301a3b763b4aa91d3b5878dce7ab622256737349644086dd6139b",
+      "fork_sha256": "e845616e6b1d04974dcd545ff84e3a40a894cd4bd4c958c599f007fc275cf91a",
+      "upstream_sha256": "c2b33f20e440c16d5073f7d5a533050a23d53208d66f6efeebe2da37ffa541b5",
       "ids": [
         "OBS-020",
         "OBS-022"
       ],
       "kind": "runtime",
-      "note": "Keep the new toolbar measurements, resize subscription and rendering frames in the owner window."
+      "note": "Keep the new toolbar measurements, resize subscription and rendering frames in the owner window. PR #515 adopts upstream priorities and output order. Resize observation, measurement, and frame cleanup still use the editor's owning window."
     },
     {
       "path": "packages/excalidraw/i18n.ts",
@@ -3524,6 +3523,19 @@
       "note": "PR #477: semantic toolbar test IDs accept current ToolType values including Mermaid; remove stale TOOL_TYPE indexing. Test-only type repair."
     },
     {
+      "path": "packages/excalidraw/tests/tool.test.tsx",
+      "status": "modified",
+      "fork_sha256": "4869cc6a1103e4d54723755f51ab3e1cac08c5869d95756da841a433d4d7f24b",
+      "upstream_sha256": "d0810d8065d402fac0bd9dd1acbe34de65506fabbfde1126a83b851f2e7ace49",
+      "ids": [
+        "OBS-016",
+        "OBS-022",
+        "OBS-033"
+      ],
+      "kind": "test",
+      "note": "PR #515 locates More tools by its title because the Obsidian Image menu shares the CSS class. Wait for deferred activation before checking the selected trigger."
+    },
+    {
       "path": "packages/excalidraw/tsconfig-types.json",
       "status": "fork-only",
       "fork_sha256": "4c14b5c01f8b46f5835e37541a00b86528e717ae49e1fd571c08b421490bd732",
@@ -3780,7 +3792,7 @@
     {
       "path": "tests/obsidian/browser/editorLayouts.mjs",
       "status": "fork-only",
-      "fork_sha256": "17581ecb95284c5f47fd1deb56bfdb7aa172d81a7b566597d16c03a9c797b2fc",
+      "fork_sha256": "94a538f47b3336a7a9faa5092f3a5c85adb0b44f29fde5d3a84b6c58e042e198",
       "upstream_sha256": null,
       "ids": [
         "OBS-022",
@@ -3789,7 +3801,7 @@
         "OBS-033"
       ],
       "kind": "test-tooling",
-      "note": "Baseline and refactored editor UI matrix for four layouts, two themes, separate windows sharing the runtime, Library and canvas search, dynamic accent in the stroke picker, and Help. Exercise clickable zoom and left-handed canvas menu and element properties. All 40 final layout cases pass. Measure the shared toolbar, extra-tools button and hint against the same scene reference during a live Tray/Desktop switch. Check the Tray footer gap before selection, while selection actions are visible, and after clearing the selection. Resize the drawing pane without resizing its window and verify that all five stroke-width buttons stay inside one row in Full and desktop Tray."
+      "note": "Baseline and refactored editor UI matrix for four layouts, two themes, separate windows sharing the runtime, Library and canvas search, dynamic accent in the stroke picker, and Help. Exercise clickable zoom and left-handed canvas menu and element properties. All 40 final layout cases pass. Measure the shared toolbar, extra-tools button and hint against the same scene reference during a live Tray/Desktop switch. Check the Tray footer gap before selection, while selection actions are visible, and after clearing the selection. Resize the drawing pane without resizing its window and verify that all five stroke-width buttons stay inside one row in Full and desktop Tray. PR #515 checks priority as the panes narrow and selects a folded Line through More tools in Full and Tray, including popouts."
     },
     {
       "path": "tests/obsidian/browser/flowchartNavigation.mjs",

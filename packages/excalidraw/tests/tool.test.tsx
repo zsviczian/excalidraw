@@ -1,17 +1,18 @@
 import React from "react";
-import { vi } from "vitest";
+import { onTestFinished, vi } from "vitest";
 
 import { CURSOR_TYPE, resolvablePromise } from "@excalidraw/common";
 
 import { Excalidraw } from "../index";
 
 import { findShapeByKey } from "../components/Tools";
+import * as toolbarFolding from "../hooks/useToolbarFolding";
 
 import { updateActiveTool } from "../appState";
 
 import { API } from "./helpers/api";
 import { Pointer } from "./helpers/ui";
-import { act, fireEvent, render } from "./test-utils";
+import { act, fireEvent, render, waitFor } from "./test-utils"; // zsviczian -- fork tool activation is deferred
 import { GlobalTestState } from "./test-utils";
 
 import type { AppClassProperties, ExcalidrawImperativeAPI } from "../types";
@@ -339,10 +340,38 @@ describe("toolbar", () => {
     document.querySelector<HTMLButtonElement>(
       `[data-testid="toolbar-${type}"]`,
     );
-  const openExtraTools = () =>
-    fireEvent.click(
-      document.querySelector(".App-toolbar__extra-tools-trigger")!,
-    );
+  // zsviczian START -- the Obsidian Image menu also uses the toolbar trigger class
+  const getExtraToolsTrigger = () =>
+    document.querySelector<HTMLButtonElement>(
+      '.App-toolbar__extra-tools-trigger[title="More tools"]',
+    )!;
+  const openExtraTools = () => fireEvent.click(getExtraToolsTrigger());
+  // zsviczian END
+
+  it("keeps Draw, Text and Eraser visible when three tools fold", async () => {
+    const folding = vi
+      .spyOn(toolbarFolding, "useToolbarFolding")
+      .mockReturnValue(3);
+    onTestFinished(() => folding.mockRestore());
+    await render(<Excalidraw />); // zsviczian -- query the named More tools trigger
+
+    for (const type of ["freedraw", "text", "eraser"]) {
+      expect(queryTool(type)).not.toBeNull();
+    }
+    for (const type of ["diamond", "line", "stickynote"]) {
+      expect(queryTool(type)).toBeNull();
+    }
+
+    openExtraTools();
+    fireEvent.click(queryTool("line")!);
+    // zsviczian START -- fork tool activation is deferred to the editor's owning window
+    await waitFor(() => {
+      expect(getExtraToolsTrigger()).toHaveClass(
+        "App-toolbar__extra-tools-trigger--selected",
+      );
+    });
+    // zsviczian END
+  });
 
   it("keeps the image tool in the extra-tools menu", async () => {
     await render(<Excalidraw />);

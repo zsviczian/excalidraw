@@ -409,6 +409,13 @@ selection shortcuts there, and opens the upstream element properties just
 above it on demand. Left-handed mode moves both Tray controls to the right.
 Phone Tray and Mobile retain their separate layouts.
 
+PR #515 adopts upstream toolbar folding priorities in the shared desktop
+regions. The fork-specific Image menu and the full Tray tool controls stay in
+`Toolbar.tsx`. The folding hook continues to measure and schedule frames in
+the editor's own window. The Chromium layout matrix checks folding and folded
+tool selection through More tools in Full and Tray on the main window and in
+popouts.
+
 The fork-owned `obsidianEditorLayout.tsx` contains mode routing, the sidebar
 offset, and the host action rail. `TrayMenu.tsx` owns the relocated desktop
 canvas menu. `LayerUI.tsx` connects these to the native regions. The

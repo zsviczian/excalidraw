@@ -126,36 +126,68 @@ async function mount(page, configuration) {
   }, configuration.accent);
 }
 
-async function verifyStrokeWidthRow(page, wideWidth) {
-  const widths = await page.evaluate(async (wideWidth) => {
-    const { host, api } = window.__layoutProbe;
-    const sizes = [];
-    // Shrink the drawing pane independently of the owning window, as
-    // opening Obsidian's left sidebar does.
-    for (const width of [wideWidth, 800, 700, 600]) {
-      host.style.width = `${width}px`;
+async function verifyNarrowPane(page, wideWidth) {
+  const foldingPriority = [
+    "diamond",
+    "line",
+    "stickynote",
+    "ellipse",
+    "eraser",
+    "freedraw",
+    "text",
+    "arrow",
+    "rectangle",
+  ];
+  const widths = await page.evaluate(
+    async ({ wideWidth, foldingPriority }) => {
+      const { host, api } = window.__layoutProbe;
+      const sizes = [];
+      // Shrink the drawing pane independently of the owning window, as
+      // opening Obsidian's left sidebar does.
+      for (const width of [wideWidth, 800, 700, 600, 520, 460, 400]) {
+        host.style.width = `${width}px`;
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        );
+        const labels = host.querySelectorAll(
+          '.selected-shape-actions-container label:has(> input[name="stroke-width"])',
+        );
+        const toolbar = host.querySelector(
+          ".exc-region-top-center .App-toolbar",
+        );
+        sizes.push({
+          paneWidth: api.getAppState().width,
+          folded: foldingPriority.filter(
+            (tool) => !toolbar.querySelector(`[data-testid="toolbar-${tool}"]`),
+          ),
+          buttons: Array.from(labels, (label) => {
+            const { top, right, width } = label.getBoundingClientRect();
+            return { top, right, width };
+          }),
+          rowRight: labels[0]?.parentElement.getBoundingClientRect().right,
+        });
+      }
+      host.style.width = `${wideWidth}px`;
       await new Promise((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(resolve)),
       );
-      const labels = host.querySelectorAll(
-        '.selected-shape-actions-container label:has(> input[name="stroke-width"])',
-      );
-      sizes.push({
-        paneWidth: api.getAppState().width,
-        buttons: Array.from(labels, (label) => {
-          const { top, right, width } = label.getBoundingClientRect();
-          return { top, right, width };
-        }),
-        rowRight: labels[0]?.parentElement.getBoundingClientRect().right,
-      });
-    }
-    host.style.width = `${wideWidth}px`;
-    await new Promise((resolve) =>
-      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      return sizes;
+    },
+    { wideWidth, foldingPriority },
+  );
+  assert.ok(
+    widths.some(({ folded }) => folded.length > 0),
+    "No tools folded",
+  );
+  for (const { paneWidth, buttons, rowRight, folded } of widths) {
+    assert.deepEqual(
+      folded,
+      foldingPriority.slice(0, folded.length),
+      `Unexpected folded tools in a ${paneWidth}px pane`,
     );
-    return sizes;
-  }, wideWidth);
-  for (const { paneWidth, buttons, rowRight } of widths) {
+    if (paneWidth < 600) {
+      continue;
+    }
     assert.equal(buttons.length, 5);
     assert.ok(
       buttons.every(
@@ -167,6 +199,32 @@ async function verifyStrokeWidthRow(page, wideWidth) {
       )}`,
     );
   }
+}
+
+async function verifyFoldedToolSelection(page, wideWidth) {
+  const toolbar = page.locator(".exc-region-top-center .App-toolbar");
+  const trigger = toolbar.getByRole("button", {
+    name: "More tools",
+    exact: true,
+  });
+  await page.evaluate(() => {
+    window.__layoutProbe.host.style.width = "480px";
+  });
+  await toolbar.getByTestId("toolbar-line").waitFor({ state: "detached" });
+  await trigger.click();
+  const menu = page.locator(".App-toolbar__extra-tools-dropdown");
+  await menu.getByTestId("toolbar-line").click();
+  await page.waitForFunction(
+    () => window.__layoutProbe.api.getAppState().activeTool.type === "line",
+  );
+  assert.match(
+    await trigger.getAttribute("class"),
+    /App-toolbar__extra-tools-trigger--selected/,
+  );
+  await page.evaluate((width) => {
+    window.__layoutProbe.host.style.width = `${width}px`;
+  }, wideWidth);
+  await toolbar.getByTestId("toolbar-line").waitFor();
 }
 
 async function verifyToolbarAlignment(page) {
@@ -188,7 +246,9 @@ async function verifyToolbarAlignment(page) {
       return {
         toolbar: measureFromScene(toolbar),
         extraTools: measureFromScene(
-          toolbar.querySelector(".App-toolbar__extra-tools-trigger"),
+          toolbar.querySelector(
+            '.App-toolbar__extra-tools-trigger[title="More tools"]',
+          ),
         ),
         hint: measureFromScene(toolbar.querySelector(".HintViewer")),
       };
@@ -342,7 +402,7 @@ async function exercise(page, configuration) {
     );
   }
   if (mode === "full" || mode === "tray") {
-    await verifyStrokeWidthRow(page, configuration.width);
+    await verifyNarrowPane(page, configuration.width);
   }
   await strokeTrigger.click();
   const picker = page.locator(".color-picker-content");
@@ -414,6 +474,9 @@ async function exercise(page, configuration) {
     ),
     theme === "dark",
   );
+  if (mode === "full" || mode === "tray") {
+    await verifyFoldedToolSelection(page, configuration.width);
+  }
   assert.equal(await page.evaluate(() => window.__layoutProbe.hits), 1);
 }
 
