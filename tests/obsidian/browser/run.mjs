@@ -20,6 +20,7 @@ import { verifyTextFocus } from "./textFocus.mjs";
 import { verifyColorShortcuts } from "./colorShortcuts.mjs";
 import { verifyFlowchartNavigation } from "./flowchartNavigation.mjs";
 import { verifyClipboardPaste } from "./clipboardPaste.mjs";
+import { verifyEditorLayouts } from "./editorLayouts.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const shortcutModifier = process.platform === "darwin" ? "Meta" : "Control";
@@ -32,6 +33,7 @@ mkdirSync(output, { recursive: true });
 const tests = [];
 const hashes = {};
 const resources = new Map();
+const layoutOnly = process.argv.includes("--layout-only");
 const report = {
   source: sourceIdentity(root),
   schemaVersion: 2,
@@ -176,6 +178,29 @@ try {
         throw error;
       }
     };
+    page.setDefaultTimeout(7500);
+    await run(
+      "editor-layouts-main-and-popout",
+      () =>
+        verifyEditorLayouts(page, (error) => report.browserErrors.push(error)),
+      true,
+      ["P03", "P07", "P09"],
+    );
+    page.setDefaultTimeout(30000);
+    if (layoutOnly) {
+      assert.deepEqual(
+        external,
+        [],
+        "Layout matrix attempted external resources",
+      );
+      assert.deepEqual(
+        report.browserErrors,
+        [],
+        "Layout matrix raised a browser error",
+      );
+      await page.close();
+      continue;
+    }
     await run("real-editor-roundtrip", async () => {
       const { React, ReactDOM } = window.__testRuntime;
       const lib = window.__testLibrary;

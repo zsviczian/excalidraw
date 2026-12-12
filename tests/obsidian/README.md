@@ -17,6 +17,11 @@ pnpm exec playwright install chromium
 pnpm test:obsidian:browser
 ```
 
+Use `pnpm test:obsidian:browser --layout-only` for Tray, Desktop, Compact,
+and Mobile in light and dark themes. It exercises the main editor and a
+separate Chromium popup with the same React runtime, including native
+menus, Library and canvas search, and the themed stroke picker.
+
 Linux CI needs `pnpm exec playwright install --with-deps chromium`. Reports, coverage,
 logs and captured images stay in ignored `.test-work`; set
 `EXCALIDRAW_TEST_REPORT_DIR` for a fresh run. The plugin coordinator's

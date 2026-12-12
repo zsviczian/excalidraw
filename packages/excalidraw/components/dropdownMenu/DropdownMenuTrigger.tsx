@@ -23,11 +23,6 @@ const MenuTrigger = ({
     {
       "dropdown-menu-button--mobile": editorInterface.formFactor === "phone",
     },
-    {
-      "dropdown-menu-button--tray":
-        editorInterface.formFactor !== "phone" &&
-        editorInterface.desktopUIMode === "tray", //zsviczian
-    },
   ).trim();
   return (
     <DropdownMenuPrimitive.Trigger

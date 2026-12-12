@@ -7,7 +7,6 @@ import {
   TOOL_TYPE,
   arrayToMap,
   capitalizeString,
-  getPreferredUIMode, // zsviczian -- host layout preference
   isShallowEqual,
 } from "@excalidraw/common";
 
@@ -79,7 +78,13 @@ import { JSONExportDialog } from "./JSONExportDialog";
 import { LaserPointerButton } from "./LaserPointerButton";
 import { Toast } from "./Toast";
 import { Toolbar } from "./Toolbar";
-import { TrayMenu } from "./TrayMenu"; // zsviczian -- Obsidian tray layout
+// zsviczian START -- wire Obsidian-specific layout into the upstream regions
+import { DesktopTrayCanvasMenu, TrayMenu } from "./TrayMenu";
+import {
+  getObsidianEditorLayout,
+  getObsidianRightRail,
+} from "./obsidianEditorLayout";
+// zsviczian END
 import {
   ViewportStatusBadge,
   ViewportStatusBorder,
@@ -195,21 +200,20 @@ const LayerUI = ({
   const isCompactStylesPanel = stylesPanelMode === "compact";
 
   // zsviczian START -- honor desktop and phone layout independently
-  const preferredPhoneUIMode =
-    editorInterface.formFactor === "phone" ? getPreferredUIMode("phone") : null; //zsviczian
-  const isTrayMode =
-    !(appState.viewModeEnabled || appState.zenModeEnabled) &&
-    ((!preferredPhoneUIMode && editorInterface.desktopUIMode === "tray") ||
-      preferredPhoneUIMode === "tray"); //zsviczian
-  const isMobileMode = preferredPhoneUIMode === "mobile"; //zsviczian
-  const isTrayModeOrMobile = isTrayMode || isMobileMode; //zsviczian
+  const {
+    isTrayMode,
+    isMobileMode,
+    isDesktopTray,
+    usesPhoneLayout,
+    shiftBesideSidebar,
+  } = getObsidianEditorLayout(editorInterface, appState);
   // zsviczian END
 
   const regionColumnsRef = React.useRef<HTMLDivElement>(null);
   const toolbarFoldedCount = useToolbarFolding(
     regionColumnsRef,
     // the desktop regions (and the toolbar in them) are rendered
-    !isTrayModeOrMobile && // zsviczian -- the tray and mobile render separate toolbars
+    !usesPhoneLayout && // zsviczian -- all desktop layouts use the region toolbar
       defaultUIEnabled &&
       !appState.viewModeEnabled &&
       appState.openDialog?.name !== "elementLinkSelector",
@@ -322,10 +326,18 @@ const LayerUI = ({
                 ),
               ]
             : []),
-          editorItem("main-menu", 0, <tunnels.MainMenuTunnel.Out />),
+          // zsviczian START -- the footer owns the trigger in Tray
+          ...(!isDesktopTray
+            ? [editorItem("main-menu", 0, <tunnels.MainMenuTunnel.Out />)]
+            : []),
+          // zsviczian END
         ]}
       />
-      {renderWelcomeScreen && <tunnels.WelcomeScreenMenuHintTunnel.Out />}
+      {/* zsviczian START -- Tray moves the hint with its trigger */}
+      {renderWelcomeScreen && !isDesktopTray && (
+        <tunnels.WelcomeScreenMenuHintTunnel.Out />
+      )}
+      {/* zsviczian END */}
     </div>
   );
 
@@ -382,7 +394,9 @@ const LayerUI = ({
    */
   const renderUIRegions = () => {
     const shouldRenderSelectedShapeActions =
-      defaultUIEnabled && showSelectedShapeActions(appState, elements);
+      defaultUIEnabled &&
+      showSelectedShapeActions(appState, elements) &&
+      (!isDesktopTray || appState.openMenu === "shape"); // zsviczian -- Tray opens properties on demand
 
     const shouldShowStats =
       defaultUIEnabled &&
@@ -402,16 +416,39 @@ const LayerUI = ({
     const shouldRenderMinimap =
       shouldRenderCanvasActions && minimapUIEnabled && appState.minimapEnabled;
 
+    // zsviczian START -- keep the Library reachable at the end of the host rail
+    const hostTopRightUI = !appState.viewModeEnabled
+      ? renderTopRightUI?.(false, appState)
+      : null;
+    const sidebarTrigger =
+      !appState.viewModeEnabled &&
+      appState.openDialog?.name !== "elementLinkSelector" &&
+      (isDesktopTray ||
+        !isSidebarDocked ||
+        appState.openSidebar?.name !== DEFAULT_SIDEBAR.name) ? (
+        <tunnels.DefaultSidebarTriggerTunnel.Out />
+      ) : null;
+    const obsidianRail = getObsidianRightRail({
+      isDesktopTray,
+      hostActions: hostTopRightUI,
+      libraryTrigger: sidebarTrigger,
+      paneHeight: appState.height,
+      showStats: shouldShowStats,
+    });
+    // zsviczian END
+
     return (
       <div
         className={clsx("exc-regions", {
           "exc-regions--minimap": shouldRenderMinimap,
+          "exc-regions--obsidian-action-rail": !!obsidianRail, // zsviczian -- reserve the edge for the host actions
         })}
         style={
           {
             // gap between vertically stacked regions, e.g. between the
             // top-left menu and the styles panel below it
             "--exc-regions-row-gap": `calc(var(--space-factor) * ${spacing.menuTopGap})`,
+            "--exc-obsidian-action-rail-max-height": obsidianRail?.maxHeight, // zsviczian -- keep the rail within the drawing pane
           } as React.CSSProperties
         }
       >
@@ -574,34 +611,23 @@ const LayerUI = ({
                         ),
                       ]
                     : []),
-                  ...(!appState.viewModeEnabled && renderTopRightUI // zsviczian -- hide host editing controls in view mode
+                  ...((!appState.viewModeEnabled && renderTopRightUI) ||
+                  (isDesktopTray && sidebarTrigger) // zsviczian -- keep the Tray Library on the rail even without host actions
                     ? [
                         editorItem(
                           "host-top-right",
                           10,
                           <div className="exc-region-top-right-host-slot">
-                            {
-                              renderTopRightUI(
-                                false,
-                                appState,
-                              ) /* zsviczian -- actual mobile uses MobileMenu */
-                            }
+                            {/* zsviczian -- place the Library after the scrollable actions */}
+                            {obsidianRail
+                              ? obsidianRail.content
+                              : hostTopRightUI}
                           </div>,
                         ),
                       ]
                     : []),
-                  ...(!appState.viewModeEnabled &&
-                  appState.openDialog?.name !== "elementLinkSelector" &&
-                  // hide button when sidebar docked
-                  (!isSidebarDocked ||
-                    appState.openSidebar?.name !== DEFAULT_SIDEBAR.name)
-                    ? [
-                        editorItem(
-                          "sidebar-trigger",
-                          100,
-                          <tunnels.DefaultSidebarTriggerTunnel.Out />,
-                        ),
-                      ]
+                  ...(!obsidianRail && sidebarTrigger // zsviczian -- render a separate trigger for other hosts
+                    ? [editorItem("sidebar-trigger", 100, sidebarTrigger)]
                     : []),
                 ]}
               />
@@ -651,8 +677,24 @@ const LayerUI = ({
               area="bottom-left"
               budget="band"
               className="exc-region-row"
-              editorItems={
-                shouldRenderCanvasActions
+              editorItems={[
+                // zsviczian START -- size Tray's relocated controls together with native zoom and history
+                ...(isDesktopTray
+                  ? [
+                      editorItem(
+                        "main-menu",
+                        -2,
+                        <DesktopTrayCanvasMenu
+                          appState={appState}
+                          elements={elements}
+                          actionManager={actionManager}
+                          renderWelcomeScreen={renderWelcomeScreen}
+                        />,
+                      ),
+                    ]
+                  : []),
+                // zsviczian END
+                ...(shouldRenderCanvasActions
                   ? [
                       editorItem(
                         "canvas-actions",
@@ -678,8 +720,8 @@ const LayerUI = ({
                         </Section>,
                       ),
                     ]
-                  : []
-              }
+                  : []),
+              ]}
             />
           </div>
           <div className="exc-region-bottom-center">
@@ -791,6 +833,7 @@ const LayerUI = ({
     isSidebarDocked &&
     editorInterface.canFitSidebar
   );
+  const shouldShiftUIForSidebar = isSidebarDockedAndFits || shiftBesideSidebar; // zsviczian -- keep the desktop regions beside an open Library
 
   // zsviczian START -- use the same paste action in full, tray, and mobile layouts, PR #497
   const toast = appState.toast && (
@@ -948,26 +991,27 @@ const LayerUI = ({
           }
         />
       )}
-      {isTrayMode && ( //zsviczian Added isTrayMode condition
-        <TrayMenu
-          actionToast={actionToast} // zsviczian -- expose paste splitting in this layout
-          app={app}
-          appState={appState}
-          elements={elements}
-          actionManager={actionManager}
-          renderJSONExportDialog={renderJSONExportDialog}
-          renderImageExportDialog={renderImageExportDialog}
-          setAppState={setAppState}
-          onLockToggle={onLockToggle}
-          onPenModeToggle={onPenModeToggle}
-          renderTopRightUI={renderTopRightUI}
-          renderCustomStats={renderCustomStats}
-          renderSidebars={renderSidebars}
-          editorInterface={editorInterface}
-          renderWelcomeScreen={renderWelcomeScreen}
-          UIOptions={UIOptions}
-        />
-      )}
+      {isTrayMode &&
+        !isDesktopTray && ( // zsviczian -- only the phone layout uses the separate Tray menu
+          <TrayMenu
+            actionToast={actionToast} // zsviczian -- expose paste splitting in this layout
+            app={app}
+            appState={appState}
+            elements={elements}
+            actionManager={actionManager}
+            renderJSONExportDialog={renderJSONExportDialog}
+            renderImageExportDialog={renderImageExportDialog}
+            setAppState={setAppState}
+            onLockToggle={onLockToggle}
+            onPenModeToggle={onPenModeToggle}
+            renderTopRightUI={renderTopRightUI}
+            renderCustomStats={renderCustomStats}
+            renderSidebars={renderSidebars}
+            editorInterface={editorInterface}
+            renderWelcomeScreen={renderWelcomeScreen}
+            UIOptions={UIOptions}
+          />
+        )}
       {isMobileMode && ( // zsviczian -- honor the host phone preference
         <MobileMenu
           actionToast={actionToast} // zsviczian -- expose the paste split action
@@ -988,7 +1032,7 @@ const LayerUI = ({
           scrollBackToContentUIEnabled={scrollBackToContentUIEnabled}
         />
       )}
-      {!isTrayModeOrMobile && ( // zsviczian -- use regions for full and compact layouts
+      {!usesPhoneLayout && ( // zsviczian -- render the upstream regions for all desktop modes
         <>
           {appProps.viewportStatusFrame?.border && (
             <ViewportStatusBorder
@@ -1008,10 +1052,10 @@ const LayerUI = ({
           )}
           <div
             className={clsx("layer-ui__wrapper", {
-              "layer-ui__wrapper--sidebar-docked": isSidebarDockedAndFits,
+              "layer-ui__wrapper--sidebar-docked": shouldShiftUIForSidebar, // zsviczian -- align beside the open Library
             })}
             style={
-              isSidebarDockedAndFits
+              shouldShiftUIForSidebar // zsviczian -- align beside the open Library
                 ? {
                     // flush against the sidebar's visible edge (like the
                     // canvas underneath), not the --right-sidebar-width

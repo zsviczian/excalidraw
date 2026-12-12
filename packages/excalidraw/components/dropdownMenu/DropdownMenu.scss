@@ -56,7 +56,8 @@
       }
     }
 
-    &--tray { //zsviczian
+    // zsviczian START -- preserve the Tray canvas menu layout
+    &--tray {
       left: 0;
       width: 100%;
       row-gap: 0.75rem;
@@ -77,6 +78,7 @@
         }
       }
     }
+    // zsviczian END
 
     .dropdown-menu-container {
       background-color: var(--island-bg-color);
@@ -316,14 +318,6 @@
     }
 
     &--mobile {
-      border: none;
-      margin: 0;
-      padding: 0;
-      width: var(--default-button-size);
-      height: var(--default-button-size);
-    }
-
-    &--tray { //zsviczian
       border: none;
       margin: 0;
       padding: 0;
