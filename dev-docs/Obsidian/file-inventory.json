@@ -287,8 +287,8 @@
   },
   "comparison": {
     "fork": {
-      "files": 1513,
-      "sha256": "0c659c65897703398a4c4b790bf69764b65293a795a03a5d8ec81684ddacad7e"
+      "files": 1516,
+      "sha256": "d47c80233f6488d0cc62dab03d08acfd46c5fe270b59e7b120e1e472f17a4f29"
     },
     "upstream": {
       "files": 1455,
@@ -2021,14 +2021,14 @@
     {
       "path": "packages/excalidraw/components/FontPicker/FontPickerList.tsx",
       "status": "modified",
-      "fork_sha256": "6794ae00f38e9d347548e57c7f4e577b75cb0b5446495f955d14ffdc99bf7b05",
+      "fork_sha256": "58421d10b0dba7b052fbbffa742a9616fcc3a35aa53ee638f078be48dd3866d5",
       "upstream_sha256": "ccccd5d6b56c8c20ec69ca46db86d47af68588db4452e497ab64486e8ed5805d",
       "ids": [
         "OBS-013",
         "OBS-026"
       ],
       "kind": "integration",
-      "note": "Apply the host preview policy and preserve the upstream tip alongside the host action. Use the existing curated catalog to distinguish Custom fonts from families shared with Excalidraw.com. Pass the selected fallback to the host footer and use vertical placement in narrow Obsidian panes."
+      "note": "Apply the host preview policy and preserve the upstream tip alongside the host action. Use the existing curated catalog to distinguish Custom fonts from families shared with Excalidraw.com. Pass the selected fallback to the host footer and use vertical placement in narrow Obsidian panes. Mount Quick search in Tray Mode as well as Full Mode."
     },
     {
       "path": "packages/excalidraw/components/FontPicker/FontPickerListItem.tsx",
@@ -2088,13 +2088,13 @@
     {
       "path": "packages/excalidraw/components/HintViewer.scss",
       "status": "modified",
-      "fork_sha256": "0c35c20fea03f056499cdad6ebec61aa64e77181ec1c1c5545613dfd4c9f6887",
+      "fork_sha256": "c42eb92007de74beb676b6dc65d25d3fea046d3eac9c13c518450c28f2cf5bea",
       "upstream_sha256": "ee5e1d786d536fad8e388a3e19b0db5e861bebfd4c3135d04033efdd66658f9e",
       "ids": [
         "OBS-024"
       ],
       "kind": "presentation",
-      "note": "Change hint positioning and host theme text color."
+      "note": "Preserve the host theme text color. Upstream absolute positioning is restored for the shared drawing toolbar."
     },
     {
       "path": "packages/excalidraw/components/IconButton.tsx",
@@ -2124,7 +2124,7 @@
     {
       "path": "packages/excalidraw/components/LayerUI.tsx",
       "status": "modified",
-      "fork_sha256": "4c7b0dd6a4823346c4ab550238218364cb3d51bc0ffa8f80d8051b95b1bd9795",
+      "fork_sha256": "e2c3b5fc3d2f081b0a96afbf9edceb6264afddc692cf47fa5ee0d5d774d1f16e",
       "upstream_sha256": "56cb50dbe81b12ce9b18562f56e9cdf4dd86690c835db3cb138756b921047f1a",
       "ids": [
         "OBS-008",
@@ -2132,7 +2132,7 @@
         "OBS-024"
       ],
       "kind": "behavior",
-      "note": "Route host phone/tray/full layouts, hide view-mode controls, alter sidebar sizing/RTL placement, and include zoom in memoized UI updates. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. PR #497: Reuse the upstream actionable toast in tray/mobile layout owners. Keep existing host layout and sidebar behavior. PR #503: Adopt upstream full/compact region layout, keeping the host mode switch, action toast and read-only editing-control guards."
+      "note": "Route host phone/tray/full layouts, hide view-mode controls, alter sidebar sizing/RTL placement, and include zoom in memoized UI updates. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. PR #497: Reuse the upstream actionable toast in tray/mobile layout owners. Keep existing host layout and sidebar behavior. PR #503: Adopt upstream full/compact region layout, keeping the host mode switch, action toast and read-only editing-control guards. Group the Library trigger with the scrollable host actions in Full and Compact, preserving the existing dock and view gates. Full and Compact size the scrolling host rail to the drawing pane, with space reserved when Stats is open. Full and Compact shift the UI beside an open undocked Library without changing canvas docking, and reserve room for Help. Desktop Tray also mounts the upstream top-right and bottom-right regions. Tray supplies its own other toolbars and Stats. Desktop Tray now mounts the complete shared desktop regions, with its canvas menu and selection shortcuts in the bottom-left region and on-demand shape properties above. Measure the relocated Tray menu and selection items in the same region as zoom and history. Group the Tray selection actions with the canvas menu so zoom and history move next to it when the group has no selection actions. Delegate Obsidian mode, sidebar offset, and rail policy to obsidianEditorLayout and desktop Tray footer markup to TrayMenu. Keep upstream region slots and shared editor controls here."
     },
     {
       "path": "packages/excalidraw/components/LibraryMenu.scss",
@@ -2550,13 +2550,13 @@
     {
       "path": "packages/excalidraw/components/TrayMenu.tsx",
       "status": "fork-only",
-      "fork_sha256": "6eed9e8ac13844fc51375c4562554d9fda07a97f707f98027447fee180b0211a",
+      "fork_sha256": "efab402f09ba0030c94931e2436dc4d36c99ddfd5d448b541d2617f7dd7b74a3",
       "upstream_sha256": null,
       "ids": [
         "OBS-022"
       ],
       "kind": "behavior",
-      "note": "Dedicated tray toolbar/shape actions, undo/redo, finalize/delete/duplicate, stats, sidebar, and zoom arrangement. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. PR #497: Show the existing shared paste action above the tray toolbar."
+      "note": "Dedicated tray toolbar/shape actions, undo/redo, finalize/delete/duplicate, stats, sidebar, and zoom arrangement. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. PR #497: Show the existing shared paste action above the tray toolbar. Desktop Tray adopts the shared rail spacing, keeps the Library below the scrolling actions, and exposes the same Help action as Full and Compact. Desktop Tray defers the action rail and Help to LayerUI. Preserve the existing phone Tray rail. Retain this shell for Phone Tray. The mode-specific selection shortcuts are reused in the shared desktop placement. Tray selection actions render only the available buttons so hidden actions use no footer space. Own the relocated desktop canvas menu and selection shortcuts alongside the separate phone Tray layout."
     },
     {
       "path": "packages/excalidraw/components/canvases/InteractiveCanvas.tsx",
@@ -2585,14 +2585,14 @@
     {
       "path": "packages/excalidraw/components/dropdownMenu/DropdownMenu.scss",
       "status": "modified",
-      "fork_sha256": "16ed8750e27cc0d8391270f23eedbef9cf10ba70b9c8a24a9e1eeee588635a5d",
+      "fork_sha256": "e7abd26ead0e54f94c23563f282351efa0510616b8caec20224d24be896ed58c",
       "upstream_sha256": "31f0e1099b087ebe4efb11387bc9a909122778357b44c6964146a78685229798",
       "ids": [
         "OBS-022",
         "OBS-024"
       ],
       "kind": "presentation",
-      "note": "Tray styles, host hover colors, and trigger sizing."
+      "note": "Tray styles, host hover colors, and trigger sizing. Move Tray-specific trigger sizes to the Obsidian footer stylesheet. The generic dropdown trigger matches upstream. Block-fingerprint the existing Tray menu container styling."
     },
     {
       "path": "packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx",
@@ -2643,17 +2643,6 @@
       "note": "PR #511 measures Arrange and other submenu collision space in the owning document so an Obsidian popout uses its own viewport."
     },
     {
-      "path": "packages/excalidraw/components/dropdownMenu/DropdownMenuTrigger.tsx",
-      "status": "modified",
-      "fork_sha256": "3ce1a2ab63ed98d9c94cf786001e511021fe4d25afbb2cd3757fe7670e41a9b8",
-      "upstream_sha256": "7dc53518f230caf8029c422fc4c081ad22e1d7b32511858045835aa8b68f4f39",
-      "ids": [
-        "OBS-022"
-      ],
-      "kind": "presentation",
-      "note": "Add tray-mode trigger class."
-    },
-    {
       "path": "packages/excalidraw/components/hyperlink/Hyperlink.tsx",
       "status": "modified",
       "fork_sha256": "0f2f3889df08ba76ee1ecb3f7006df6610aa129ae270e968b6e0ca0b3b299771",
@@ -2700,6 +2689,17 @@
       ],
       "kind": "presentation",
       "note": "Replace translated help item text with Help & Issues. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. PR #511. Account for already merged #509 command metadata without dropping the host's default menu entries."
+    },
+    {
+      "path": "packages/excalidraw/components/obsidianEditorLayout.tsx",
+      "status": "fork-only",
+      "fork_sha256": "c56440af14f8aab75e0d01663fbe7ed735d0f26923e76f55238c733c315a0475",
+      "upstream_sha256": null,
+      "ids": [
+        "OBS-022"
+      ],
+      "kind": "behavior",
+      "note": "Own the Obsidian layout preferences, undocked Library offset, and scrollable action rail. LayerUI wires these into the upstream region slots."
     },
     {
       "path": "packages/excalidraw/components/regions/FloatingStatusStack.tsx",
@@ -2765,15 +2765,16 @@
     {
       "path": "packages/excalidraw/css/obsidianStylingOverrides.css",
       "status": "fork-only",
-      "fork_sha256": "56f3c59c77ea057a17ef2713552162d3b06df69fb375911f720f3d0c12b125b6",
+      "fork_sha256": "35fe98130da46b8a984ac2338766923b865e5435fe824634eed64926ed63f75f",
       "upstream_sha256": null,
       "ids": [
-        "OBS-024",
         "OBS-016",
-        "OBS-022"
+        "OBS-022",
+        "OBS-024",
+        "OBS-026"
       ],
       "kind": "presentation",
-      "note": "Obsidian-entry-only theme/control/layout/embed/mobile/left-handed resets and portal collision-space rules; some global selectors need isolation review. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. Tray minimap anchor and portal-safe zoom-menu stacking; actual failure reproduced before fix. PR #497: Give the actionable paste toast room above the tray without covering its buttons. PR #503: Style the host rail inside the new region, keep the mobile control wrapping, and retain an editor-padding fallback for non-Obsidian artifact hosts. The phone library and pen controls wrap with the Obsidian menu and pinned scripts. Center each wrapped row within the phone button group, including an incomplete final row. PR #511. Only host-supplied menu buttons need compatibility styles and a checkmark. The generic context-menu stylesheet now matches upstream."
+      "note": "Obsidian-entry-only theme/control/layout/embed/mobile/left-handed resets and portal collision-space rules; some global selectors need isolation review. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. Tray minimap anchor and portal-safe zoom-menu stacking; actual failure reproduced before fix. PR #497: Give the actionable paste toast room above the tray without covering its buttons. PR #503: Style the host rail inside the new region, keep the mobile control wrapping, and retain an editor-padding fallback for non-Obsidian artifact hosts. The phone library and pen controls wrap with the Obsidian menu and pinned scripts. Center each wrapped row within the phone button group, including an incomplete final row. PR #511. Only host-supplied menu buttons need compatibility styles and a checkmark. The generic context-menu stylesheet now matches upstream. Style the desktop Library as the fixed footer of the host rail. Raise the Tray rail without changing Mobile. Full and Compact align to the drawing edge and leave a separate hit target for Help. Tray uses the same top inset. Share the rail and Help spacing across desktop layouts. Keep controls at the Library edge when the remaining pane is narrow. Remove redundant desktop Tray rail and Help styling. The shared regions keep the same spacing and handoff at the Library edge. Remove the desktop Tray right-region override. Keep the native element properties above the footer in Tray. Preserve right-side Tray placement for left-handed users without changing the action rail. Scope Tray menu sizing to its footer and the hint override to the legacy phone Tray. Keep all five stroke widths on one row in the desktop properties panel when the drawing pane narrows."
     },
     {
       "path": "packages/excalidraw/css/styles.scss",
@@ -3730,7 +3731,7 @@
     {
       "path": "tests/obsidian/README.md",
       "status": "fork-only",
-      "fork_sha256": "3c4a462c6cf8ea3e533ffa0b8cb45d38cc8f4905bcf61f5301b101149bca3e00",
+      "fork_sha256": "e1e0e125394c4b8db15a251c9cf2a302f161406b3ad9afef7315f792cef6c65b",
       "upstream_sha256": null,
       "ids": [
         "OBS-001",
@@ -3738,7 +3739,7 @@
         "OBS-034"
       ],
       "kind": "documentation",
-      "note": "PR #477 / plugin #3022: additive independent owned/inherited validation, exact source/artifact evidence and fail-closed reporting; never shipped. PR #477: final formatting/source-contract/typed-owned-suite refinement; source behavior and reviewed assertions preserved. #3022 correction: current fork behavior is accepted; independent regression and trusted built-browser workflows replace inherited helper coupling. Historical upstream audit is manual only. PR #477 follow-up: maintainer-approved local/system-font CSS no-fetch fix and its independent bundled/local-font regressions; 127 source cases pass, including custom Local Font preservation."
+      "note": "PR #477 / plugin #3022: additive independent owned/inherited validation, exact source/artifact evidence and fail-closed reporting; never shipped. PR #477: final formatting/source-contract/typed-owned-suite refinement; source behavior and reviewed assertions preserved. #3022 correction: current fork behavior is accepted; independent regression and trusted built-browser workflows replace inherited helper coupling. Historical upstream audit is manual only. PR #477 follow-up: maintainer-approved local/system-font CSS no-fetch fix and its independent bundled/local-font regressions; 127 source cases pass, including custom Local Font preservation. Document the focused editor layout matrix."
     },
     {
       "path": "tests/obsidian/browser/clipboardPaste.mjs",
@@ -3769,6 +3770,20 @@
       "note": "Plugin #3061: actual shared artifacts and foreign ownerDocument, trusted palette/Tab/Escape/history input and main-scene isolation. Negative control reproduces nested-focus loss."
     },
     {
+      "path": "tests/obsidian/browser/editorLayouts.mjs",
+      "status": "fork-only",
+      "fork_sha256": "17581ecb95284c5f47fd1deb56bfdb7aa172d81a7b566597d16c03a9c797b2fc",
+      "upstream_sha256": null,
+      "ids": [
+        "OBS-022",
+        "OBS-024",
+        "OBS-026",
+        "OBS-033"
+      ],
+      "kind": "test-tooling",
+      "note": "Baseline and refactored editor UI matrix for four layouts, two themes, separate windows sharing the runtime, Library and canvas search, dynamic accent in the stroke picker, and Help. Exercise clickable zoom and left-handed canvas menu and element properties. All 40 final layout cases pass. Measure the shared toolbar, extra-tools button and hint against the same scene reference during a live Tray/Desktop switch. Check the Tray footer gap before selection, while selection actions are visible, and after clearing the selection. Resize the drawing pane without resizing its window and verify that all five stroke-width buttons stay inside one row in Full and desktop Tray."
+    },
+    {
       "path": "tests/obsidian/browser/flowchartNavigation.mjs",
       "status": "fork-only",
       "fork_sha256": "e7c366fcf0f3d7d38b072e39f605f1c52a353dace16911399c748d3f9ecad08e",
@@ -3783,7 +3798,7 @@
     {
       "path": "tests/obsidian/browser/minimap.mjs",
       "status": "fork-only",
-      "fork_sha256": "3932d73c31e2cd1d9835241f81d1a555053253a004cdb6ac33e985b3357d38fc",
+      "fork_sha256": "23892c0481517deeb42d531b5cb372504da7a80efbf6d0da5d4bf2ba5e83547d",
       "upstream_sha256": null,
       "ids": [
         "OBS-021",
@@ -3792,12 +3807,12 @@
         "OBS-033"
       ],
       "kind": "test",
-      "note": "Actual artifacts: minimap pixels, trusted pan/centered wheel, zoom/reset/Escape, full/compact/tray and portal hit testing. PR #483. PR #503: Assert the full toolbar centers in an unthemed artifact host and a folded tool can be selected at 400px. Plugin #3086 and #3087: trusted pen steps and wheel anchoring without pointermove."
+      "note": "Actual artifacts: minimap pixels, trusted pan/centered wheel, zoom/reset/Escape, full/compact/tray and portal hit testing. PR #483. PR #503: Assert the full toolbar centers in an unthemed artifact host and a folded tool can be selected at 400px. Plugin #3086 and #3087: trusted pen steps and wheel anchoring without pointermove. Assert the native canvas navigation region owns minimap in all desktop modes."
     },
     {
       "path": "tests/obsidian/browser/run.mjs",
       "status": "fork-only",
-      "fork_sha256": "e20fc925c314749287b776572d68146fdacabdc9a4f4387cf4fe54f519884b30",
+      "fork_sha256": "b42b8dbada7b22b3f3cb008e5af6fe05ee81ae57c0a8bf816e547d54168746fe",
       "upstream_sha256": null,
       "ids": [
         "OBS-003",
@@ -3813,7 +3828,7 @@
         "OBS-033"
       ],
       "kind": "test-tooling",
-      "note": "PR #477 / plugin #3022: additive independent owned/inherited validation, exact source/artifact evidence and fail-closed reporting; never shipped. PR #477 final focused lint: mechanical import/bracing/template formatting, explicit built-payload evaluation/XML-control justifications and stdout/stderr reporting. Zero errors/warnings with JSON formatter; source/model/browser assertions preserved. #3022 correction: current fork behavior is accepted; independent regression and trusted built-browser workflows replace inherited helper coupling. Historical upstream audit is manual only. 2026-10-30: guard the redundant Selection setup click, which intentionally toggles an active selection tool to Lasso. Passive failure capture proves the cause; all 18 normal built-browser cases pass with grouping/deletion/history assertions unchanged. No production change. 2026-10-31: Opt-in shared TTD close control and owned browser validation; see ttd-close-button.md. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. Register the built production/development YouTube fullscreen regression with offline nested cross-origin provider fixtures, trusted clicks, two zoom levels and exit geometry. Plugin #3048 / PR #3052. PR #485: reviewed against incoming 9e9621b87; preserve recorded host behavior while adopting upstream text editing. See pr-485-merge-review.md. PR #486: adopt upstream retained-container/discovery/history changes, preserving link ownership only at conditional transfer points. Eighteen focused source cases and 28 actual-artifact browser cases pass; complete matching-build portable/native acceptance passes; see pr-486-results.json. See pr-486-merge-review.md. PR #491: reviewed against incoming 2c3dcc06e; see pr-491-merge-review.md. Prior #487–#489 upstream autosize/app changes and carried version 0.18.148 are accounted separately. PR #491 release-size preservation: production-only empty/English-equivalent translation compaction with exhaustive fallback and four-language browser verification; unchanged 5 MiB gate passes at 5,218,572 bytes. Runtime compaction: production exact WASM/shared locale paths and first/warm actual-browser subset regression; see runtime-compaction.md. Plugin #3061: preserve already-focused popup descendants in their owning document; actual artifact regression and native main/popout evidence. See color-shortcuts-3061.md. Alt+Arrow: register actual artifact baseline coverage with P07 feature identity; no runtime fix. PR #497: Register the built-artifact clipboard regression. PR #506: Verify saved extended pen fills and distinct SVG and decoded PNG patterns."
+      "note": "PR #477 / plugin #3022: additive independent owned/inherited validation, exact source/artifact evidence and fail-closed reporting; never shipped. PR #477 final focused lint: mechanical import/bracing/template formatting, explicit built-payload evaluation/XML-control justifications and stdout/stderr reporting. Zero errors/warnings with JSON formatter; source/model/browser assertions preserved. #3022 correction: current fork behavior is accepted; independent regression and trusted built-browser workflows replace inherited helper coupling. Historical upstream audit is manual only. 2026-10-30: guard the redundant Selection setup click, which intentionally toggles an active selection tool to Lasso. Passive failure capture proves the cause; all 18 normal built-browser cases pass with grouping/deletion/history assertions unchanged. No production change. 2026-10-31: Opt-in shared TTD close control and owned browser validation; see ttd-close-button.md. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. Register the built production/development YouTube fullscreen regression with offline nested cross-origin provider fixtures, trusted clicks, two zoom levels and exit geometry. Plugin #3048 / PR #3052. PR #485: reviewed against incoming 9e9621b87; preserve recorded host behavior while adopting upstream text editing. See pr-485-merge-review.md. PR #486: adopt upstream retained-container/discovery/history changes, preserving link ownership only at conditional transfer points. Eighteen focused source cases and 28 actual-artifact browser cases pass; complete matching-build portable/native acceptance passes; see pr-486-results.json. See pr-486-merge-review.md. PR #491: reviewed against incoming 2c3dcc06e; see pr-491-merge-review.md. Prior #487–#489 upstream autosize/app changes and carried version 0.18.148 are accounted separately. PR #491 release-size preservation: production-only empty/English-equivalent translation compaction with exhaustive fallback and four-language browser verification; unchanged 5 MiB gate passes at 5,218,572 bytes. Runtime compaction: production exact WASM/shared locale paths and first/warm actual-browser subset regression; see runtime-compaction.md. Plugin #3061: preserve already-focused popup descendants in their owning document; actual artifact regression and native main/popout evidence. See color-shortcuts-3061.md. Alt+Arrow: register actual artifact baseline coverage with P07 feature identity; no runtime fix. PR #497: Register the built-artifact clipboard regression. PR #506: Verify saved extended pen fills and distinct SVG and decoded PNG patterns. Register production/development UI coverage before mutating Tray routing. Expose a focused run for this matrix."
     },
     {
       "path": "tests/obsidian/browser/textEditing.mjs",
@@ -4150,6 +4165,19 @@
       "note": "PR #477: actual common-module breakpoints, desktop exclusion, tablet and live phone preferences; complements real native geometry/touch evidence."
     },
     {
+      "path": "tests/obsidian/unit/editorLayout.test.tsx",
+      "status": "fork-only",
+      "fork_sha256": "a2cf49e5f4a8ea2b55dd12725a3d9f0c3778f19330ad33e104c31892c3f531ad",
+      "upstream_sha256": null,
+      "ids": [
+        "OBS-022",
+        "OBS-026",
+        "OBS-033"
+      ],
+      "kind": "test",
+      "note": "Exercise the mounted Library and Help, desktop sidebar offsets and regions, phone Tray and Mobile layout, and Quick search filtering in Full and Tray. Relocates Obsidian-only cases from the upstream interactivity and FontPicker suites."
+    },
+    {
       "path": "tests/obsidian/unit/ellipseArcCompatibility.test.ts",
       "status": "fork-only",
       "fork_sha256": "88eaa864fd409d3abedde47fa5f3234823df9b8b4560396517476ca2aed5d75b",
@@ -4223,7 +4251,7 @@
     {
       "path": "tests/obsidian/unit/minimapIntegration.test.tsx",
       "status": "fork-only",
-      "fork_sha256": "a39ddedea0baec87fd80211487d9d073606d25a7f087ca9357df9489712b9170",
+      "fork_sha256": "18e9eedb95a9896c2be1dbad8899096fffd8e2c6a7109897fe9d1a2276466960",
       "upstream_sha256": null,
       "ids": [
         "OBS-008",
@@ -4232,7 +4260,7 @@
         "OBS-033"
       ],
       "kind": "test",
-      "note": "Nine real-editor cases: host layout/opt-outs/height, export omission, scene-destroy cleanup, live limits and centered wheel. PR #483. Plugin #3086 and #3087: repeated menu steps and queued wheel anchor regressions."
+      "note": "Nine real-editor cases: host layout/opt-outs/height, export omission, scene-destroy cleanup, live limits and centered wheel. PR #483. Plugin #3086 and #3087: repeated menu steps and queued wheel anchor regressions. Assert native bottom-left region ownership in all desktop modes."
     },
     {
       "path": "tests/obsidian/unit/packedLocales.test.ts",

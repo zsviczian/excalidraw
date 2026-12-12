@@ -217,7 +217,8 @@ export const FontPickerList = React.memo(
     listedFamiliesRef.current = listedFamilies;
 
     // more is on offer at the end of the list, unless it's being searched
-    const isSearchShown = stylesPanelMode === "full";
+    const isSearchShown =
+      stylesPanelMode === "full" || stylesPanelMode === "tray"; // zsviczian -- Tray Mode keeps Quick search in its font picker
     const canLoadMoreFonts = hasMoreFonts && !searchTerm.trim();
     // what a provider pages through may be a part of what it has (i.e. its
     // most popular fonts) - the rest is found by searching

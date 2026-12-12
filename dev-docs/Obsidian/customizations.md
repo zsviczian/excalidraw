@@ -399,6 +399,26 @@ the wrapping Obsidian actions, pinned scripts and pen controls, so it remains
 on the first row when the button list wraps. Each row is centered within the
 group. See the [merge review](pr-503-merge-review.md).
 
+Desktop, Compact, and desktop Tray group the Library at the foot of the
+scrolling action rail. They share the same top inset and reserve space at
+the bottom edge for Help. The rail and Help stay beside the open Library,
+including when it is undocked. All three render the upstream regions in
+LayerUI, including toolbar folding, Help, Stats, and the canvas navigation
+controls. Desktop Tray places the same canvas menu at the bottom, adds its
+selection shortcuts there, and opens the upstream element properties just
+above it on demand. Left-handed mode moves both Tray controls to the right.
+Phone Tray and Mobile retain their separate layouts.
+
+The fork-owned `obsidianEditorLayout.tsx` contains mode routing, the sidebar
+offset, and the host action rail. `TrayMenu.tsx` owns the relocated desktop
+canvas menu. `LayerUI.tsx` connects these to the native regions. The
+Obsidian layout and font-search tests live in `tests/obsidian/unit/editorLayout.test.tsx`.
+
+The shared desktop toolbar and its hint keep the same size and position when
+switching between Tray and Desktop. The generic dropdown trigger matches
+upstream. The Obsidian stylesheet applies Tray button sizing only in the
+footer, and the shared hint uses upstream positioning.
+
 PR #497 exposes the same clickable paste split action above the compact, full, tray and mobile toolbars using the existing layout owners. See [merge review](pr-497-merge-review.md).
 
 **PR #483 (2026-11-13):** Upstream flex-based ZoomActions replaces the old trayMode prop/Stack wrappers. TrayMenu now owns the class and right-hand minimap; isFullPanelMode plus compact protects host layout choices. Keep the tray and existing public layout APIs. See [merge review](pr-483-merge-review.md).
@@ -455,6 +475,12 @@ upstream catalog. The list implementation is now upstream-identical. The four
 default picks, drag-to-pin and custom widths and sizes remain. The optional
 `fontPickerFooter` host prop now positions the settings shortcut below the
 upstream pin hint and Reset link, retaining their labels, icons and behavior.
+Quick search is available in both Full and Tray Mode. The shared picker keeps
+its regular text filtering and keyboard behavior when opened from the tray.
+
+The Obsidian stylesheet keeps the five desktop stroke widths on one row as
+the drawing pane narrows. The Chromium layout matrix checks this in Full and
+desktop Tray at 950, 800, 700, and 600 pixels in main and popout windows.
 
 **Retain compatibility; evaluate UI simplifications.** Constants/FontPicker/tests expand the default top-pick capacity from three to four (adding Lilita One); Local Font has a custom icon. `actionProperties` adds an extra-small size and five stroke widths, and accepts an arbitrary historical numeric width until a key-based choice clears it. Font-size buttons use modifier-driven zoom scaling and Fibonacci/normal size tables; creation/paste call `getFontSize` to preserve that choice. These mode flags are module-scoped, which matters when one runtime serves multiple roots.
 

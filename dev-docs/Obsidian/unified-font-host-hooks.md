@@ -14,6 +14,8 @@ identities and its existing quick-access controls and customization.
   A registered face can still render from the current session.
 - The Obsidian font picker prefers vertical placement in narrow panes.
   Its body portal keeps collision handling and focus in the owning window.
+- Full and Tray Mode both mount the same Quick search control. The picker
+  tests exercise opening it and filtering fonts in both desktop layouts.
 - The main component exports its already bundled lazy WOFF2 decoder and
   unchanged, curated Google metadata. The plugin adds no second font codec.
 - `Fonts.invalidateCustomFont` drops a cached custom registration and returns

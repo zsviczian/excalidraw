@@ -97,6 +97,22 @@ Build a focused first-render/async-initialData test with host fonts, palette, tr
 
 Move pure host preference decisions to the adapter/prop layer and reuse the upstream derivation for ordinary modes. Retain the smallest tray extension with explicit tests. Do not count dead-looking disabled upstream code as freely removable without preserving the required explanation and merge policy. Gate: V03/V07 across desktop/mobile/tablet, zero-width startup, fullscreen, sidebars, settings changes and popouts.
 
+Desktop Tray now renders the upstream regions in LayerUI, including toolbar
+folding, Library, Help, Stats, zoom and minimap. The desktop extension places
+the canvas menu and element properties at the bottom and supplies Tray's
+selection shortcuts there. Phone Tray and Mobile still own their existing
+layouts.
+
+The fork-specific class in `DropdownMenuTrigger.tsx` has been retired under
+OBS-022. The Obsidian stylesheet now scopes the compact buttons to the Tray
+footer. The upstream HintViewer positioning is restored under OBS-024; the
+fork retains its host theme color and the legacy phone Tray rule.
+
+The fork now owns the mode and rail policies outside `LayerUI.tsx`, with the
+desktop canvas menu in `TrayMenu.tsx`. The layout and Quick search cases moved
+to the Obsidian test lane. The upstream interactivity suite matches the
+recorded upstream baseline again.
+
 <a id="d09"></a>
 ## D09 — Consolidate zoom/navigation shims without losing preferences
 

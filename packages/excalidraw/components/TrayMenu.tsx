@@ -3,7 +3,6 @@ import React from "react";
 import { showSelectedShapeActions } from "@excalidraw/element";
 
 import clsx from "clsx";
-import { getNonDeletedElements } from "@excalidraw/element";
 
 import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
 
@@ -61,6 +60,56 @@ type TrayMenuProps = {
   app: AppClassProperties;
 };
 
+const TraySelectionActions = ({
+  appState,
+  elements,
+  actionManager,
+}: Pick<TrayMenuProps, "appState" | "elements" | "actionManager">) => {
+  const canEdit = showSelectedShapeActions(appState, elements);
+  const hasSelection = isSomeElementSelected(elements, appState);
+  if (!canEdit && !hasSelection && !appState.multiElement) {
+    return null;
+  }
+  return (
+    <div className="tray-selection-actions">
+      {canEdit && actionManager.renderAction("toggleTrayEditMenu")}
+      {(hasSelection || appState.multiElement) &&
+        actionManager.renderAction(
+          appState.multiElement ? "finalize" : "duplicateSelection",
+        )}
+      {hasSelection && actionManager.renderAction("deleteSelectedElements")}
+    </div>
+  );
+};
+
+/** The desktop regions supply the toolbar, sidebar, and navigation controls. */
+export const DesktopTrayCanvasMenu = ({
+  appState,
+  elements,
+  actionManager,
+  renderWelcomeScreen,
+}: Pick<
+  TrayMenuProps,
+  "appState" | "elements" | "actionManager" | "renderWelcomeScreen"
+>) => {
+  const { MainMenuTunnel, WelcomeScreenMenuHintTunnel } = useTunnels();
+  return (
+    <>
+      <div style={{ position: "relative" }}>
+        <MainMenuTunnel.Out />
+        {renderWelcomeScreen && <WelcomeScreenMenuHintTunnel.Out />}
+      </div>
+      {appState.openDialog?.name !== "elementLinkSelector" && (
+        <TraySelectionActions
+          appState={appState}
+          elements={elements}
+          actionManager={actionManager}
+        />
+      )}
+    </>
+  );
+};
+
 export const TrayMenu = ({
   actionToast,
   appState,
@@ -90,12 +139,11 @@ export const TrayMenu = ({
       appState.stats.open &&
       !appState.zenModeEnabled &&
       !appState.viewModeEnabled;
-
     return (
       <FixedSideContainer
         side="top"
         className="App-top-bar"
-        sidepanelOpen={!!appState.openSidebar /*zsviczian*/}
+        sidepanelOpen={!!appState.openSidebar}
       >
         {renderWelcomeScreen && <WelcomeScreenCenterTunnel.Out />}
         <Section heading="shapes">
@@ -114,7 +162,6 @@ export const TrayMenu = ({
                 <div
                   className="tray-misc-tools-container"
                   style={
-                    //zsviczian
                     app.ownerDocument.body?.classList.contains("mod-rtl")
                       ? {
                           right: "inherit",
@@ -123,15 +170,11 @@ export const TrayMenu = ({
                       : undefined
                   }
                 >
-                  {!appState.viewModeEnabled && //zsviczian
-                    renderTopRightUI?.(
-                      editorInterface.formFactor === "phone",
-                      appState,
-                    )}
-                  {!appState.viewModeEnabled &&
-                    appState.openDialog?.name !== "elementLinkSelector" && (
-                      <DefaultSidebarTriggerTunnel.Out />
-                    )}
+                  {renderTopRightUI?.(
+                    editorInterface.formFactor === "phone",
+                    appState,
+                  )}
+                  <DefaultSidebarTriggerTunnel.Out />
                 </div>
               </Stack.Row>
             </Stack.Col>
@@ -184,36 +227,14 @@ export const TrayMenu = ({
     }
     */
 
-    //zsviczian fix mobile menu button positions
-    const showEditMenu = showSelectedShapeActions(
-      appState,
-      getNonDeletedElements(elements),
-    );
-    const showElAction = isSomeElementSelected(
-      getNonDeletedElements(elements),
-      appState,
-    );
-
     return (
       <div className="App-toolbar-content">
         <MainMenuTunnel.Out />
-        {showEditMenu ? ( //zsviczian
-          actionManager.renderAction("toggleTrayEditMenu")
-        ) : (
-          <div className="ToolIcon__icon" aria-hidden="true" />
-        )}
-        {showElAction || appState.multiElement ? ( //zsviczian
-          actionManager.renderAction(
-            appState.multiElement ? "finalize" : "duplicateSelection",
-          )
-        ) : (
-          <div className="ToolIcon__icon" aria-hidden="true" />
-        )}
-        {showElAction ? ( //zsviczian
-          actionManager.renderAction("deleteSelectedElements")
-        ) : (
-          <div className="ToolIcon__icon" aria-hidden="true" />
-        )}
+        <TraySelectionActions
+          appState={appState}
+          elements={elements}
+          actionManager={actionManager}
+        />
         <div>
           <Tooltip label={t("buttons.undo")} delay>
             {actionManager.renderAction("undo")}

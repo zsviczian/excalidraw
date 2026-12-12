@@ -135,13 +135,10 @@ it.each(["full", "compact", "tray"] as const)(
     fireEvent.click(toggle);
     expect(api.getAppState().minimapEnabled).toBe(true);
     await waitFor(() =>
-      expect(container.querySelector(".minimap__canvas")).not.toBeNull(),
-    );
-    if (mode === "tray") {
       expect(
-        container.querySelector(".tray-zoom .minimap__canvas"),
-      ).not.toBeNull();
-    }
+        container.querySelector(".exc-region-bottom-left .minimap__canvas"),
+      ).not.toBeNull(),
+    );
     expect(cleanAppStateForExport(api.getAppState())).not.toHaveProperty(
       "minimapEnabled",
     );

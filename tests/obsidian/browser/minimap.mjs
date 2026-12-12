@@ -63,14 +63,14 @@ export async function verifyMinimap(page) {
             r.top >= editor.top &&
             r.bottom <= editor.bottom,
           hit: map.contains(hit),
-          tray: !!map.closest(".tray-zoom"),
+          sharedFooter: !!map.closest(".exc-region-bottom-left"),
         };
       });
       assert.ok(
         geometry.contained && geometry.hit,
         JSON.stringify({ mode, geometry }),
       );
-      assert.equal(geometry.tray, mode === "tray");
+      assert.equal(geometry.sharedFooter, true, mode);
       const center = () =>
         page.evaluate(() => {
           const s = window.__testAPI.getAppState();
