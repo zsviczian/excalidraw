@@ -28,18 +28,19 @@ The sibling plugin repository is usually `../obsidian-excalidraw-plugin`, but ve
 - Preserve user changes and unrelated dirty files in either repository.
 - Do not commit, publish, bump a version, merge, or modify the plugin dependency unless explicitly requested.
 - Do not hand-edit generated `dist/` output or use it as a source fix.
-- Before touching an upstream file, compare the relevant region with `upstream/master` and minimize the resulting fork delta.
+- Before touching an upstream-owned file, compare the relevant region with the upstream baseline and minimize the fork delta. For an upstream merge, use the exact incoming commit SHA as that baseline.
 
 ## Upstream Merge Protocol
 
-Follow `CONTRIBUTING.md` → **Merging Changes From Upstream** for every upstream merge. A clean auto-merge is part of the review, not proof of preserved behavior.
+Follow [Merging Changes From Upstream](CONTRIBUTING.md#merging-changes-from-upstream) and the [merge playbook](dev-docs/Obsidian/validation.md#merge-playbook) for every upstream merge. Preserving plugin behavior is the top priority, including in files Git merges cleanly.
 
-1. Verify the fork and plugin branches and worktree statuses. Identify the merge base and incoming upstream commit. For each conflict, inspect the base, fork, and upstream versions (`git show :1:path`, `:2:path`, and `:3:path` while unmerged). Also review changed files with no conflict markers.
+1. Verify the fork and plugin branches and worktree statuses. Record the fork parent, merge base, and exact incoming upstream commit SHA. For each conflict, inspect the base, fork, and upstream versions (`git show :1:path`, `:2:path`, and `:3:path` while unmerged). Also review changed files with no conflict markers.
 2. Inventory every fork difference touched by the incoming change, including unmarked changes. Search the old and new files, callers, exports, tests, styles, and relevant plugin code. Record each difference's purpose, current consumer, and required behavior before editing.
-3. For an upstream move or extraction, adopt the upstream structure and keep unchanged upstream code verbatim where possible. Relocate only the still-needed customization to its new owner. Preserve hook arguments, event ordering, persistence, and document/window scope. A larger cohesive Obsidian-specific block belongs in a dedicated function or fork-owned helper with a narrow call from upstream code.
-4. Retire a fork difference only when the incoming upstream implementation demonstrably satisfies its original need. Record the evidence and test the affected plugin path. Never discard a difference merely because the conflict looks mechanical, the code is unfamiliar, or an upstream method has a similar name.
-5. Review the staged result against **both** parents, including auto-merged files. Check that every inventoried behavior is accounted for exactly once, the upstream delta is minimal, and no conflict markers or unrelated edits remain.
-6. Run the focused checks, Obsidian artifact build, and cross-repository plugin build described below. Test the affected user workflow in a live vault when that is essential to validate the change. If an essential check is unavailable, leave validation incomplete and report the risk before finalizing the merge; never equate a successful build with zero plugin regression.
+3. Before migrating or retiring a customization, identify how to verify the affected behavior on the pre-merge fork. When existing checks cannot establish runtime behavior or equivalence, add a focused, repeatable CLI-based Obsidian test through the plugin's native coordinator. Run the same scenario against the pre-merge fork and the resolved merge, with the same fixture and settings. Record the source and artifact identities and results.
+4. Adopt the upstream structure and keep upstream code verbatim where possible. Use the plugin for Obsidian-specific behavior its existing hooks can support. When the component must participate, put substantial Obsidian-specific logic in a fork-owned file and leave a small, fingerprinted hook, call, or prop in the upstream-owned file. Preserve hook arguments, event ordering, persistence, and document/window scope.
+5. Use the merge to remove or narrow customizations in the affected area when incoming upstream code meets the same need or the behavior has no remaining consumer or compatibility obligation. Verify plugin use, public and scripting contracts, and saved-scene compatibility. Record the evidence and validate the affected workflow before retiring the difference.
+6. Review the staged result against **both** parents, including auto-merged files. Use the exact incoming SHA for the final fork delta and inventory comparison. Check that each inventoried behavior is accounted for once, every remaining difference is justified, and the staged result is free of conflict markers and unrelated edits.
+7. Run the focused checks, Obsidian artifact build, and cross-repository plugin build described below. Test the affected workflows in a live Obsidian test vault when the change affects plugin runtime behavior. Include Desktop (Full), Compact, Phone, and Tray as applicable, and cover all four when the change affects shared UI or layout behavior across them. Exercise the main workspace and popouts when behavior can differ by window. Use mobile emulation for relevant layout and routing checks, and physical devices when the behavior depends on native touch, keyboard, or WebView behavior. An essential failed or unavailable check blocks merge completion unless the maintainer explicitly accepts the documented risk. Report the check status in the handoff even if the maintainer proceeds.
 
 Do not mix documentation-policy edits or opportunistic cleanup into an upstream merge unless the maintainer requested them as part of that merge.
 
@@ -72,7 +73,7 @@ Prefer the ringfenced files when suitable:
 - `scripts/buildObsidianPackage.js`
 - `packages/excalidraw/obsidianEntry.ts`
 
-If an upstream component must change, prefer a small dedicated hook, prop, class, or helper over rewriting the component.
+If an upstream component must change, keep a small, fingerprinted integration point there and put substantial Obsidian-specific logic in a fork-owned file.
 
 ## Obsidian Build Contract
 

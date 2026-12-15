@@ -13,6 +13,8 @@ The plugin loads an isolated component IIFE through `P: src/core/managers/Packag
 
 This is repository governance, not a runtime customization. Retain the policy differences, keep rules centralized, and use this catalog for evidence rather than copying another policy body into each entry. When retiring a difference, retain its stable ID, source/replacement, review reference, and validation. Do not infer history or accept a checksum as semantic review. **Gate:** inventory/checker validation and ordinary documentation diff review.
 
+The [merge playbook](validation.md#merge-playbook) sequences the review, pre-merge CLI baseline when needed, evidence-based decustomization, and risk-based UI validation required by the root policies.
+
 <a id="obs-002"></a>
 ## OBS-002 — Package identity and dependency graph
 

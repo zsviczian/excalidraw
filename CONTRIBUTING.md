@@ -50,20 +50,24 @@ When evaluating a PR, maintainability during future upstream merges is often a m
 
 ## Merging Changes From Upstream
 
-Upstream synchronization is a behavior-preservation task, including changes that Git merges without a conflict. Treat every fork difference in the affected area as intentional until its original reason and current plugin use are understood. A passing merge or build does not establish that Obsidian behavior was preserved.
+Preserving Obsidian plugin behavior is the top priority during upstream synchronization, including in files Git merges without a conflict. Treat every fork difference in the affected area as intentional until its original reason and current plugin use are understood. Follow the [merge playbook](dev-docs/Obsidian/validation.md#merge-playbook) for the review and validation sequence.
 
-Before resolving conflicts, compare the fork, the merge base, and incoming upstream code. Inspect moved and deleted files, not only conflict markers. Search for `zsviczian` fingerprints **and** unmarked fork differences, then trace their callers in this repository and in `obsidian-excalidraw-plugin`. For each affected customization, record in the merge or PR notes:
+Before resolving conflicts, record the fork parent, merge base, and exact incoming upstream commit SHA. Compare all three versions and inspect clean merges, moves, and deletions as well as conflicts. Search for `zsviczian` fingerprints **and** unmarked fork differences, then trace their callers in this repository and in `obsidian-excalidraw-plugin`. Record the following for each affected customization in the merge or PR notes.
 
 1. Its previous location, purpose, and plugin workflow or compatibility constraint.
 2. The upstream change and the new owner of that behavior, including any changed call path or lifecycle point.
-3. Whether upstream now satisfies the same requirement; cite the code and verification that justify retiring a fork difference.
+3. Whether upstream now satisfies the same requirement or the customization has no remaining consumer or compatibility obligation. Cite the evidence and verification for any retirement.
 4. Where a still-needed customization moved, or why it remains in place, and how it was tested.
 
 When upstream extracts code into a new component or module, start with the upstream extraction. Keep unchanged upstream code verbatim where possible; do not rewrite or reformat adjacent code to make the conflict easier. Migrate each still-needed fork difference to the corresponding new location. Keep call order, data passed to hooks, event timing, persistence behavior, and document/window ownership intact. A mechanical-looking move is not evidence of equivalent behavior. Do not resolve a conflict by taking one whole side, deleting a customized block, or copying the old implementation back wholesale without the inventory above.
 
-Keep the resulting difference from upstream as small as possible. A short customization can stay next to its integration point. Move a cohesive larger Obsidian-specific solution into a dedicated function or fork-owned helper module, leaving a small, fingerprinted call in the upstream-owned file. Avoid unrelated cleanup, formatting, or redesign during the merge.
+Keep the resulting difference from upstream as small as possible. Put Obsidian-specific behavior in the plugin when existing hooks support it. If the component must participate, put substantial Obsidian-specific logic in a fork-owned file, leaving a small, fingerprinted hook, call, or prop in the upstream-owned file. A short customization can stay at its integration point.
 
-Review the **combined result** against both merge parents before completion, including cleanly auto-merged files. Verify that each inventoried customization appears exactly where it is needed and that every remaining change to upstream code has a specific reason. Retired differences need an evidenced upstream replacement. Run focused source checks and build the Obsidian artifact and consuming plugin. Exercise the affected workflow in Obsidian, with main-window, popout, offline, and physical mobile checks when that behavior depends on them. If an essential runtime check or test lane is unavailable, leave validation explicitly incomplete and report the risk before finalizing the merge; do not claim a regression-free or release-ready result from builds alone.
+Use the merge to retire or narrow customizations in the affected area where upstream now meets the same need, or where the plugin no longer needs the behavior and public APIs, scripts, companion plugins, and saved scenes have no remaining dependency on it. Keep unrelated cleanup separate. When existing checks cannot establish runtime behavior or equivalence, add a focused [CLI-based Obsidian test](dev-docs/Obsidian/OBSIDIAN_RUNTIME_TESTING.md) before migration. Run the same scenario with the same fixture and settings on the pre-merge fork and the resolved merge, and record the results and exact build identities.
+
+Review the **combined result** against both merge parents, including cleanly auto-merged files. Use the exact incoming upstream SHA for the final fork delta and inventory baseline. Verify that each retained customization is present where needed and every remaining upstream delta is justified. Run focused source checks and build the Obsidian artifact and consuming plugin.
+
+Validate the affected workflows in Obsidian. Select Desktop (Full), Compact, Phone, and Tray based on the change. Cover all four when shared UI or layout behavior affects them. Test the main workspace and popouts when window context can change the outcome, and exercise offline behavior when it matters. Use mobile emulation for relevant layout and routing checks. Require physical-device evidence when the behavior depends on native touch, keyboard, or WebView behavior. An essential failed or unavailable check blocks merge completion unless the maintainer explicitly accepts the documented risk. Report the check status even if the maintainer proceeds.
 
 ## Maintain The Obsidian Fork Inventory
 
@@ -102,8 +106,8 @@ If a change affects a block of code, do not directly modify the existing Excalid
 Instead:
 
 1. Create a dedicated function.
-2. Prefer placing an Obsidian-specific utility in the existing lowerCamelCase `obsidianUtils.ts` or `commonObsidianUtils.ts` module when appropriate.
-3. Keep Obsidian-specific logic isolated from Excalidraw logic.
+2. Put substantial Obsidian-specific logic required by the component in a fork-owned module. Use the existing `obsidianUtils.ts` or `commonObsidianUtils.ts` when it is the natural owner.
+3. Leave a small, fingerprinted integration point in the upstream-owned file.
 
 When an upstream extraction reveals a substantial existing customization, a focused fork-owned helper such as `obsidianText.ts` is appropriate. Preserve the behavior while minimizing edits to the new upstream-owned file; do not use the extraction as an occasion for unrelated refactoring.
 
@@ -177,7 +181,7 @@ Instead:
 * Provide a clear explanation and fingerprint for why the code is commented out or disabled.
 * Solutions that silently delete upstream logic for a fork override will be rejected.
 
-This rule does not require retaining code in an old file when **upstream itself** removes, moves, or extracts it. Follow the upstream move and preserve the required fork behavior at its new owner. If upstream now provides an equivalent standard solution, retire the obsolete fork code only after documenting that equivalence and validating the plugin workflow. Do not leave duplicate or dead historical implementations just to satisfy this rule.
+When **upstream itself** removes, moves, or extracts code, follow upstream ownership and carry forward only the required fork behavior. Apply the retirement checks in [Merging Changes From Upstream](#merging-changes-from-upstream) before dropping obsolete fork code.
 
 ## Typed Obsidian Host Boundary
 

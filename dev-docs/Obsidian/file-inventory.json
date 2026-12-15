@@ -259,7 +259,7 @@
       "parent_commit": "13f7d159dcfe6fa6a957839386691847d6ef39f8",
       "package": "@zsviczian/excalidraw",
       "version": "0.18.153",
-      "working_tree_changes": "PR #515 toolbar priorities with existing Obsidian toolbar, layout, and owner-window behavior."
+      "working_tree_changes": "PR #515 toolbar priorities with existing Obsidian toolbar, layout, and owner-window behavior. The reviewed comparison also includes the two root merge policy edits applied to the PR #515 fork tree (2b253d0c9)."
     },
     "upstream": {
       "kind": "local Git commit",
@@ -295,7 +295,7 @@
   "comparison": {
     "fork": {
       "files": 1526,
-      "sha256": "c5ad72a9baf4b6ea6a75fc5156b5776219b0fccae12fe982b54aa010da16fd14"
+      "sha256": "8d886ef98e5a12dc1dba5812ec405f7db7fe0666d860f8ee5ac3a892bfaf603f"
     },
     "upstream": {
       "files": 1465,
@@ -606,7 +606,7 @@
     {
       "path": "AGENTS.md",
       "status": "modified",
-      "fork_sha256": "444f55e9bda94963885e44c21711e744ffe178c1e4d01d812a99325cf131c5f6",
+      "fork_sha256": "869d8474c0f1f2ee095ebb28b02103e397bb6f69b8d333d5e37d5e238bd763f2",
       "upstream_sha256": "1a93e041546f379aa48c7dde5ee3a614ddc383b4079725ff10efd98913e2e5e5",
       "ids": [
         "OBS-001",
@@ -614,12 +614,12 @@
         "OBS-034"
       ],
       "kind": "governance",
-      "note": "Fork execution, merge, host, artifact, and handoff policies; now requires the persisted inventory. 2026-10-12: requested reminder to use isFullPanelMode for full/tray and explicitly include compact/tablet where supported. PR #477 / plugin #3022: additive independent owned/inherited validation, exact source/artifact evidence and fail-closed reporting; never shipped. #3022 correction: current fork behavior is accepted; independent regression and trusted built-browser workflows replace inherited helper coupling. Historical upstream audit is manual only. 2026-10-30: require behavioral regression authoring for feature/fix/refactor changes, focused checkpoint checks, explicit PR-ready portable/native gates, and release/upstream/Obsidian-alpha validation; document CI versus manual native execution and documentation-only exceptions. PR #491: reviewed against incoming 2c3dcc06e; see pr-491-merge-review.md. Prior #487–#489 upstream autosize/app changes and carried version 0.18.148 are accounted separately. PR #496 maintainer-requested prevention: classify actual behavior before choosing tests; upstream adoption of identical code/fingerprint removal is mechanical; broad profiles require an explicit risk justification."
+      "note": "Fork execution, merge, host, artifact, and handoff policies; now requires the persisted inventory. 2026-10-12: requested reminder to use isFullPanelMode for full/tray and explicitly include compact/tablet where supported. PR #477 / plugin #3022: additive independent owned/inherited validation, exact source/artifact evidence and fail-closed reporting; never shipped. #3022 correction: current fork behavior is accepted; independent regression and trusted built-browser workflows replace inherited helper coupling. Historical upstream audit is manual only. 2026-10-30: require behavioral regression authoring for feature/fix/refactor changes, focused checkpoint checks, explicit PR-ready portable/native gates, and release/upstream/Obsidian-alpha validation; document CI versus manual native execution and documentation-only exceptions. PR #491: reviewed against incoming 2c3dcc06e; see pr-491-merge-review.md. Prior #487–#489 upstream autosize/app changes and carried version 0.18.148 are accounted separately. PR #496 maintainer-requested prevention: classify actual behavior before choosing tests; upstream adoption of identical code/fingerprint removal is mechanical; broad profiles require an explicit risk justification. Merge rules clarify fork-owned implementation, evidence-based retirement, the incoming upstream baseline, CLI comparisons and UI validation gates."
     },
     {
       "path": "CONTRIBUTING.md",
       "status": "modified",
-      "fork_sha256": "f6c60e71c5f49994bc6f11f3a9906cd1b135d928113bca366c96d457273e14a1",
+      "fork_sha256": "b4de0dc7baeb5c1615fe2ef8d1081436e3c1428d738944ad2f9fb08518907d63",
       "upstream_sha256": "eb41907673396d67407904d41be653f9e77b115102cbb1e650f921de3e0988a2",
       "ids": [
         "OBS-001",
@@ -627,7 +627,7 @@
         "OBS-034"
       ],
       "kind": "governance",
-      "note": "Conservative fork contribution policy and integration gates; now requires inventory maintenance and retirement evidence. PR #477 / plugin #3022: additive independent owned/inherited validation, exact source/artifact evidence and fail-closed reporting; never shipped. PR #500: Update the upstream contribution link within the retained fork policy."
+      "note": "Conservative fork contribution policy and integration gates; now requires inventory maintenance and retirement evidence. PR #477 / plugin #3022: additive independent owned/inherited validation, exact source/artifact evidence and fail-closed reporting; never shipped. PR #500: Update the upstream contribution link within the retained fork policy. Merge contribution policy aligns ownership, retirement, exact upstream provenance, CLI comparisons and UI validation with the merge playbook."
     },
     {
       "path": "dirtree-mine.txt",
