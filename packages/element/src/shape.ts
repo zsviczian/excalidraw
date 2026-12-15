@@ -116,7 +116,7 @@ const SAME_DATA = { ignoreUndefined: true } as const;
  * what's cached for them: shapes and bitmaps are relative to the element's
  * own position.
  */
-const isDrawnTheSame = (a: ExcalidrawElement, b: ExcalidrawElement) => {
+export const isDrawnTheSame = (a: ExcalidrawElement, b: ExcalidrawElement) => {
   const propsA = a as Record<string, unknown>;
   const propsB = b as Record<string, unknown>;
   for (const key of Object.keys(propsB)) {
@@ -199,12 +199,6 @@ export class ShapeCache {
 
   public static destroy = () => {
     ShapeCache.cache = new WeakMap();
-    if (elementWithCanvasCache) {
-      //zsviczian
-      Object.values(elementWithCanvasCache).forEach((value) => {
-        elementWithCanvasCache.delete(value);
-      });
-    }
   };
 
   /**

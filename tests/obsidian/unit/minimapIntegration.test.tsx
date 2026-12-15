@@ -324,3 +324,15 @@ it("applies repeated menu zoom steps before a reset dismisses the menu", async (
   expect(api.getAppState().zoom.value).toBe(1);
   await waitFor(() => expect(item("zoomIn")).toBeNull());
 });
+
+it("keeps the menu open after reset without an Excalidraw host", async () => {
+  preferences("full");
+  const { getByTestId, findByTestId, api } = await mount();
+  fireEvent.click(getByTestId("zoom-menu-trigger"));
+  fireEvent.click(await findByTestId("zoom-menu-zoomIn"));
+  expect(api.getAppState().zoom.value).toBeGreaterThan(1);
+
+  fireEvent.click(getByTestId("zoom-menu-resetZoom"));
+  expect(api.getAppState().zoom.value).toBe(1);
+  expect(getByTestId("zoom-menu-zoomIn")).toBeInTheDocument();
+});

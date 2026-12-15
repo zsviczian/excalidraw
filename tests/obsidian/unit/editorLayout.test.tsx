@@ -49,7 +49,7 @@ describe("Obsidian right-side toolbar", () => {
     ["tray", "phone", ".tray-misc-tools-container"],
     ["mobile", "phone", ".excalidraw-ui-top-right"],
   ] as const)(
-    "groups host actions and the working Library in %s",
+    "groups host actions and the working Library in %s with %s form factor",
     async (mode, formFactor, selector) => {
       preferences(mode);
       let api: ExcalidrawImperativeAPI | null = null;

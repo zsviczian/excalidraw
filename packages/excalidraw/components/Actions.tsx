@@ -61,6 +61,7 @@ import type { ShapeActionPredicates } from "./shapeActionPredicates";
 import type { AppClassProperties, UIAppState, AppState } from "../types";
 import type { ActionManager } from "../actions/manager";
 
+import { hasObsidianExcalidrawHost } from "../obsidianExcalidrawHost"; // zsviczian -- preserve Obsidian's zoom menu dismissal
 import { getZoomMax, getZoomMin, runAction, t2 } from "../obsidianUtils"; // zsviczian -- live host limits also apply to the zoom menu, PR #483
 // re-exported for consumers outside the styles panel (e.g. CommandPalette)
 export {
@@ -977,13 +978,16 @@ const ZoomMenu = ({ actionManager }: { actionManager: ActionManager }) => {
       shortcut={shortcut}
       disabled={disabled}
       data-testid={`zoom-menu-${action.name}`}
-      // onSelect={() => actionManager.executeAction(action, "ui")}
-      // zsviczian START -- keep incremental zoom available for repeated pen, touch and keyboard use, plugin #3086
-      onSelect={(event) => {
-        if (action === actionZoomIn || action === actionZoomOut) {
-          event.preventDefault();
-        }
+      // zsviczian START -- use upstream's persistent menu but keep Obsidian's fit/reset dismissal, plugin #3086
+      onSelect={() => {
         actionManager.executeAction(action, "ui");
+        if (
+          hasObsidianExcalidrawHost() &&
+          action !== actionZoomIn &&
+          action !== actionZoomOut
+        ) {
+          setIsOpen(false);
+        }
       }}
       // zsviczian END
     >
@@ -1008,7 +1012,6 @@ const ZoomMenu = ({ actionManager }: { actionManager: ActionManager }) => {
         className="zoom-menu"
         align="start"
         onClickOutside={() => setIsOpen(false)}
-        onSelect={() => setIsOpen(false)}
       >
         {renderItem(actionZoomIn, t("buttons.zoomIn"), {
           disabled: zoomValue >= /* MAX_ZOOM */ getZoomMax(), // zsviczian -- live host maximum, PR #483

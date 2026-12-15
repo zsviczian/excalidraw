@@ -18,9 +18,16 @@ Repository policies remain in [AGENTS.md](../../AGENTS.md) and [CONTRIBUTING.md]
 
 ## Reviewed merge checkpoints
 
+### PR #518 render scheduling and editing fixes
+
+The upstream inventory baseline is `0d0121807d4ba7ec50b87f70f2cfcb9dc8817a91`,
+the head of [PR #518](https://github.com/zsviczian/excalidraw/pull/518). See the
+[merge review](pr-518-merge-review.md) for the retained host behavior,
+retirements, and validation evidence.
+
 ### PR #515 toolbar folding priorities
 
-The current upstream inventory baseline is
+The historical PR #515 inventory baseline is
 `0d9da45cd4662f75a024acaf31d35f4384b1df40`, the head of
 [PR #515](https://github.com/zsviczian/excalidraw/pull/515). Obsidian adopts
 the upstream priority order and retains the Image menu, Tray tool controls,
@@ -348,7 +355,7 @@ Requires Python 3.10+ only. Run from the fork monorepo root. No dependency insta
 
 ```bash
 python dev-docs/Obsidian/test_audit.py
-python dev-docs/Obsidian/audit.py --upstream-ref 0d9da45cd4662f75a024acaf31d35f4384b1df40
+python dev-docs/Obsidian/audit.py --upstream-ref 0d0121807d4ba7ec50b87f70f2cfcb9dc8817a91
 ```
 
 `--upstream` can instead name the supplied upstream ZIP. `--fork` defaults to the repository containing this script and can also name a clean directory or ZIP. Comparing the **original** fork ZIP against the handoff ledger should report the two intentional root-policy edits; use the patched checkout for a clean handoff comparison.

@@ -359,7 +359,7 @@ contracts. Source and built-artifact teardown cases are recorded in the
 
 **Review; some code is demonstrably inert.** `App.componentWillUnmount` adds aggressive clearing/nulling of references, canvas/scene-related data, events, and image work, including type-suppressed assignments. Focus/visibility guards and deferred callbacks interact with this teardown. These changes support `P: PackageManager.ts`/view-root migration in a shared runtime, but the amount of manual nulling is not itself proof of effective cleanup. Some guards still query a document-wide `.excalidraw`, not the particular root.
 
-[ShapeCache.destroy](../../packages/element/src/shape.ts) adds `Object.values(elementWithCanvasCache)` followed by deletion. The target is a `WeakMap`, its entries are not enumerable through `Object.values`, and no own properties supplying entries were found. A Node micro-check confirmed the added loop leaves an entry present. Remove that **loop only** in a separate cleanup; resetting a shared cache globally is not an equivalent fix. Upstream keyed deletion already exists. Test teardown through repeated main/popout migration and late callbacks before retiring any non-inert cleanup. Test-hook suppression is a separate validation problem under OBS-033/F04. **Gate:** V03, V11; D02.
+PR #518 retires the inert `Object.values(elementWithCanvasCache)` loop in [ShapeCache.destroy](../../packages/element/src/shape.ts). A Node probe confirmed the `WeakMap` entries stay present through the enumeration. Keyed deletion and the shared cache lifecycle remain as upstream implements them. Test teardown through repeated main/popout migration and late callbacks before retiring any non-inert cleanup. Test-hook suppression is a separate validation problem under OBS-033/F04. **Gate** V03 and V11. See [D02](decustomization.md#d02) and the [merge review](pr-518-merge-review.md).
 
 <a id="obs-020"></a>
 ## OBS-020 — Owner-window animation and scheduling
@@ -506,6 +506,8 @@ desktop Tray at 950, 800, 700, and 600 pixels in main and popout windows.
 
 <a id="obs-028"></a>
 ## OBS-028 — Zoom, pen/touch gestures, and navigation
+
+**PR #518** adopts the upstream zoom menu's open-across-selections behavior from Excalidraw #13054 and removes the incremental-action event override. A host-only close preserves Obsidian's existing fit and reset dismissal, which the fork's minimap test checks. The fork still supplies live host min/max values and wheel anchoring. See the [merge review](pr-518-merge-review.md).
 
 **Plugin #3087 and #3086 (2026-12-03):** Canvas wheel zoom uses the coordinates of the delivered wheel event, including when Obsidian receives it without a fresh pointer move. Minimap zoom still uses the viewport center. The zoom menu keeps incremental actions open through the selection event, while fit, reset and the existing dismissal paths keep their behavior. The fix belongs where the runtime receives the wheel event and owns menu selection. Both changes can be proposed upstream, with no public API, serialized scene or host protocol changes. Owned tests exercise queued zoom, the center path, and consecutive steps. Artifact browser tests dispatch trusted pen and wheel input. macOS background-window delivery and physical stylus behavior remain outside those browser checks.
 
@@ -733,7 +735,7 @@ Review the surrounding workspace and dependency history before restoring example
 
 PR #465 restores bounds.ts byte-for-byte to incoming upstream, retiring its inert return-expression comment. The other three comment/format-only paths remain candidates for separate review; no whole OBS-036 retirement is implied.
 
-The added WeakMap enumeration loop is inert (OBS-019). The private `ElementStore.add(originalId?)` parameter is unused (OBS-029). Definition-only exports `PRECEDING_ELEMENT_KEY` and `isLaserPointerActive` need broader public/type-surface checking before removal even though no call sites were found in the supplied repositories. A no-op proof is stronger than “old comment” or “no direct plugin import”; keep that distinction in review. **Gate:** byte/source diff, reference/type scan as applicable, and narrow validation; D01–D05.
+PR #518 removed the inert WeakMap enumeration loop (OBS-019), returning `shape.ts` to upstream. The private `ElementStore.add(originalId?)` parameter is unused (OBS-029). Definition-only exports `PRECEDING_ELEMENT_KEY` and `isLaserPointerActive` need broader public/type-surface checking before removal even though no call sites were found in the supplied repositories. A no-op proof is stronger than “old comment” or “no direct plugin import”; keep that distinction in review. **Gate:** byte/source diff, reference/type scan as applicable, and narrow validation; D01–D05.
 
 <a id="obs-037"></a>
 ## OBS-037 — Anchored images and embed-aware resizing

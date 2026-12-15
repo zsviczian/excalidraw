@@ -47,6 +47,8 @@ Restore each file byte-for-byte to the reviewed upstream version in a separate c
 <a id="d02"></a>
 ## D02 — Remove the ineffective WeakMap enumeration
 
+**Completed in PR #518.** The incoming change already touched `shape.ts`. Removing the loop restores the file byte-for-byte to upstream, while keeping existing keyed deletion. See the [merge review](pr-518-merge-review.md).
+
 **Priority P1; high-confidence no-op; OBS-019/036.** In [ShapeCache.destroy](../../packages/element/src/shape.ts), the added loop calls `Object.values()` on a `WeakMap`. Its weak entries are not enumerable object values, so the loop never deletes those entries. The existing keyed deletion is a separate operation and must stay.
 
 A dependency-free Node probe during the audit constructed a WeakMap with one live key, ran the exact enumeration/deletion pattern, and observed `Object.values(...)` as `[]` with the original key still present. Remove only the ineffective added loop. Do **not** replace it with a global cache reset as an incidental “fix”: multiple live editors share a runtime, and cache ownership has separate lifecycle implications. Gate: keyed cache cleanup, independent live editors, repeated close/migrate, and late work (V03/V11).
