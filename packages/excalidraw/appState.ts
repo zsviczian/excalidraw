@@ -81,6 +81,16 @@ export const getDefaultExportScale = (ownerWindow?: Window | null) => {
   return getDeviceExportScale(ownerWindow) ?? 1;
 };
 
+export const highlighterStandardOpacity = 0.3;
+
+// standard stroke options are utilised for highlighter, different from Pen's
+export const highlighterStrokeWidths = {
+  // highlighterFine - which is the new option1
+  highlighterFine: (1.2 * 96 * 4) / (25.4 * 2 * 1.4 * 3),
+  // highlighterBold - which is the new option2
+  highlighterBold: (4 * 96 * 4) / (25.4 * 2 * 1.4 * 3),
+} as const;
+
 /**
  * @param ownerWindow the editor's window (defaults to the global one), which
  * the default export scale follows
@@ -98,6 +108,11 @@ export const getDefaultAppState = (
     currentItemFontFamily: DEFAULT_FONT_FAMILY,
     currentItemFontSize: DEFAULT_FONT_SIZE,
     currentItemOpacity: DEFAULT_ELEMENT_PROPS.opacity,
+    currentHighlighterStrokeColor: DEFAULT_ELEMENT_PROPS.strokeColor,
+    currentHighlighterBackgroundColor: DEFAULT_ELEMENT_PROPS.backgroundColor,
+    currentHighlighterStrokeWidthKey: "highlighterBold",
+    currentHighlighterStrokeVariability: "constant",
+    currentHighlighterOpacity: highlighterStandardOpacity * 100,
     currentItemRoughness: DEFAULT_ELEMENT_PROPS.roughness,
     currentItemStrokeVariability: "constant",
     currentItemStartArrowhead: null,
@@ -273,6 +288,27 @@ const APP_STATE_STORAGE_CONF = (<
     server: false,
   },
   currentItemOpacity: { browser: true, export: false, server: false },
+  currentHighlighterStrokeColor: {
+    browser: true,
+    export: false,
+    server: false,
+  },
+  currentHighlighterBackgroundColor: {
+    browser: true,
+    export: false,
+    server: false,
+  },
+  currentHighlighterStrokeWidthKey: {
+    browser: true,
+    export: false,
+    server: false,
+  },
+  currentHighlighterStrokeVariability: {
+    browser: true,
+    export: false,
+    server: false,
+  },
+  currentHighlighterOpacity: { browser: true, export: false, server: false },
   currentItemRoughness: { browser: true, export: false, server: false },
   currentItemStrokeVariability: {
     browser: true,
@@ -500,6 +536,7 @@ export const updateActiveTool = (
   data: ((
     | {
         type: ToolType;
+        variant?: "highlighter";
       }
     | { type: "custom"; customType: string }
   ) & { locked?: boolean; fromSelection?: boolean }) & {
@@ -510,6 +547,7 @@ export const updateActiveTool = (
     return {
       ...appState.activeTool,
       type: "custom",
+      variant: undefined,
       customType: data.customType,
       locked: data.locked ?? appState.activeTool.locked,
     };
@@ -522,6 +560,7 @@ export const updateActiveTool = (
         ? appState.activeTool.lastActiveTool
         : data.lastActiveTool,
     type: data.type,
+    variant: data.type === "freedraw" ? data.variant : undefined,
     customType: null,
     locked: data.locked ?? appState.activeTool.locked,
     fromSelection: data.fromSelection ?? false,
