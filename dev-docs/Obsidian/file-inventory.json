@@ -297,7 +297,7 @@
   "comparison": {
     "fork": {
       "files": 1541,
-      "sha256": "4ed9f069f869565ef4900da689ac8e95d881a1aedd8cc4c5ebdbc340d75f53b3"
+      "sha256": "e2e30335b20cc27ca0227422a4afc3ce2ed52cb4dc984378ce3865a94aebcada"
     },
     "upstream": {
       "files": 1480,
@@ -550,7 +550,7 @@
     {
       "path": ".github/workflows/obsidian-tests.yml",
       "status": "fork-only",
-      "fork_sha256": "ad92f7a531e79289b05ab3f7e0775e936417575e8ce6b25d637dfb8084d62220",
+      "fork_sha256": "2692801cd1a2e52768de3785efb4cd47012b5822e66666761cb32d4a9292cd0b",
       "upstream_sha256": null,
       "ids": [
         "OBS-001",
@@ -558,7 +558,7 @@
         "OBS-034"
       ],
       "kind": "ci",
-      "note": "PR #477 / plugin #3022: additive independent owned/inherited validation, exact source/artifact evidence and fail-closed reporting; never shipped. PR #477 final focused lint: mechanical import/bracing/template formatting, explicit built-payload evaluation/XML-control justifications and stdout/stderr reporting. Zero errors/warnings with JSON formatter; source/model/browser assertions preserved. #3022 correction: current fork behavior is accepted; independent regression and trusted built-browser workflows replace inherited helper coupling. Historical upstream audit is manual only. PR #478: advance the explicit reviewed upstream baseline to a758e93d6. PR closeout: compare against the already-reviewed upstream 2c3dcc06e baseline; the prior a758e93d6 pin predates the merged source and cannot validate the current ledger. PR #496 advances the source-inventory comparison to incoming upstream 9c2e462ec. PR #497 advances the source-inventory comparison to incoming upstream eaa7fa32a. PR #499 advances the source-inventory comparison to incoming upstream b55c9ee92. PR #500: Advance the source-inventory comparison to f4e5226a. PR #501: Advance the source-inventory comparison to a0d99e719. PR #502: Advance the reviewed upstream inventory baseline to ea74995af. Fetch the PR #502 upstream baseline before comparing it in a shallow CI checkout. PR #503: Use the pinned pnpm workspace and compare with the explicit PR #503 upstream parent. PR #506: Verify the inventory against the exact PR #506 upstream parent. PR #508: Use the named PR #508 upstream comparison. PR #511. Use the exact PR #511 upstream parent for the inventory check. PR #512. Use the exact PR #512 upstream parent for the inventory check. Advance the inventory audit pin to the incoming upstream parent of PR #513. Advance the inventory audit pin to PR #515."
+      "note": "PR #477 / plugin #3022: additive independent owned/inherited validation, exact source/artifact evidence and fail-closed reporting; never shipped. PR #477 final focused lint: mechanical import/bracing/template formatting, explicit built-payload evaluation/XML-control justifications and stdout/stderr reporting. Zero errors/warnings with JSON formatter; source/model/browser assertions preserved. #3022 correction: current fork behavior is accepted; independent regression and trusted built-browser workflows replace inherited helper coupling. Historical upstream audit is manual only. PR #478: advance the explicit reviewed upstream baseline to a758e93d6. PR closeout: compare against the already-reviewed upstream 2c3dcc06e baseline; the prior a758e93d6 pin predates the merged source and cannot validate the current ledger. PR #496 advances the source-inventory comparison to incoming upstream 9c2e462ec. PR #497 advances the source-inventory comparison to incoming upstream eaa7fa32a. PR #499 advances the source-inventory comparison to incoming upstream b55c9ee92. PR #500: Advance the source-inventory comparison to f4e5226a. PR #501: Advance the source-inventory comparison to a0d99e719. PR #502: Advance the reviewed upstream inventory baseline to ea74995af. Fetch the PR #502 upstream baseline before comparing it in a shallow CI checkout. PR #503: Use the pinned pnpm workspace and compare with the explicit PR #503 upstream parent. PR #506: Verify the inventory against the exact PR #506 upstream parent. PR #508: Use the named PR #508 upstream comparison. PR #511. Use the exact PR #511 upstream parent for the inventory check. PR #512. Use the exact PR #512 upstream parent for the inventory check. Advance the inventory audit pin to the incoming upstream parent of PR #513. Advance the inventory audit pin to PR #515. Advance the CI comparison to the exact PR #519 upstream parent already recorded here."
     },
     {
       "path": ".github/workflows/test-coverage-pr.yml",
