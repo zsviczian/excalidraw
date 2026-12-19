@@ -246,6 +246,20 @@ it("uses the single-frame region with square clipping through the legacy adapter
   expect(render.mock.lastCall![0].renderConfig.clipToFrame?.id).toBe(frame.id);
 });
 
+it("rejects empty or oversized legacy PNG dimensions before drawing", async () => {
+  const render = vi.spyOn(canvasRenderer, "renderStaticScene");
+  for (const width of [0.5, 1048577]) {
+    const getDimensions = vi.fn(() => ({ width, height: 5000, scale: 2 }));
+    await expect(
+      exportToBlob({ ...data(), getDimensions }),
+    ).rejects.toMatchObject({
+      name: "CANVAS_POSSIBLY_TOO_BIG",
+    });
+    expect(getDimensions).toHaveBeenCalledTimes(1);
+  }
+  expect(render).not.toHaveBeenCalled();
+});
+
 it("preserves JPEG alias/background/quality and PNG encoding", async () => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
   const toBlob = vi

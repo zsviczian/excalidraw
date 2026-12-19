@@ -42,6 +42,8 @@ The full upstream-to-fork differences in these files are comments/formatting onl
 
 Restore each file byte-for-byte to the reviewed upstream version in a separate cleanup patch, retaining the useful reason/history here rather than as permanent merge noise. This can remove **four entire differing paths** without removing the font, clipboard, or eyedropper features implemented elsewhere. Recheck each full diff against the then-current merge base before applying; do not transplant these old upstream files over future upstream changes. Gate: exact diff/AST-equivalence review plus the ordinary lint/type/test lane (V02/V04/V06/V07 as affected).
 
+**PR #519 completed filesystem retirement (2026-12-19).** The fork added only an iOS 18 reminder about upstream #9027 and omitted a final newline. Both differences are retired. The file matches the incoming parent byte for byte. See the [merge review](pr-519-merge-review.md).
+
 **PR #465 completed bounds retirement (2026-10-12):** the touched bounds file now exactly matches incoming `541653c7`; the removed fingerprint annotated an identical return, with no runtime delta. Frame-edge tests and main/popout image framing pass. Three other D01 paths remain separate candidates; OBS-036 retains this history. See [PR #465 review](pr-465-merge-review.md).
 
 <a id="d02"></a>

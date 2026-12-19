@@ -105,6 +105,8 @@ Windows real-Extras main/popout evidence is in the review's correction section.
 <a id="obs-007"></a>
 ## OBS-007 — Public props, imperative methods, and library exports
 
+[PR #519](pr-519-merge-review.md) The legacy raster entry points now share numeric sizing. PNG delegates to upstream for native encoding, tiled fallback and scene embedding. The public signatures and direct configureCanvas hook remain available.
+
 **PR #485 (2026-11-15):** Preserve getActiveTextElement's exported two-argument
 declaration with a default map; upstream internal calls supply the current scene
 map. Source and packed-consumer checks protect both forms. See [review](pr-485-merge-review.md).
@@ -266,6 +268,8 @@ composition remain fork-owned. See the [merge review](pr-506-merge-review.md).
 <a id="obs-015"></a>
 ## OBS-015 — Marker frames and frame presentation
 
+[PR #519](pr-519-merge-review.md) The shared restoreExportElements path filters markers for previews and final rendering. Keep frame label raw text and colors, SVG metadata filtering and original editable PNG scene IDs.
+
 **Frame-drag performance (2026-11-19):** The upstream group selector reselected
 the same group once per candidate member while calculating frame highlights.
 A call-local guard skips groups already selected, retaining group editing,
@@ -329,6 +333,8 @@ See the [merge review](pr-471-merge-review.md) for coverage and platform limits.
 
 <a id="obs-018"></a>
 ## OBS-018 — Image inversion, canvas limits, and export fidelity
+
+[PR #519](pr-519-merge-review.md) Obsidian file, vault and automation PNG exports can tile above 4096 pixels per side through the same exportScene pipeline. A browser regression checks canvas allocation, seams and editable metadata. Existing CLI safeguards and the separate screenshot path still apply.
 
 PR #508 adds display-scale choices to the standalone image export dialog.
 Obsidian keeps its 1× editor default and independent granular export control.
@@ -465,6 +471,8 @@ restored/cold-start popouts remain independent gates.
 <a id="obs-024"></a>
 ## OBS-024 — Host CSS isolation and dynamic styling
 
+[PR #519](pr-519-merge-review.md) Use upstream radio names. With a registered host, omit the native title to avoid the duplicate tooltip from eb2fd5dd1. Keep dynamic dialog styling, the absolute backdrop and Sass-compatible rule order.
+
 **Consolidate, not blanket revert.** [obsidianStylingOverrides.css](../../packages/excalidraw/css/obsidianStylingOverrides.css) is loaded only through the Obsidian entry and neutralizes host styles for controls, modals, radio inputs, text carets, layouts, embeds/PDF cards, left-handed mode, hidden elements, and mobile safe areas. Other component SCSS/TSX changes adjust icon-fill variables/assets, typography/spacing, pixel versus rem sizes, sidebar/toolbar positioning, hover contrast, and tooltip/modal positioning. Toolbar class names are prefixed to avoid host collisions. `dynamicStyle` propagates from state to the root, Dialog/Modal, and portal containers.
 
 Consumers include `P: ExcalidrawView.ts` theme updates, custom embed renderers, plugin CSS, and Obsidian themes. Pure CSS replacements are plausible candidates to move into the isolated override file; doing so can restore many upstream-owned files without losing host behavior. But portaled elements no longer match trigger-ancestor selectors, so preserve travelling classes, stacking, theme variables, and specificity. Some override selectors escape `.excalidraw` scoping and one rule is marked unused; confirm real DOM and themes before removal. Suppressing a radio `aria-label` needs accessibility justification, not a “theme fix” assumption. **Gate:** V03, V07, V09; D10, F03.
@@ -579,6 +587,8 @@ saved binding and leaves the inside fixed point in place. See the
 
 <a id="obs-030"></a>
 ## OBS-030 — Host Mermaid conversion and editable diagram metadata
+
+[PR #519](pr-519-merge-review.md) The shared Dialog now implements the identical showCloseButton condition upstream. Retire the duplicate override while keeping the TTD caller and focus and close tests.
 
 PR #508 enables the upstream web app's lazy chunk retries. The fork package
 builds still use the Extras adapter and exclude the standalone Mermaid import.
@@ -730,6 +740,8 @@ Review the surrounding workspace and dependency history before restoring example
 
 <a id="obs-036"></a>
 ## OBS-036 — Comment-only, formatting-only, and inert differences
+
+[PR #519](pr-519-merge-review.md) Retire the inert iOS 18 TODO about upstream #9027 and missing final newline in data/filesystem.ts. It now matches upstream including cancellable saves. Fonts and EyeDropper remain separate candidates.
 
 **Highest-confidence decustomization targets.** Four complete file differences have no functional code delta: `element/bounds.ts` adds a fingerprint to an identical return; `fonts/fonts.css` adds four comments to unchanged source values; `data/filesystem.ts` adds a TODO and changes the final newline; `components/EyeDropper.tsx` only reformats a cursor object. Restoring these files from the supplied upstream can remove four changed paths without removing a host feature. Relocate a still-useful historical note into the relevant catalog entry rather than keeping a code conflict alive for it.
 

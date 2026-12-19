@@ -85,6 +85,7 @@ export type ActionName =
   | "changeProjectName"
   | "changeExportBackground"
   | "changeExportEmbedScene"
+  | "changeExportFileType"
   | "changeExportScale"
   | "saveToActiveFile"
   | "saveFileToDisk"

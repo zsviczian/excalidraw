@@ -1,5 +1,7 @@
 import clsx from "clsx";
 
+import { getObsidianCommonHost } from "@excalidraw/common"; // zsviczian -- host tooltips, #519
+
 import "./RadioGroup.scss";
 
 export type RadioGroupChoice<T> = {
@@ -30,14 +32,17 @@ export const RadioGroup = function <T>({
             active: choice.value === value,
           })}
           key={String(choice.value)}
-          title={choice.ariaLabel}
+          // zsviczian START -- Obsidian shows the input's aria-label as a tooltip, #519
+          // title={choice.ariaLabel}
+          title={getObsidianCommonHost() ? undefined : choice.ariaLabel}
+          // zsviczian END
         >
           <input
             name={name}
             type="radio"
             checked={choice.value === value}
             onChange={() => onChange(choice.value)}
-            //aria-label={choice.ariaLabel} //zsviczian
+            aria-label={choice.ariaLabel}
           />
           {choice.label}
         </div>

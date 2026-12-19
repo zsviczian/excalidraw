@@ -28,9 +28,12 @@ export interface DialogProps {
   size?: DialogSize;
   onCloseRequest(): void;
   title: React.ReactNode | false;
-  autofocus?: boolean;
+  /** `true` focuses the first control (after the close button), "dialog" the
+   * dialog itself */
+  autofocus?: boolean | "dialog";
   closeOnClickOutside?: boolean;
-  showCloseButton?: boolean; // zsviczian -- allow titleless TTD dialogs to expose the existing close action on desktop.
+  /** phones always show the button */
+  showCloseButton?: boolean;
 }
 
 function getDialogSize(size: DialogSize): number {
@@ -61,10 +64,14 @@ export const Dialog = (props: DialogProps) => {
       return;
     }
 
+    // the modal's content, which can be focused, too
+    const container = islandNode.parentElement!;
     const focusableElements = queryFocusableElements(islandNode);
 
     setTimeout(() => {
-      if (focusableElements.length > 0 && props.autofocus !== false) {
+      if (props.autofocus === "dialog") {
+        container.focus();
+      } else if (focusableElements.length > 0 && props.autofocus !== false) {
         // If there's an element other than close, focus it.
         (focusableElements[1] || focusableElements[0]).focus();
       }
@@ -78,7 +85,10 @@ export const Dialog = (props: DialogProps) => {
           (element) => element === activeElement,
         );
 
-        if (currentIndex === 0 && event.shiftKey) {
+        if (
+          (currentIndex === 0 || activeElement === container) &&
+          event.shiftKey
+        ) {
           focusableElements[focusableElements.length - 1].focus();
           event.preventDefault();
         } else if (
@@ -91,9 +101,9 @@ export const Dialog = (props: DialogProps) => {
       }
     };
 
-    islandNode.addEventListener("keydown", handleKeyDown);
+    container.addEventListener("keydown", handleKeyDown);
 
-    return () => islandNode.removeEventListener("keydown", handleKeyDown);
+    return () => container.removeEventListener("keydown", handleKeyDown);
   }, [islandNode, props.autofocus]);
 
   const setAppState = useExcalidrawSetAppState();
@@ -115,7 +125,7 @@ export const Dialog = (props: DialogProps) => {
       maxWidth={getDialogSize(props.size)}
       onCloseRequest={onClose}
       closeOnClickOutside={props.closeOnClickOutside}
-      style={dynamicStyle}
+      style={dynamicStyle} // zsviczian -- match the editor theme
     >
       <Island ref={setIslandNode}>
         {props.title && (
@@ -123,8 +133,6 @@ export const Dialog = (props: DialogProps) => {
             <span className="Dialog__titleContent">{props.title}</span>
           </h2>
         )}
-        {/* zsviczian START -- reuse the same close action/focus cleanup for TTD on all layouts.
-            {isFullscreen && ( */}
         {(isFullscreen || props.showCloseButton) && (
           <button
             className="Dialog__close"
@@ -136,7 +144,6 @@ export const Dialog = (props: DialogProps) => {
             {CloseIcon}
           </button>
         )}
-        {/* zsviczian END */}
         <div className="Dialog__content">{props.children}</div>
       </Island>
     </Modal>

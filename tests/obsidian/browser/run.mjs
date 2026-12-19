@@ -681,6 +681,80 @@ try {
         pixel,
       };
     });
+    // zsviczian -- #519. Exercise the flat call used by the plugin and EA.
+    await run("tiled-legacy-png", async () => {
+      const lib = window.__testLibrary;
+      const elements = lib.convertToExcalidrawElements([
+        {
+          type: "rectangle",
+          x: 0,
+          y: 0,
+          width: 4100,
+          height: 130,
+          fillStyle: "solid",
+          backgroundColor: "#c92a2a",
+          strokeColor: "transparent",
+          roughness: 0,
+        },
+      ]);
+      // A correctly sized PNG alone could also come from a full-size canvas.
+      const prototype = HTMLCanvasElement.prototype;
+      const width = Object.getOwnPropertyDescriptor(prototype, "width");
+      let widest = 0;
+      let blob;
+      try {
+        Object.defineProperty(prototype, "width", {
+          ...width,
+          set(value) {
+            widest = Math.max(widest, value);
+            width.set.call(this, value);
+          },
+        });
+        blob = await lib.exportToBlob({
+          elements,
+          files: {},
+          appState: { exportBackground: false, exportEmbedScene: true },
+          exportPadding: 0,
+          getDimensions: (w, h) => ({
+            width: w * 2 + 20.8,
+            height: h * 2 + 0.8,
+            scale: 2,
+          }),
+        });
+      } finally {
+        Object.defineProperty(prototype, "width", width);
+      }
+      if (!widest || widest > 4096) {
+        throw Error(`Unexpected export canvas width: ${widest}`);
+      }
+      const restored = await lib.loadFromBlob(blob, null, null);
+      if (restored.elements[0]?.id !== elements[0].id) {
+        throw Error("Tiled PNG lost its editable drawing");
+      }
+      const bitmap = await createImageBitmap(blob);
+      try {
+        if (bitmap.width !== 8220 || bitmap.height !== 260) {
+          throw Error("Legacy viewport was rounded or rescaled");
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 1;
+        const ctx = canvas.getContext("2d");
+        // Sample both sides of tile and scanline band boundaries.
+        for (const x of [4063, 4064, 8127, 8128, 8210]) {
+          for (const y of [126, 127, 253, 254]) {
+            ctx.clearRect(0, 0, 1, 1);
+            ctx.drawImage(bitmap, x, y, 1, 1, 0, 0, 1, 1);
+            const [r, g, , a] = ctx.getImageData(0, 0, 1, 1).data;
+            if (x > 8200 ? a !== 0 : r < 180 || g > 80 || a !== 255) {
+              throw Error(`Unexpected PNG pixel at ${x},${y}`);
+            }
+          }
+        }
+        return { width: bitmap.width, height: bitmap.height, widest };
+      } finally {
+        bitmap.close();
+      }
+    });
     // zsviczian -- PR #506 protects saved pen fill styles through both export renderers.
     await run("extended-pen-fills", async () => {
       const lib = window.__testLibrary;

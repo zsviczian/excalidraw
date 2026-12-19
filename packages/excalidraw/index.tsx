@@ -561,6 +561,10 @@ export { parseLibraryTokensFromUrl, useHandleLibrary } from "./data/library";
 export { getEmbedLink } from "@excalidraw/element/embeddable"; //zsviczian - not sure if I use it any more
 export { Sidebar } from "./components/Sidebar/Sidebar";
 export { Button } from "./components/Button";
+export {
+  ProgressRing,
+  type ProgressRingProps,
+} from "./components/ProgressRing";
 export { Footer };
 export { Region };
 export type {

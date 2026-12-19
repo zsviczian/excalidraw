@@ -228,6 +228,12 @@ PR #463 changes only upstream crop internals and text corner sizing. `PointerDow
 
 ## Extra root-library exports — OBS-007/013/029/030
 
+[PR #519](pr-519-merge-review.md) routes flat PNG `exportToBlob` through
+`exportScene` before any full-size canvas allocation. Preserve callback
+arguments, independent viewport and drawing scale, truncation, frame options
+and editable metadata. Canvas and non-PNG formats keep their previous paths.
+The single-file artifact uses upstream's local compressor without a worker URL.
+
 PR #468 adds upstream `exportScene` while retaining public `exportToCanvas`, `exportToSvg`, `exportToBlob` and the flat `exportToClipboard` form through `obsidianExport.ts`; the clipboard adapter also accepts upstream's new data/config form. Legacy plugin callers and scripting signatures stay unchanged. Frame palette/render settings move to explicit config rather than leaking through sanitized appState. No host protocol version changes. [Review and SVG/link evidence](pr-468-merge-review.md).
 
 The following are exposed by the fork's [root entry](../../packages/excalidraw/index.tsx) in addition to upstream's exports. Some merely re-export upstream helpers; public exposure, not a new algorithm, is the fork change.
@@ -265,7 +271,7 @@ Canonical shapes: [element/types.ts](../../packages/element/src/types.ts), [obsi
 | Selective eight-character alphanumeric element IDs | Markdown-addressable references; not all elements use this generator. Preserve old references regardless of the generator used for new elements. |
 | Font ID `4` / Local Font | Persistent/public numeric identity used by host fonts and scripts. Preserve fallback, local replacement, export, and reload behavior. |
 | `customData.strokeOptions` | Custom pen/highlighter settings and their nested pressure/easing/outline/cap/taper interpretation. Saved highlighters require the matching layered renderer and SVG path. |
-| `frameRole?: "marker" \| null` | Marker frames do not capture members. They have separate presentation flags and are excluded from exported drawing content/embedded exported scene data. Ordinary frame and undo behavior must remain intact. |
+| `frameRole?: "marker" \| null` | Marker frames do not capture members. They have separate presentation flags and are excluded from rendering and embedded SVG scenes. Editable PNG metadata retains the original restored elements. Ordinary frame and undo behavior must remain intact. |
 | `customData.frameColor` | Per-frame `fill`, `stroke`, `nameColor` overrides, distinct from host render configuration. Preserve numeric SVG stroke width separately; F01 is a defect, not a new color contract. |
 | Iframe/embeddable `scale: [number, number]` | Magnification independent of element bounds, including Shift-resize behavior. |
 | `customData.isAnchored` | Image/embed-aware resize protection; exposed by plugin scripts. |

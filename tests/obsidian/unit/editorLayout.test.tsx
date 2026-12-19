@@ -4,6 +4,7 @@
  * See dev-docs/Obsidian/customizations.md.
  */
 import React from "react";
+import { render as renderControl } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { configureObsidianCommonHost } from "@excalidraw/common/commonObsidianHost";
 import { CaptureUpdateAction } from "@excalidraw/history";
@@ -12,6 +13,7 @@ import type { StylesPanelMode } from "@excalidraw/common";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 
 import { DefaultSidebar, Excalidraw } from "@excalidraw/excalidraw";
+import { RadioGroup } from "../../../packages/excalidraw/components/RadioGroup";
 import { API } from "../../../packages/excalidraw/tests/helpers/api";
 import {
   act,
@@ -40,6 +42,26 @@ function preferences(mode: StylesPanelMode) {
     getHighlightColor: () => "#0076ff",
   });
 }
+
+it("names format radios without a second Obsidian tooltip", () => {
+  preferences("full");
+  const onChange = vi.fn();
+  const { getByRole } = renderControl(
+    <RadioGroup
+      name="exportFileType"
+      value="png"
+      choices={[
+        { value: "png", label: "PNG", ariaLabel: "PNG" },
+        { value: "svg", label: "SVG", ariaLabel: "SVG" },
+      ]}
+      onChange={onChange}
+    />,
+  );
+  const svg = getByRole("radio", { name: "SVG" });
+  expect(svg.closest("[title]")).toBeNull();
+  fireEvent.click(svg);
+  expect(onChange).toHaveBeenCalledWith("svg");
+});
 
 describe("Obsidian right-side toolbar", () => {
   it.each([

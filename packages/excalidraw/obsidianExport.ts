@@ -21,8 +21,6 @@ import {
   copyTextToSystemClipboard,
   copyToClipboard,
 } from "./clipboard";
-import { encodePngMetadata } from "./data/image";
-import { serializeAsJSON } from "./data/json";
 import { restoreAppState, restoreElements } from "./data/restore";
 import {
   exportScene,
@@ -47,7 +45,12 @@ type ExportOpts = {
   ) => { width: number; height: number; scale?: number };
 };
 
-export const exportToCanvas = ({
+/**
+ * zsviczian -- #519. Share legacy sizing across PNG and canvas exports.
+ * Compute the viewport numerically so a tiled export never sizes a canvas
+ * to the full output. The drawing scale may differ from the viewport ratio.
+ */
+const getRasterOptions = ({
   elements,
   appState,
   files,
@@ -59,8 +62,7 @@ export const exportToCanvas = ({
   exportPadding?: number;
 }) => {
   const restoredAppState = restoreAppState(appState, null);
-  return exportScene({
-    type: "canvas",
+  return {
     data: { elements, appState, files },
     config: {
       ...getExportConfigFromAppState(restoredAppState),
@@ -69,7 +71,8 @@ export const exportToCanvas = ({
       // Legacy raster exports ignore exportScale unless maxWidthOrHeight is set.
       scale: 1,
       environment: {
-        configureCanvas(canvas, width, height) {
+        getRasterDimensions(width: number, height: number) {
+          let dimensions;
           if (maxWidthOrHeight) {
             if (typeof getDimensions === "function") {
               console.warn(
@@ -81,22 +84,27 @@ export const exportToCanvas = ({
               maxWidthOrHeight < max
                 ? maxWidthOrHeight / max
                 : appState?.exportScale ?? 1;
-            canvas.width = width * scale;
-            canvas.height = height * scale;
-            return scale;
+            dimensions = {
+              width: width * scale,
+              height: height * scale,
+              scale,
+            };
+          } else {
+            dimensions = getDimensions?.(width, height) ?? { width, height };
           }
-          const dimensions = getDimensions?.(width, height) ?? {
-            width,
-            height,
+          return {
+            width: Math.trunc(dimensions.width),
+            height: Math.trunc(dimensions.height),
+            scale: dimensions.scale ?? 1,
           };
-          canvas.width = dimensions.width;
-          canvas.height = dimensions.height;
-          return dimensions.scale ?? 1;
         },
       },
     },
-  });
+  };
 };
+
+export const exportToCanvas = (opts: ExportOpts & { exportPadding?: number }) =>
+  exportScene({ type: "canvas", ...getRasterOptions(opts) });
 
 export const exportToBlob = async (
   opts: ExportOpts & {
@@ -107,8 +115,18 @@ export const exportToBlob = async (
 ): Promise<Blob> => {
   let { mimeType = MIME_TYPES.png, quality } = opts;
 
-  if (mimeType === MIME_TYPES.png && typeof quality === "number") {
-    console.warn(`"quality" will be ignored for "${MIME_TYPES.png}" mimeType`);
+  if (mimeType === MIME_TYPES.png) {
+    if (typeof quality === "number") {
+      console.warn(
+        `"quality" will be ignored for "${MIME_TYPES.png}" mimeType`,
+      );
+    }
+    const { data, config } = getRasterOptions(opts);
+    return exportScene({
+      type: "png",
+      data,
+      config: { ...config, embedScene: opts.appState?.exportEmbedScene },
+    });
   }
 
   // typo in MIME type (should be "jpeg")
@@ -132,27 +150,9 @@ export const exportToBlob = async (
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(
-      async (blob) => {
+      (blob) => {
         if (!blob) {
           return reject(new Error("couldn't export to blob"));
-        }
-        if (
-          blob &&
-          mimeType === MIME_TYPES.png &&
-          opts.appState?.exportEmbedScene
-        ) {
-          blob = await encodePngMetadata({
-            blob,
-            metadata: serializeAsJSON(
-              // NOTE as long as we're using the Scene hack, we need to ensure
-              // we pass the original, uncloned elements when serializing
-              // so that we keep ids stable (restoring keeps the ids)
-              restoreElements(opts.elements, null),
-              opts.appState,
-              opts.files || {},
-              "local",
-            ),
-          });
         }
         resolve(blob);
       },

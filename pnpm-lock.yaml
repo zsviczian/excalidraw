@@ -345,6 +345,9 @@ importers:
       clsx:
         specifier: 1.1.1
         version: 1.1.1
+      crc-32:
+        specifier: 0.3.0
+        version: 0.3.0
       es6-promise-pool:
         specifier: 2.5.0
         version: 2.5.0
@@ -379,9 +382,6 @@ importers:
         specifier: 7.1.1
         version: 7.1.1
       png-chunk-text:
-        specifier: 1.0.0
-        version: 1.0.0
-      png-chunks-encode:
         specifier: 1.0.0
         version: 1.0.0
       png-chunks-extract:
@@ -552,6 +552,9 @@ importers:
       browser-fs-access:
         specifier: 0.38.0
         version: 0.38.0
+      crc-32:
+        specifier: 0.3.0
+        version: 0.3.0
       pako:
         specifier: 2.0.3
         version: 2.0.3
@@ -559,9 +562,6 @@ importers:
         specifier: 1.2.0
         version: 1.2.0
       png-chunk-text:
-        specifier: 1.0.0
-        version: 1.0.0
-      png-chunks-encode:
         specifier: 1.0.0
         version: 1.0.0
       png-chunks-extract:
@@ -5356,9 +5356,6 @@ packages:
   png-chunk-text@1.0.0:
     resolution: {integrity: sha512-DEROKU3SkkLGWNMzru3xPVgxyd48UGuMSZvioErCure6yhOc/pRH2ZV+SEn7nmaf7WNf3NdIpH+UTrRdKyq9Lw==}
 
-  png-chunks-encode@1.0.0:
-    resolution: {integrity: sha512-J1jcHgbQRsIIgx5wxW9UmCymV3wwn4qCCJl6KYgEU/yHCh/L2Mwq/nMOkRPtmV79TLxRZj5w3tH69pvygFkDqA==}
-
   png-chunks-extract@1.0.0:
     resolution: {integrity: sha512-ZiVwF5EJ0DNZyzAqld8BP1qyJBaGOFaq9zl579qfbkcmOwWLLO4I9L8i2O4j3HkI6/35i0nKG2n+dZplxiT89Q==}
 
@@ -5787,10 +5784,6 @@ packages:
   slice-ansi@5.0.0:
     resolution: {integrity: sha512-FC+lgizVPfie0kkhqUScwRu1O/lF6NOgJmlCgK+/LYxDCTk8sGelYaHDhFcDN+Sn3Cv+3VSa4Byeo+IMCzpMgQ==}
     engines: {node: '>=12'}
-
-  sliced@1.0.1:
-    resolution: {integrity: sha512-VZBmZP8WU3sMOZm1bdgTadsQbcscK0UM8oKxKVBs4XAhUo2Xxzm/OFMGBkPusxw9xL3Uy8LrzEqGqJhclsr0yA==}
-    deprecated: Unsupported
 
   smob@1.5.0:
     resolution: {integrity: sha512-g6T+p7QO8npa+/hNx9ohv1E5pVCmWrVCUzUXJyLdMmftX6ER0oiWY/w9knEonLpnOp6b6FenKnMfR8gqwWdwig==}
@@ -11914,11 +11907,6 @@ snapshots:
 
   png-chunk-text@1.0.0: {}
 
-  png-chunks-encode@1.0.0:
-    dependencies:
-      crc-32: 0.3.0
-      sliced: 1.0.1
-
   png-chunks-extract@1.0.0:
     dependencies:
       crc-32: 0.3.0
@@ -12470,8 +12458,6 @@ snapshots:
     dependencies:
       ansi-styles: 6.2.1
       is-fullwidth-code-point: 4.0.0
-
-  sliced@1.0.1: {}
 
   smob@1.5.0: {}
 
