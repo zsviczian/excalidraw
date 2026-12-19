@@ -1,6 +1,6 @@
 {
   "name": "@zsviczian/excalidraw",
-  "version": "0.18.154",
+  "version": "0.18.155",
   "type": "module",
   "main": "./dist/prod/index.js",
   "module": "./dist/prod/index.js",
