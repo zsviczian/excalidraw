@@ -234,6 +234,12 @@ arguments, independent viewport and drawing scale, truncation, frame options
 and editable metadata. Canvas and non-PNG formats keep their previous paths.
 The single-file artifact uses upstream's local compressor without a worker URL.
 
+The optional `largeFileExport` PNG configuration lets a host supply an async
+confirmation, an abort signal, and progress handling. The encoder calls the
+confirmation with actual output dimensions above 1 billion pixels and enforces
+the 4 billion pixel and existing edge limits before prompting. The legacy PNG
+adapter forwards the options for file export. Clipboard calls ignore them.
+
 PR #468 adds upstream `exportScene` while retaining public `exportToCanvas`, `exportToSvg`, `exportToBlob` and the flat `exportToClipboard` form through `obsidianExport.ts`; the clipboard adapter also accepts upstream's new data/config form. Legacy plugin callers and scripting signatures stay unchanged. Frame palette/render settings move to explicit config rather than leaking through sanitized appState. No host protocol version changes. [Review and SVG/link evidence](pr-468-merge-review.md).
 
 The following are exposed by the fork's [root entry](../../packages/excalidraw/index.tsx) in addition to upstream's exports. Some merely re-export upstream helpers; public exposure, not a new algorithm, is the fork change.

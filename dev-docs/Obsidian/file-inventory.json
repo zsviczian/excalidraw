@@ -297,7 +297,7 @@
   "comparison": {
     "fork": {
       "files": 1541,
-      "sha256": "02387183cc55b70e01983c0f05da8db2b8d6776d9b73a13bfac50e2a084f98ee"
+      "sha256": "4ed9f069f869565ef4900da689ac8e95d881a1aedd8cc4c5ebdbc340d75f53b3"
     },
     "upstream": {
       "files": 1480,
@@ -3069,14 +3069,14 @@
     {
       "path": "packages/excalidraw/obsidianExport.ts",
       "status": "fork-only",
-      "fork_sha256": "41d65d19390720b1caa9b484fdaa662a4198f9a2e99a360851767f938a45f0eb",
+      "fork_sha256": "e8839a626b0118d33cfe885b13b980e51c5ea4c03c60aca22c2a713e6750716a",
       "upstream_sha256": null,
       "ids": [
         "OBS-007",
         "OBS-018"
       ],
       "kind": "compatibility",
-      "note": "PR #468: fork-owned legacy export option/encoding adapters delegate to upstream exportScene; preserve independent raster viewport/scale, metadata and clipboard call forms for plugin/scripts. Unified font management adds optional, standalone-compatible host hooks. See unified-font-host-hooks.md. PR #519. Share legacy raster sizing. Delegate PNG including embedded metadata to upstream before allocating any output canvas."
+      "note": "PR #468: fork-owned legacy export option/encoding adapters delegate to upstream exportScene; preserve independent raster viewport/scale, metadata and clipboard call forms for plugin/scripts. Unified font management adds optional, standalone-compatible host hooks. See unified-font-host-hooks.md. PR #519. Share legacy raster sizing. Delegate PNG including embedded metadata to upstream before allocating any output canvas. Pass through confirmed export controls for PNG files and discard them on the legacy clipboard route."
     },
     {
       "path": "packages/excalidraw/obsidianMermaidConfig.ts",
@@ -3240,7 +3240,7 @@
     {
       "path": "packages/excalidraw/scene/export.ts",
       "status": "modified",
-      "fork_sha256": "fe615339bdf3684f2f521f1fd039ac09a9d503426747b3de395e0a59b85ed22d",
+      "fork_sha256": "1fcee22a2f4f296397ec244258230b662f49091b530048fa52cb679b9c1470ac",
       "upstream_sha256": "59a7597def7bbe86eba133bb698cb4a9015df2ce0e92abe047be08d067170355",
       "ids": [
         "OBS-007",
@@ -3249,7 +3249,7 @@
         "OBS-018"
       ],
       "kind": "compatibility",
-      "note": "PR #468: consolidate PDF marker exclusion before shared upstream export preparation; preserve custom labels/rawText and explicit host frame colors; narrow canvas environment hook supports legacy independent viewport/scale. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #475: Adopt upstream CPU-backed PNG context; retain legacy host exports, marker filtering and frame/rawText semantics. See pr-475-merge-review.md. Unified font management adds optional, standalone-compatible host hooks. See unified-font-host-hooks.md. PR #508: Adopt standalone output-size measurement and retain the fork export pipeline. PR #519. Filter PDF markers in shared restoration and apply the independent legacy viewport before tile selection. Preserve frame colors and SVG font policy."
+      "note": "PR #468: consolidate PDF marker exclusion before shared upstream export preparation; preserve custom labels/rawText and explicit host frame colors; narrow canvas environment hook supports legacy independent viewport/scale. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #475: Adopt upstream CPU-backed PNG context; retain legacy host exports, marker filtering and frame/rawText semantics. See pr-475-merge-review.md. Unified font management adds optional, standalone-compatible host hooks. See unified-font-host-hooks.md. PR #508: Adopt standalone output-size measurement and retain the fork export pipeline. PR #519. Filter PDF markers in shared restoration and apply the independent legacy viewport before tile selection. Preserve frame colors and SVG font policy. Route host confirmation, progress, and cancellation through the PNG encoder. Check cancellation around preparation and metadata encoding and leave clipboard limits in force."
     },
     {
       "path": "packages/excalidraw/scene/normalize.ts",
@@ -3272,6 +3272,17 @@
       ],
       "kind": "presentation",
       "note": "Use gray instead of black translucent scrollbar styling."
+    },
+    {
+      "path": "packages/excalidraw/scene/tiledPng.ts",
+      "status": "modified",
+      "fork_sha256": "37871a8a1185918d06a0622b60bd2b230688e9315f747928ad312df559f8ea06",
+      "upstream_sha256": "8a6fea3ffe3385ca791c03aad47a597d6bea9b4e9d21d4bcd43b793c93653027",
+      "ids": [
+        "OBS-018"
+      ],
+      "kind": "diagnostics",
+      "note": "Report requested dimensions and scale and the exact tiled PNG size limit exceeded, using the existing limits and error name. For host file exports, confirm above 1 billion pixels and allow up to 4 billion. Keep the edge limit and existing policy for other callers. Check cancellation between bands."
     },
     {
       "path": "packages/excalidraw/scene/types.ts",
@@ -3410,7 +3421,7 @@
     {
       "path": "packages/excalidraw/tests/obsidianExport.test.ts",
       "status": "fork-only",
-      "fork_sha256": "a5600f90feaef43b68f141188b1e80fac747f4c47b99305baacba93d8fd22ba0",
+      "fork_sha256": "7111fb32b8109eb683bf2b024af3cf7083916fd65be98ad976a4a79adbeaf74a",
       "upstream_sha256": null,
       "ids": [
         "OBS-007",
@@ -3420,7 +3431,7 @@
         "OBS-033"
       ],
       "kind": "regression-test",
-      "note": "PR #468: ten independent real-pipeline tests cover legacy/root/utility exports, dimensions, colors, markers, SVG metadata/links, frame clipping, JPEG and clipboard. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #477: hoist actual root/utility imports out of individual five-second cold-import assertions; all ten real export checks preserved, no blanket timeout increase. PR #477 final focused lint: mechanical import/bracing/template formatting, explicit built-payload evaluation/XML-control justifications and stdout/stderr reporting. Zero errors/warnings with JSON formatter; source/model/browser assertions preserved. PR #508: Verify the 1× host default and dimensions from a 4.7× export. PR #519. Reject empty and oversized legacy PNG dimensions before drawing."
+      "note": "PR #468: ten independent real-pipeline tests cover legacy/root/utility exports, dimensions, colors, markers, SVG metadata/links, frame clipping, JPEG and clipboard. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. PR #477: hoist actual root/utility imports out of individual five-second cold-import assertions; all ten real export checks preserved, no blanket timeout increase. PR #477 final focused lint: mechanical import/bracing/template formatting, explicit built-payload evaluation/XML-control justifications and stdout/stderr reporting. Zero errors/warnings with JSON formatter; source/model/browser assertions preserved. PR #508: Verify the 1× host default and dimensions from a 4.7× export. PR #519. Reject empty and oversized legacy PNG dimensions before drawing. Verify the exact 84746 by 38314 request is refused by default, offered only for opt-in file export, and can be canceled during rendering. Verify rejection above 4 billion before confirmation."
     },
     {
       "path": "packages/excalidraw/tests/obsidianFonts.test.ts",
@@ -3500,6 +3511,18 @@
       ],
       "kind": "regression-test",
       "note": "PR #477: semantic toolbar test IDs accept current ToolType values including Mermaid; remove stale TOOL_TYPE indexing. Test-only type repair."
+    },
+    {
+      "path": "packages/excalidraw/tests/scene/tiledPng.test.ts",
+      "status": "modified",
+      "fork_sha256": "d2e706f8e8d70ceafe25447b603674ef2f7fdca00afe37152e29ef33a4a5ef64",
+      "upstream_sha256": "a8b9226c3ac075048dc0a5768f833a3d561b706c19861a4a375e696c8905760e",
+      "ids": [
+        "OBS-018",
+        "OBS-033"
+      ],
+      "kind": "regression-test",
+      "note": "Verify the tiled PNG error reports dimensions, scale and the specific limit without starting rendering."
     },
     {
       "path": "packages/excalidraw/tests/tool.test.tsx",

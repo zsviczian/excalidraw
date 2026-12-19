@@ -29,6 +29,7 @@ import {
 } from "./scene/export";
 
 import type { AppState, BinaryFiles } from "./types";
+import type { LargePngFileExport } from "./scene/tiledPng";
 
 export { MIME_TYPES };
 
@@ -111,6 +112,7 @@ export const exportToBlob = async (
     mimeType?: string;
     quality?: number;
     exportPadding?: number;
+    largeFileExport?: LargePngFileExport;
   },
 ): Promise<Blob> => {
   let { mimeType = MIME_TYPES.png, quality } = opts;
@@ -125,7 +127,11 @@ export const exportToBlob = async (
     return exportScene({
       type: "png",
       data,
-      config: { ...config, embedScene: opts.appState?.exportEmbedScene },
+      config: {
+        ...config,
+        embedScene: opts.appState?.exportEmbedScene,
+        largeFileExport: opts.largeFileExport,
+      },
     });
   }
 
@@ -212,7 +218,9 @@ export const exportToClipboard = async (
     const svg = await exportToSvg(opts);
     await copyTextToSystemClipboard(svg.outerHTML);
   } else if (opts.type === "png") {
-    await copyBlobToClipboardAsPng(exportToBlob(opts));
+    await copyBlobToClipboardAsPng(
+      exportToBlob({ ...opts, largeFileExport: undefined }),
+    );
   } else if (opts.type === "json") {
     await copyToClipboard(
       getNonDeletedElements(restoreElements(opts.elements, null)),

@@ -17,7 +17,7 @@ import type {
 } from "@excalidraw/element/types";
 
 import { encodePngChunk, pngEnd, pngHeader } from "../data/image";
-import { CanvasError } from "../errors";
+import { AbortError, CanvasError } from "../errors";
 import { isOpaqueCanvasBackground } from "../renderer/helpers";
 import { renderStaticScene } from "../renderer/staticScene";
 
@@ -38,6 +38,8 @@ const MAX_BAND_PIXELS = 1024 ** 2;
 // can exceed that area, but still needs a bound on total encoding work.
 export const LARGE_PNG_PIXELS = 1_000_000_000;
 const MAX_PNG_PIXELS = 2 ** 31;
+// zsviczian: Reserve the higher cap for an explicitly confirmed file export.
+const MAX_LARGE_PNG_FILE_PIXELS = 4_000_000_000;
 // Draw past the cut so antialiasing and image sampling work at tile edges.
 const BLEED = 16;
 const TILE_SIZE = MAX_CANVAS_EDGE - 2 * BLEED;
@@ -47,22 +49,47 @@ const MAX_DECODED_IMAGE_BYTES = 300 * 1024 ** 2;
 // For all the copies of images held at any time.
 const MAX_IMAGE_COPY_BYTES = 256 * 1024 ** 2;
 
+// zsviczian: Report the actual limit that refused the host's PNG export.
+const getPngSizeError = (
+  width: number,
+  height: number,
+  scale: number,
+  allowLargeScene = false,
+  largeFile = false,
+) => {
+  const outputPixels = width * height;
+  if (!Number.isSafeInteger(outputPixels)) {
+    return "output area is not a safe integer";
+  }
+  if (Math.max(width, height) > MAX_BAND_PIXELS) {
+    return `output edge exceeds ${MAX_BAND_PIXELS} pixels`;
+  }
+  const maxPixels = largeFile ? MAX_LARGE_PNG_FILE_PIXELS : MAX_PNG_PIXELS;
+  if (outputPixels > maxPixels) {
+    return `output area exceeds ${maxPixels} pixels`;
+  }
+  // Undo only upscaling. Downscaling an oversized scene should still work.
+  const upscale = Math.max(1, scale);
+  const scenePixels =
+    Math.round(width / upscale) * Math.round(height / upscale);
+  if (!allowLargeScene && !(scenePixels <= LARGE_PNG_PIXELS)) {
+    return `scene area of ${scenePixels} pixels exceeds ${LARGE_PNG_PIXELS} before upscaling`;
+  }
+  return null;
+};
+
 export const isPngSizeSupported = (
   width: number,
   height: number,
   scale: number,
   allowLargeScene = false,
-) => {
-  // Undo only upscaling. Downscaling an oversized scene should still work.
-  const upscale = Math.max(1, scale);
-  const scenePixels =
-    Math.round(width / upscale) * Math.round(height / upscale);
-  return (
-    Number.isSafeInteger(width * height) &&
-    Math.max(width, height) <= MAX_BAND_PIXELS &&
-    (allowLargeScene || scenePixels <= LARGE_PNG_PIXELS) &&
-    width * height <= MAX_PNG_PIXELS
-  );
+) => getPngSizeError(width, height, scale, allowLargeScene) === null;
+
+/** Host approval and cancellation for a user-initiated PNG file export. */
+export type LargePngFileExport = {
+  confirm: (size: { width: number; height: number }) => Promise<boolean>;
+  signal: AbortSignal;
+  onProgress: (fraction: number) => void;
 };
 
 // Without memory, or once lost, a canvas can read as transparent rather than
@@ -211,18 +238,43 @@ export const renderTiledPng = async ({
   height,
   onProgress,
   allowLargeScene,
+  largeFileExport,
 }: {
   scene: StaticSceneRenderConfig;
   width: number;
   height: number;
   onProgress?: (fraction: number) => void;
   allowLargeScene?: boolean;
+  largeFileExport?: LargePngFileExport;
 }) => {
-  if (!isPngSizeSupported(width, height, scene.scale, allowLargeScene)) {
-    throw new CanvasError("Error: Canvas too big", "CANVAS_POSSIBLY_TOO_BIG");
+  const largeFile =
+    width * height > LARGE_PNG_PIXELS ? largeFileExport : undefined;
+  largeFileExport?.signal.throwIfAborted();
+  const sizeError = getPngSizeError(
+    width,
+    height,
+    scene.scale,
+    allowLargeScene || !!largeFile,
+    !!largeFile,
+  );
+  if (sizeError) {
+    throw new CanvasError(
+      `Tiled PNG export rejected: ${width} × ${height} px at ${scene.scale}× (${
+        width * height
+      } pixels). ${sizeError}.`,
+      "CANVAS_POSSIBLY_TOO_BIG",
+    );
   }
 
-  onProgress?.(0);
+  if (largeFile && !(await largeFile.confirm({ width, height }))) {
+    throw new AbortError();
+  }
+  const reportProgress = (fraction: number) => {
+    largeFileExport?.signal.throwIfAborted();
+    onProgress?.(fraction);
+    largeFile?.onProgress(fraction);
+  };
+  reportProgress(0);
   const { canvas, appState, scale } = scene;
   const ownerWindow = canvas.ownerDocument?.defaultView;
   const tileWidth = Math.min(width, TILE_SIZE);
@@ -364,7 +416,7 @@ export const renderTiledPng = async ({
         await new Promise((resolve) => ownerWindow.setTimeout(resolve, 0));
         pausedAt = ownerWindow.performance.now();
         // The caller can stop the export from here, by throwing.
-        onProgress?.(encodedRows / height);
+        reportProgress(encodedRows / height);
       }
     }
     // A canvas can lose what was drawn on it. From here on, the band is
@@ -380,6 +432,7 @@ export const renderTiledPng = async ({
 
   const columns = Math.ceil(width / tileWidth);
   const drawBand = async (y: number, buffer: ArrayBuffer): Promise<PngBand> => {
+    largeFileExport?.signal.throwIfAborted();
     const h = Math.min(bandHeight, height - y);
     const rows = new Uint8Array(buffer, 0, h * stride);
     const band = bounds.filter((box) => box.top <= y + h && box.bottom >= y);
@@ -446,9 +499,20 @@ export const renderTiledPng = async ({
     for (let y = bandHeight; ; y += bandHeight) {
       // Overlap drawing and compression, but never queue raw bands. We get
       // the previous buffer back for the following draw.
-      const pending = compress(band);
-      const next = band.last ? null : await drawBand(y, spare);
-      const result = await pending;
+      // Wait for both operations before releasing the canvas and worker,
+      // even if cancellation throws while drawing the next band.
+      const [compressed, drawn] = await Promise.allSettled([
+        compress(band),
+        band.last ? null : drawBand(y, spare),
+      ]);
+      if (drawn.status === "rejected") {
+        throw drawn.reason;
+      }
+      if (compressed.status === "rejected") {
+        throw compressed.reason;
+      }
+      const result = compressed.value;
+      const next = drawn.value;
       if (!result) {
         return null;
       }
@@ -460,7 +524,7 @@ export const renderTiledPng = async ({
       // Don't go back when starting over after a worker failure.
       if (y > encodedRows) {
         encodedRows = Math.min(y, height);
-        onProgress?.(encodedRows / height);
+        reportProgress(encodedRows / height);
       }
       if (!next) {
         return parts;

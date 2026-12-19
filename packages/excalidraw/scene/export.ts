@@ -82,6 +82,7 @@ import {
 } from "../clipboard";
 
 import { isPngSizeSupported, renderTiledPng, shouldTilePng } from "./tiledPng";
+import type { LargePngFileExport } from "./tiledPng"; // zsviczian: confirmed host PNG file export
 
 import type { FontResolvers } from "../fonts";
 
@@ -1080,6 +1081,7 @@ const exportToPng = async (
     ...target,
     onProgress: config?.onProgress,
     allowLargeScene: config?.allowLargeScene,
+    largeFileExport: config?.largeFileExport,
   });
 };
 
@@ -1555,6 +1557,8 @@ export const getReducedClipboardSize = (
 export { MIME_TYPES };
 
 type ExportToPngConfig = ExportSceneConfig & {
+  /** zsviczian: Opt-in workflow for a host saving a PNG to a file. */
+  largeFileExport?: LargePngFileExport;
   /** Allow a confirmed large drawing to exceed the unscaled area guard.
    * The encoder's absolute pixel and edge limits still apply. */
   allowLargeScene?: boolean;
@@ -1597,7 +1601,13 @@ const exportToBlob = async (
     config = { ...config, canvasBackgroundColor: undefined };
   }
 
+  const largeFileExport =
+    opts.type === "png" && destination !== "clipboard"
+      ? opts.config?.largeFileExport
+      : undefined;
+  largeFileExport?.signal.throwIfAborted();
   const prepared = await prepareCanvasExport({ data, config });
+  largeFileExport?.signal.throwIfAborted();
   if (opts.type === "jpeg") {
     return canvasToBlob(
       renderExportCanvas(prepared),
@@ -1614,9 +1624,10 @@ const exportToBlob = async (
       "CLIPBOARD_IMAGE_TOO_BIG",
     );
   }
-  const blob = await exportToPng(prepared, opts.config);
+  const blob = await exportToPng(prepared, { ...opts.config, largeFileExport });
+  largeFileExport?.signal.throwIfAborted();
   if (opts.config?.embedScene) {
-    return encodePngMetadata({
+    const embedded = await encodePngMetadata({
       blob,
       metadata: serializeAsJSON(
         // Keep the original ids and exclude synthetic elements like frame labels.
@@ -1626,6 +1637,8 @@ const exportToBlob = async (
         "local",
       ),
     });
+    largeFileExport?.signal.throwIfAborted();
+    return embedded;
   }
   return blob;
 };

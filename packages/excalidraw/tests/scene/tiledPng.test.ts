@@ -87,16 +87,29 @@ describe("large PNG exports", () => {
     });
     await expect(exportRectangle(21500, 18500, 2)).rejects.toBe(firstTile);
     render.mockClear();
-    for (const [width, height, scale] of [
-      [43000, 37000, 1],
-      [25000, 25000, 2],
-      [600000, 10, 2],
-    ]) {
-      await expect(exportRectangle(width, height, scale)).rejects.toMatchObject(
-        {
-          name: "CANVAS_POSSIBLY_TOO_BIG",
-        },
-      );
+    for (const [width, height, scale, dimensions, limit] of [
+      [
+        43000,
+        37000,
+        1,
+        "43000 × 37000",
+        "scene area of 1591000000 pixels exceeds 1000000000",
+      ],
+      [
+        25000,
+        25000,
+        2,
+        "50000 × 50000",
+        "output area exceeds 2147483648 pixels",
+      ],
+      [600000, 10, 2, "1200000 × 20", "output edge exceeds 1048576 pixels"],
+    ] as const) {
+      const result = exportRectangle(width, height, scale);
+      await expect(result).rejects.toMatchObject({
+        name: "CANVAS_POSSIBLY_TOO_BIG",
+        message: expect.stringContaining(`${dimensions} px at ${scale}×`),
+      });
+      await expect(result).rejects.toThrow(limit);
     }
     expect(render).not.toHaveBeenCalled();
   });

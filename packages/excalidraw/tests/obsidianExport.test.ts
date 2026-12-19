@@ -260,6 +260,53 @@ it("rejects empty or oversized legacy PNG dimensions before drawing", async () =
   expect(render).not.toHaveBeenCalled();
 });
 
+it("offers the exact dimensions above the default PNG limit only for a confirmed file export", async () => {
+  const render = vi.spyOn(canvasRenderer, "renderStaticScene");
+  const controller = new AbortController();
+  const confirm = vi.fn().mockResolvedValue(false);
+  const onProgress = vi.fn();
+  const largeFileExport = { confirm, onProgress, signal: controller.signal };
+  const options = {
+    ...data(),
+    getDimensions: () => ({ width: 84746.5, height: 38314.5, scale: 2 }),
+  };
+  await expect(exportToBlob(options)).rejects.toMatchObject({
+    name: "CANVAS_POSSIBLY_TOO_BIG",
+  });
+  await expect(
+    exportToBlob({ ...options, largeFileExport }),
+  ).rejects.toMatchObject({
+    name: "AbortError",
+  });
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(confirm).toHaveBeenCalledWith({ width: 84746, height: 38314 });
+  expect(render).not.toHaveBeenCalled();
+
+  confirm.mockClear();
+  const tooLarge = {
+    ...options,
+    getDimensions: () => ({ width: 100001, height: 40000, scale: 2 }),
+  };
+  await expect(exportToBlob({ ...tooLarge, largeFileExport })).rejects.toThrow(
+    "output area exceeds 4000000000 pixels",
+  );
+  expect(confirm).not.toHaveBeenCalled();
+
+  confirm.mockResolvedValue(true);
+  // Cancel after the first encoded band to avoid rendering billions of pixels.
+  onProgress.mockImplementation((fraction: number) => {
+    if (fraction > 0) controller.abort();
+  });
+  await expect(
+    exportToBlob({ ...options, largeFileExport }),
+  ).rejects.toMatchObject({
+    name: "AbortError",
+  });
+  expect(render).toHaveBeenCalled();
+  expect(onProgress).toHaveBeenCalledWith(0);
+  expect(onProgress).toHaveBeenCalledWith(expect.any(Number));
+});
+
 it("preserves JPEG alias/background/quality and PNG encoding", async () => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
   const toBlob = vi

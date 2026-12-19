@@ -336,6 +336,18 @@ See the [merge review](pr-471-merge-review.md) for coverage and platform limits.
 
 [PR #519](pr-519-merge-review.md) Obsidian file, vault and automation PNG exports can tile above 4096 pixels per side through the same exportScene pipeline. A browser regression checks canvas allocation, seams and editable metadata. Existing CLI safeguards and the separate screenshot path still apply.
 
+The tiled PNG encoder reports the resolved dimensions, scale, and violated size
+limit in the existing `CANVAS_POSSIBLY_TOO_BIG` error. The plugin logs that
+error along with the requested scale and export target. The PNG regression
+exercises scene area, output area, and edge limits before rendering starts.
+
+The Obsidian desktop download dialog can confirm exports over 1 billion output
+pixels and request up to 4 billion. The encoder asks with the resolved dimensions
+before drawing any tiles, then reports progress and obeys cancellation. The
+standalone dialog, clipboard, and exports without host approval keep their
+existing policy. The legacy adapter regression covers approval, refusal at the
+new limit, and cancellation after a band starts encoding.
+
 PR #508 adds display-scale choices to the standalone image export dialog.
 Obsidian keeps its 1× editor default and independent granular export control.
 See the [merge review](pr-508-merge-review.md).
