@@ -18,9 +18,15 @@ Repository policies remain in [AGENTS.md](../../AGENTS.md) and [CONTRIBUTING.md]
 
 ## Reviewed merge checkpoints
 
+### PR #520 line previews and lasso rendering
+
+The current upstream inventory baseline is `c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c`.
+The [merge review](pr-520-merge-review.md) records the drawing and lasso tests,
+the retained trail offset correction, and the static-canvas state conflict.
+
 ### PR #519 tiled PNG exports
 
-The current upstream inventory baseline is `9743fa54f920249a594305c9306e8204b6dbeaf7`.
+The historical upstream inventory baseline is `9743fa54f920249a594305c9306e8204b6dbeaf7`.
 The [merge review](pr-519-merge-review.md) records the legacy PNG adapter,
 marker filtering, dialog changes and validation.
 
@@ -361,7 +367,7 @@ Requires Python 3.10+ only. Run from the fork monorepo root. No dependency insta
 
 ```bash
 python dev-docs/Obsidian/test_audit.py
-python dev-docs/Obsidian/audit.py --upstream-ref 9743fa54f920249a594305c9306e8204b6dbeaf7
+python dev-docs/Obsidian/audit.py --upstream-ref c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c
 ```
 
 `--upstream` can instead name the supplied upstream ZIP. `--fork` defaults to the repository containing this script and can also name a clean directory or ZIP. Comparing the **original** fork ZIP against the handoff ledger should report the two intentional root-policy edits; use the patched checkout for a clean handoff comparison.

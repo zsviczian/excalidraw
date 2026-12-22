@@ -348,6 +348,72 @@ try {
       true,
     );
     await run(
+      "offset-editor-pointer-trails",
+      async () => {
+        const trail = page.locator('.SVGLayer path[d]:not([d=""])');
+        const sceneIds = () =>
+          page.evaluate(() =>
+            window.__testAPI.getSceneElements().map((element) => element.id),
+          );
+        const before = await sceneIds();
+        await page.evaluate(() => {
+          // A transformed pane becomes the fixed-position SVG's containing block.
+          document.getElementById("root").style.transform =
+            "translate(120px, 75px)";
+          window.__testAPI.refresh();
+        });
+        try {
+          for (const type of ["lasso", "laser"]) {
+            await page.evaluate(
+              (type) => window.__testAPI.setActiveTool({ type }),
+              type,
+            );
+            await page.waitForFunction(
+              (type) => window.__testAPI.getAppState().activeTool.type === type,
+              type,
+            );
+            await page.mouse.move(520, 365);
+            await page.mouse.down();
+            try {
+              await page.mouse.move(625, 365, { steps: 8 });
+              await page.mouse.move(625, 445, { steps: 8 });
+              await page.mouse.move(560, 445, { steps: 8 });
+              await trail.waitFor({ state: "attached" });
+              const bounds = await trail.evaluate((path) => {
+                const { left, top } = path.getBoundingClientRect();
+                return { left, top };
+              });
+              assert.ok(
+                Math.abs(bounds.left - 520) <= 16 &&
+                  Math.abs(bounds.top - 365) <= 16,
+                `${type} trail is offset from the gesture: ${JSON.stringify(
+                  bounds,
+                )}`,
+              );
+            } finally {
+              await page.mouse.up();
+            }
+            await trail.waitFor({ state: "detached" });
+          }
+          assert.deepEqual(await sceneIds(), before);
+          return {
+            assertions: [
+              "lasso and laser follow the pointer in a transformed editor pane",
+              "releasing the pointer clears each trail without creating scene elements",
+            ],
+          };
+        } finally {
+          await page.evaluate(() => {
+            document.getElementById("root").style.removeProperty("transform");
+            window.__testAPI.refresh();
+            window.__testAPI.setActiveTool({ type: "selection" });
+          });
+        }
+      },
+      true,
+      ["P07", "P09"],
+    );
+    await run(
       "scheduled-tools-still-author",
       async () => {
         const original = await page.evaluate(() =>

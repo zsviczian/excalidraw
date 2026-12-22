@@ -384,6 +384,11 @@ PR #518 retires the inert `Object.values(elementWithCanvasCache)` loop in [Shape
 
 **PR #469 (2026-10-20):** The complete reactUtils.ts and renderer/animation.ts fork deltas retire: both files now match incoming upstream bytes. Its per-window queues/cancellation and per-instance symbols cover the old owner-scheduler need. Trail offsets and fork-only interaction/highlighter paths remain, so this ID remains active. [Merge review](pr-469-merge-review.md).
 
+**PR #520:** Lasso geometry moves to `LassoPath`, which inherits the existing
+`AnimatedTrail.startPath` offset correction alongside the laser tool.
+Upstream creates the SVG path in the owning document. The
+[merge review](pr-520-merge-review.md) records the translated-pane regression.
+
 **Good upstream candidates, still required here.** [renderer/animation.ts](../../packages/excalidraw/renderer/animation.ts) changes the scheduler from a single global queue into per-window scheduler state; each animation/timer retains its creating scheduler. rAF, timeout, cancellation, idle state, and resets use that ownership. `throttleRAF`, batched throttled React callbacks, pan/scrollbar movement, and animated trails accept/propagate the owner window. InteractiveCanvas uses the supplied owner DPI instead of global `window.devicePixelRatio`. Renderer computed styles are also owner-window based.
 
 `P: PackageManager.ts` can share one evaluated runtime across views in different windows, while `ExcalidrawRoot.ts` mounts a stable ownerDocument per root. The supplied upstream's ownerDocument prop is useful but **does not already include these scheduler changes**. Browser-wide singletons can stall or cross-cancel another window when the main one is backgrounded. Generalize these fixes upstream and retire duplicate fork hunks only when source ownership and cancellation semantics are equivalent. Trail coordinate offsets remain a separate embedded-layout requirement. **Gate:** V03, V11; focused tests assert independent animation progress and schedule/cancel behavior.
@@ -523,6 +528,11 @@ desktop Tray at 950, 800, 700, and 600 pixels in main and popout windows.
 **Minimize around upstream renderers.** [staticScene.ts](../../packages/excalidraw/renderer/staticScene.ts) supports independent horizontal/vertical grid lines, regular/bold colors, dark-mode color treatment, link icon opacity and text-link affordances. Interactive rendering adds host-aware contrast highlights, stronger search-result emphasis, and thinner selection/binding outlines/handles. Search emphasis persists until selection changes. Renderer state selectors forward the required host fields; scrollbar gray and frame presentation are additional narrow visual differences. [CanvasGridSize.tsx](../../packages/excalidraw/components/Stats/CanvasGridSize.tsx) adds a grid-size editor beside upstream's **gridStep** editor.
 
 `P: ExcalidrawView.ts`, common-host highlight capability, and EA selection/grid workflows drive these settings. Upstream has a grid and selection visuals, but the supplied controls do not make `CanvasGridSize` redundant: size and step are different state properties. A generic parameterized upstream grid control could replace that small copied component. Consolidate renderer knobs into upstream render configuration only when dark-mode and per-root ownership are preserved. **Gate:** V07, V09, V10.
+
+**PR #520:** The static canvas keeps the host link opacity, grid colors and
+directions, and frame colors. Binding previews stay in the interactive canvas
+and no longer invalidate the static canvas. Stats uses the draft line's
+version for live updates and retains the host grid-size row.
 
 <a id="obs-028"></a>
 ## OBS-028 — Zoom, pen/touch gestures, and navigation
