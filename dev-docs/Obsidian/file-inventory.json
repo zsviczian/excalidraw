@@ -297,7 +297,7 @@
   "comparison": {
     "fork": {
       "files": 1543,
-      "sha256": "f8a9ee19a5d4c918e6960ae0a26c2fb7527409bc84ec148fb9b4b21831718f25"
+      "sha256": "f2902f404b70c4627a813ef04076166eab511a44c84564af6492a2dda48440e7"
     },
     "upstream": {
       "files": 1482,
@@ -1075,7 +1075,7 @@
     {
       "path": "package.json",
       "status": "modified",
-      "fork_sha256": "afba56ed7ecd81466f60344d85abc72ebbd7500d5c22411eec8a503cf765c114",
+      "fork_sha256": "a3bb6f8af80069893580d5ce722bdeac9a08540b519333260c4f28de71b1aaa0",
       "upstream_sha256": "02549a451ee7b70eb9f7fd94ac00de2b7aa854463a1d13cfcf34be2e97cbe465",
       "ids": [
         "OBS-002",
@@ -1083,7 +1083,7 @@
         "OBS-033"
       ],
       "kind": "packaging",
-      "note": "Fork export/update scripts, dependency resolutions/overrides, and Yarn dependency; do not mistake lockfile churn for product behavior. Root source-map-js resolution pins patched 1.2.2 (2026-10-11 dependency review). PR #475: Adopt upstream stats scripts and Playwright; preserve fork scripts/security resolutions. See pr-475-merge-review.md. PR #477: additive owned/source/browser/package test commands; align development-only @vitest/coverage-v8 with Vitest 3.0.6. Runtime dependencies unchanged."
+      "note": "Fork export/update scripts, dependency resolutions/overrides, and Yarn dependency; do not mistake lockfile churn for product behavior. Root source-map-js resolution pins patched 1.2.2 (2026-10-11 dependency review). PR #475: Adopt upstream stats scripts and Playwright; preserve fork scripts/security resolutions. See pr-475-merge-review.md. PR #477: additive owned/source/browser/package test commands; align development-only @vitest/coverage-v8 with Vitest 3.0.6. Runtime dependencies unchanged. Declare the root Obsidian tests' direct imports of pako and workspace math, including pako types, as development dependencies for clean pnpm installs (plugin PR #3126)."
     },
     {
       "path": "packages/common/src/commonObsidianHost.test.ts",
@@ -3658,14 +3658,14 @@
     {
       "path": "pnpm-lock.yaml",
       "status": "modified",
-      "fork_sha256": "793840e90c14a47bbd92fe5ae7849628e38cf5e5e1732cbdfcb3895ff698790b",
+      "fork_sha256": "a95ffc00a5a219d7bae9098f7fae1023b62b192705924452e8fa37a9adb122c7",
       "upstream_sha256": "f75e8c9576b006558f9d18a7e4210c25631c8131b4314e18d9e15cd87a967962",
       "ids": [
         "OBS-002",
         "OBS-033"
       ],
       "kind": "packaging",
-      "note": "Record the exact pnpm graph with fork dependency overrides, test tooling and workspace links. PR #506: Lock the Sloppy workspace links and test-only Rough.js parity dependency. PR #519. Direct crc-32 replaces png-chunks-encode and removes sliced. Existing overrides and workspace links remain."
+      "note": "Record the exact pnpm graph with fork dependency overrides, test tooling and workspace links. PR #506: Lock the Sloppy workspace links and test-only Rough.js parity dependency. PR #519. Direct crc-32 replaces png-chunks-encode and removes sliced. Existing overrides and workspace links remain. Lock the root test imports using the editor's existing pako versions and local math workspace link."
     },
     {
       "path": "pnpm-workspace.yaml",
