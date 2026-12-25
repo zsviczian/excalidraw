@@ -697,6 +697,12 @@ scene-file loader. See the [review](pr-472-merge-review.md).
 <a id="obs-033"></a>
 ## OBS-033 — Fork regression tests and fixture adaptations
 
+The root test workspace declares its direct pako, pako type, and workspace
+math dependencies. A frozen pnpm install can resolve the independent wasm
+and ellipse tests without relying on packages installed by the editor or
+the consuming plugin. These dependencies are development-only. See
+[plugin PR #3126](https://github.com/zsviczian/obsidian-excalidraw-plugin/pull/3126).
+
 **PR #491:** Eight independent mounted-editor/reconciliation cases protect raw
 Markdown versus parsed labels, window-blur continuation, actual document-focus
 submission, external updates, local drafts, deletion and unmount. The new actual

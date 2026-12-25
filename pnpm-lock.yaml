@@ -33,6 +33,9 @@ importers:
       '@excalidraw/history':
         specifier: workspace:*
         version: link:packages/history
+      '@excalidraw/math':
+        specifier: workspace:*
+        version: link:packages/math
       '@excalidraw/prettier-config':
         specifier: 1.0.2
         version: 1.0.2
@@ -60,6 +63,9 @@ importers:
       '@types/node':
         specifier: 22.13.10
         version: 22.13.10
+      '@types/pako':
+        specifier: 2.0.3
+        version: 2.0.3
       '@types/react':
         specifier: 19.0.10
         version: 19.0.10
@@ -129,6 +135,9 @@ importers:
       lint-staged:
         specifier: 12.3.7
         version: 12.3.7(enquirer@2.4.1)
+      pako:
+        specifier: 2.0.3
+        version: 2.0.3
       pepjs:
         specifier: 0.5.3
         version: 0.5.3

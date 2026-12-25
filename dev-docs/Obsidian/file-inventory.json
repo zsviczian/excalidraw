@@ -297,7 +297,7 @@
   "comparison": {
     "fork": {
       "files": 1543,
-      "sha256": "f8a9ee19a5d4c918e6960ae0a26c2fb7527409bc84ec148fb9b4b21831718f25"
+      "sha256": "2d2a445169516617bb2fec7fc9ad5cc0139490cf2b3efdff760beae01848f241"
     },
     "upstream": {
       "files": 1482,
@@ -1075,7 +1075,7 @@
     {
       "path": "package.json",
       "status": "modified",
-      "fork_sha256": "afba56ed7ecd81466f60344d85abc72ebbd7500d5c22411eec8a503cf765c114",
+      "fork_sha256": "a3bb6f8af80069893580d5ce722bdeac9a08540b519333260c4f28de71b1aaa0",
       "upstream_sha256": "02549a451ee7b70eb9f7fd94ac00de2b7aa854463a1d13cfcf34be2e97cbe465",
       "ids": [
         "OBS-002",
@@ -1083,7 +1083,7 @@
         "OBS-033"
       ],
       "kind": "packaging",
-      "note": "Fork export/update scripts, dependency resolutions/overrides, and Yarn dependency; do not mistake lockfile churn for product behavior. Root source-map-js resolution pins patched 1.2.2 (2026-10-11 dependency review). PR #475: Adopt upstream stats scripts and Playwright; preserve fork scripts/security resolutions. See pr-475-merge-review.md. PR #477: additive owned/source/browser/package test commands; align development-only @vitest/coverage-v8 with Vitest 3.0.6. Runtime dependencies unchanged."
+      "note": "Fork export/update scripts, dependency resolutions/overrides, and Yarn dependency; do not mistake lockfile churn for product behavior. Root source-map-js resolution pins patched 1.2.2 (2026-10-11 dependency review). PR #475: Adopt upstream stats scripts and Playwright; preserve fork scripts/security resolutions. See pr-475-merge-review.md. PR #477: additive owned/source/browser/package test commands; align development-only @vitest/coverage-v8 with Vitest 3.0.6. Runtime dependencies unchanged. Declare the root Obsidian tests' direct imports of pako and workspace math, including pako types, as development dependencies for clean pnpm installs (plugin PR #3126)."
     },
     {
       "path": "packages/common/src/commonObsidianHost.test.ts",
@@ -3153,7 +3153,7 @@
     {
       "path": "packages/excalidraw/package.json",
       "status": "modified",
-      "fork_sha256": "1ec71364ae46b6196ad995cecb82f00e6510ea9bf29d72b802c33d708fea9077",
+      "fork_sha256": "05e9d2c43b5b8d82225f5d6928a2e174e37394ee6e1306aa15563383fba5f92f",
       "upstream_sha256": "c365158d2ecb6726afeef69c9078b6aa303b62e6341b1923bbd02a654615817c",
       "ids": [
         "OBS-002",
@@ -3161,7 +3161,7 @@
         "OBS-004"
       ],
       "kind": "packaging",
-      "note": "Fork name/version, types and ESM/IIFE build scripts, publish hook, dependency changes, and stale example commands; verify ESM/type export graph separately from IIFE. Sass 1.51.0 is build-only and moves to development dependencies without changing the compiler version. PR #465: reviewed crop-independent wrap/frame integration against incoming 541653c7; see pr-465-merge-review.md. Baseline 52e99975d already increments version to 0.18.141; PR #465 does not change versions or dependencies. Baseline bee1292f3 already bumps to 0.18.142; the layout fix does not bump or publish. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. 2026-10-23: acknowledge the existing manifest-only 0.18.144 release commit 9d1e20b60 while correcting consumer declarations; no version change in this repair. PR #475: Converter 3.0.0 remains dev-only; preserve fork exports, external runtime and existing 0.18.144 version. See pr-475-merge-review.md. #3019 accounting acknowledges the already committed 0.18.145 version; this feature does not bump it. PR #477: clean packed bundler consumer failed on nonexistent dist/types export-map paths; point existing type exports to actual generated types/. No runtime/version/API-signature change. PR #478: exact converter 3.1.0 remains dev-only; no fork version/export/security-resolution change. PR #482: reviewed source and both parents, preserving all prior fork contracts; accounts separately for pre-existing #480/#481 frame changes and version 0.18.146. See pr-482-merge-review.md; 876 portable and 387 native cases pass, with additional focused Mermaid/SVG checks. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. Version 0.18.147 inherited from fork parent 910845750; no version bump here. PR #491: reviewed against incoming 2c3dcc06e; see pr-491-merge-review.md. Prior #487–#489 upstream autosize/app changes and carried version 0.18.148 are accounted separately. Maintainer release 6a731945b: version 0.18.149 was already present before #3061; no version change by this fix. Acknowledge maintainer release 0.18.150 in parent 9de2cfd39; no version or dependency change in PR #496. PR #506: Bundle Sloppy from a local workspace development dependency. PR #511. Account for the already released 0.18.152 pinned by the plugin. PR #511 does not increment it. PR #512. Account for existing 0.18.153 release commit 01647b93d. The merge does not increment it. PR #518: Carry forward the existing fork package version 0.18.154. PR #519. Use crc-32 directly, keeping cross-env development-only and version 0.18.154. Record the separate maintainer-authorized version 0.18.155 release checkpoint."
+      "note": "Fork name/version, types and ESM/IIFE build scripts, publish hook, dependency changes, and stale example commands; verify ESM/type export graph separately from IIFE. Sass 1.51.0 is build-only and moves to development dependencies without changing the compiler version. PR #465: reviewed crop-independent wrap/frame integration against incoming 541653c7; see pr-465-merge-review.md. Baseline 52e99975d already increments version to 0.18.141; PR #465 does not change versions or dependencies. Baseline bee1292f3 already bumps to 0.18.142; the layout fix does not bump or publish. PR #469: reviewed against d3a9c2a19; preserve the recorded host contract while adopting scoped upstream rendering/ownership. See pr-469-merge-review.md. 2026-10-23: acknowledge the existing manifest-only 0.18.144 release commit 9d1e20b60 while correcting consumer declarations; no version change in this repair. PR #475: Converter 3.0.0 remains dev-only; preserve fork exports, external runtime and existing 0.18.144 version. See pr-475-merge-review.md. #3019 accounting acknowledges the already committed 0.18.145 version; this feature does not bump it. PR #477: clean packed bundler consumer failed on nonexistent dist/types export-map paths; point existing type exports to actual generated types/. No runtime/version/API-signature change. PR #478: exact converter 3.1.0 remains dev-only; no fork version/export/security-resolution change. PR #482: reviewed source and both parents, preserving all prior fork contracts; accounts separately for pre-existing #480/#481 frame changes and version 0.18.146. See pr-482-merge-review.md; 876 portable and 387 native cases pass, with additional focused Mermaid/SVG checks. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. Version 0.18.147 inherited from fork parent 910845750; no version bump here. PR #491: reviewed against incoming 2c3dcc06e; see pr-491-merge-review.md. Prior #487–#489 upstream autosize/app changes and carried version 0.18.148 are accounted separately. Maintainer release 6a731945b: version 0.18.149 was already present before #3061; no version change by this fix. Acknowledge maintainer release 0.18.150 in parent 9de2cfd39; no version or dependency change in PR #496. PR #506: Bundle Sloppy from a local workspace development dependency. PR #511. Account for the already released 0.18.152 pinned by the plugin. PR #511 does not increment it. PR #512. Account for existing 0.18.153 release commit 01647b93d. The merge does not increment it. PR #518: Carry forward the existing fork package version 0.18.154. PR #519. Use crc-32 directly, keeping cross-env development-only and version 0.18.154. Record the separate maintainer-authorized version 0.18.155 release checkpoint. Prepare the maintainer-authorized 0.18.156 package version."
     },
     {
       "path": "packages/excalidraw/renderer/helpers.test.ts",
@@ -3658,14 +3658,14 @@
     {
       "path": "pnpm-lock.yaml",
       "status": "modified",
-      "fork_sha256": "793840e90c14a47bbd92fe5ae7849628e38cf5e5e1732cbdfcb3895ff698790b",
+      "fork_sha256": "a95ffc00a5a219d7bae9098f7fae1023b62b192705924452e8fa37a9adb122c7",
       "upstream_sha256": "f75e8c9576b006558f9d18a7e4210c25631c8131b4314e18d9e15cd87a967962",
       "ids": [
         "OBS-002",
         "OBS-033"
       ],
       "kind": "packaging",
-      "note": "Record the exact pnpm graph with fork dependency overrides, test tooling and workspace links. PR #506: Lock the Sloppy workspace links and test-only Rough.js parity dependency. PR #519. Direct crc-32 replaces png-chunks-encode and removes sliced. Existing overrides and workspace links remain."
+      "note": "Record the exact pnpm graph with fork dependency overrides, test tooling and workspace links. PR #506: Lock the Sloppy workspace links and test-only Rough.js parity dependency. PR #519. Direct crc-32 replaces png-chunks-encode and removes sliced. Existing overrides and workspace links remain. Lock the root test imports using the editor's existing pako versions and local math workspace link."
     },
     {
       "path": "pnpm-workspace.yaml",
