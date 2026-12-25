@@ -434,7 +434,6 @@ const LayerUI = ({
       hostActions: hostTopRightUI,
       libraryTrigger: sidebarTrigger,
       paneHeight: appState.height,
-      showStats: shouldShowStats,
     });
     // zsviczian END
 

@@ -434,6 +434,14 @@ selection shortcuts there, and opens the upstream element properties just
 above it on demand. Left-handed mode moves both Tray controls to the right.
 Phone Tray and Mobile retain their separate layouts.
 
+Desktop Tray uses one surface for its footer menu and selection shortcuts,
+with matching hover states and neutral resting colors for both menu toggles.
+Full, Compact, and desktop Tray use the existing Stats region alongside the
+action rail for Properties. It clears the top toolbar and can scroll within the
+space above the footer. The rail keeps its full height while Properties is open.
+The browser layout fixture checks the Tray footer states, rail height, and
+inspector bounds in a narrow pane.
+
 PR #515 adopts upstream toolbar folding priorities in the shared desktop
 regions. The fork-specific Image menu and the full Tray tool controls stay in
 `Toolbar.tsx`. The folding hook continues to measure and schedule frames in
@@ -470,6 +478,9 @@ The shared Radix menu renders the existing host JSX ahead of the editor
 actions. Plain host buttons remain reachable with Tab and invoke the same
 close callback. The component stylesheet now matches upstream. Host button
 styles live in [obsidianStylingOverrides.css](../../packages/excalidraw/css/obsidianStylingOverrides.css).
+The context menu's scroll container uses the available height that Radix
+calculates against the owning drawing pane. The browser layout fixture opens a
+long menu in a short pane and scrolls to the final action.
 Windows Obsidian exercised these actions in Full and Tray in the main window
 and a popout. See the [merge review](pr-511-merge-review.md).
 

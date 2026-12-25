@@ -74,6 +74,18 @@ async function mount(page, configuration) {
             onExcalidrawAPI: (api) => {
               probe.api = api;
             },
+            onContextMenu: () =>
+              Array.from({ length: 8 }, (_, index) =>
+                React.createElement(
+                  "li",
+                  { key: index },
+                  React.createElement(
+                    "button",
+                    { className: "context-menu-item" },
+                    `Host context action ${index + 1}`,
+                  ),
+                ),
+              ),
             renderTopRightUI: () =>
               React.createElement(
                 "label",
@@ -304,11 +316,129 @@ async function measureTrayFooter(page) {
   };
 }
 
+async function verifyPropertiesRail(page, width) {
+  const rail = page.locator(".exc-region-top-right-host-slot");
+  await rail.locator(".obsidian-right-toolbar-actions").evaluate((actions) => {
+    for (let i = 0; i < 22; i++) {
+      actions.append(actions.firstElementChild.cloneNode(true));
+    }
+  });
+  const railHeight = (await rail.boundingBox()).height;
+  await page.evaluate(() => {
+    const { api } = window.__layoutProbe;
+    api.updateScene({
+      appState: { stats: { ...api.getAppState().stats, open: true } },
+    });
+  });
+  const stats = page.locator(".exc-stats");
+  await stats.waitFor();
+  for (const paneWidth of [width, 510]) {
+    await page.evaluate((width) => {
+      window.__layoutProbe.host.style.width = `${width}px`;
+    }, paneWidth);
+    await page.waitForFunction(
+      (width) =>
+        document.querySelector(".excalidraw-container").clientWidth === width,
+      paneWidth,
+    );
+    const toolbar = await page
+      .locator(".exc-region-top-center .App-toolbar")
+      .boundingBox();
+    const footer = await page.locator(".exc-region-bottom").boundingBox();
+    const panel = await stats.boundingBox();
+    const railBox = await rail.boundingBox();
+    assert.ok(toolbar && footer && panel && railBox);
+    assert.ok(
+      Math.abs(railHeight - railBox.height) <= 1,
+      `Opening Properties changed the action rail from ${railHeight} to ${railBox.height}px`,
+    );
+    assert.ok(
+      panel.y >= toolbar.y + toolbar.height,
+      "Properties overlaps the top toolbar",
+    );
+    assert.ok(
+      panel.x + panel.width <= railBox.x &&
+        panel.y < railBox.y + railBox.height,
+      "Properties is not beside the action rail",
+    );
+    assert.ok(
+      panel.y + panel.height <= footer.y + 1,
+      "Properties overlaps the footer",
+    );
+  }
+  await stats.locator(".close").click();
+  await page.evaluate((width) => {
+    window.__layoutProbe.host.style.width = `${width}px`;
+    const actions = document.querySelector(".obsidian-right-toolbar-actions");
+    while (actions.children.length > 1) {
+      actions.lastElementChild.remove();
+    }
+  }, width);
+}
+
+async function verifyContextMenuScroll(page) {
+  const editor = page.locator(".excalidraw-container:not([data-radix-portal])");
+  await page.evaluate(() => {
+    window.__layoutProbe.host.style.height = "350px";
+  });
+  await page.waitForFunction(
+    () => document.querySelector(".excalidraw-container").clientHeight === 350,
+  );
+  await editor.locator("canvas.interactive").click({
+    button: "right",
+    position: { x: 290, y: 300 },
+  });
+  const menu = page.locator(".context-menu .dropdown-menu-container");
+  await menu.waitFor();
+  const editorBox = await editor.boundingBox();
+  const menuBox = await menu.boundingBox();
+  assert.ok(
+    menuBox.y >= editorBox.y &&
+      menuBox.y + menuBox.height <= editorBox.y + editorBox.height,
+    "Context menu extends outside the drawing pane",
+  );
+  assert.ok(
+    await menu.evaluate(
+      (element) => element.scrollHeight > element.clientHeight,
+    ),
+  );
+
+  await menu.hover();
+  await page.mouse.wheel(0, 1000);
+  const lastItem = menu.getByRole("menuitem").last();
+  await page.waitForFunction(() => {
+    const menu = document.querySelector(
+      ".context-menu .dropdown-menu-container",
+    );
+    const item = [...menu.querySelectorAll('[role="menuitem"]')].at(-1);
+    const bounds = item.getBoundingClientRect();
+    const menuBounds = menu.getBoundingClientRect();
+    return (
+      menu.scrollTop > 0 &&
+      bounds.top >= menuBounds.top &&
+      bounds.bottom <= menuBounds.bottom
+    );
+  });
+  await lastItem.click({ trial: true });
+  await page.keyboard.press("Escape");
+  await menu.waitFor({ state: "hidden" });
+  await page.evaluate(() => {
+    window.__layoutProbe.host.style.height = "710px";
+  });
+  await page.waitForFunction(
+    () => window.__layoutProbe.api.getAppState().height === 710,
+  );
+}
+
 async function exercise(page, configuration) {
   const { mode, theme, accent, leftHanded } = configuration;
   const canvas = page.locator(".excalidraw-container");
   if (mode === "tray" && !leftHanded) {
     await verifyToolbarAlignment(page);
+    await verifyContextMenuScroll(page);
+  }
+  if (mode !== "mobile" && !leftHanded) {
+    await verifyPropertiesRail(page, configuration.width);
   }
   await canvas.focus();
   await page.getByTestId("toolbar-rectangle").click();
@@ -384,12 +514,45 @@ async function exercise(page, configuration) {
   if (trayIdle) {
     const edit = page.getByRole("button", { name: "Edit", exact: true });
     await edit.waitFor();
+    const group = page.locator(
+      '.exc-region-bottom-left [data-region-item="editor:main-menu"]',
+    );
+    const background = (locator) =>
+      locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+    assert.equal(
+      await background(group),
+      await background(page.locator(".zoom-actions")),
+    );
+    await menu.hover();
+    const menuHover = await background(menu);
+    for (const name of ["Edit", "Duplicate", "Delete"]) {
+      const button = group.getByRole("button", { name, exact: true });
+      const icon = button.locator(".ToolIcon__icon");
+      const idle = await background(icon);
+      await button.hover();
+      assert.equal(
+        await background(icon),
+        menuHover,
+        `${name} hover should match the menu`,
+      );
+      assert.notEqual(
+        await background(icon),
+        idle,
+        `${name} has no hover highlight`,
+      );
+    }
     const selected = await measureTrayFooter(page);
     assert.ok(
       selected.zoomFromMenu > trayIdle.zoomFromMenu + trayIdle.menuWidth,
     );
     assert.ok(Math.abs(selected.undoFromZoom - trayIdle.undoFromZoom) <= 1);
     await edit.click();
+    assert.equal(await edit.getAttribute("aria-pressed"), "true");
+    await page.mouse.move(1, 1);
+    assert.equal(
+      await background(edit.locator(".ToolIcon__icon")),
+      "rgba(0, 0, 0, 0)",
+    );
   }
   const strokeTrigger = page
     .locator('button[data-openpopup="elementStroke"]:visible')
