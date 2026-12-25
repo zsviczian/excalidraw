@@ -45,13 +45,11 @@ export const getObsidianRightRail = ({
   hostActions,
   libraryTrigger,
   paneHeight,
-  showStats,
 }: {
   isDesktopTray: boolean;
   hostActions: React.ReactElement | null | undefined;
   libraryTrigger: React.ReactNode;
   paneHeight: number;
-  showStats: boolean;
 }) => {
   if (!isDesktopTray && !(hasObsidianCommonHost() && hostActions)) {
     return null;
@@ -60,11 +58,7 @@ export const getObsidianRightRail = ({
   // Scroll actions independently so the Library and Help remain reachable.
   const availableHeight = `calc(${paneHeight}px - 2 * var(--editor-container-padding) - var(--obsidian-rail-vertical-clearance))`;
   return {
-    maxHeight: !(paneHeight > 0)
-      ? undefined
-      : showStats
-      ? `min(${availableHeight}, 55vh, ${paneHeight * 0.8}px)`
-      : availableHeight,
+    maxHeight: paneHeight > 0 ? availableHeight : undefined,
     content: (
       <>
         {hostActions && (

@@ -297,7 +297,7 @@
   "comparison": {
     "fork": {
       "files": 1543,
-      "sha256": "682c2c51c4d2e9989a4b2075238f34c32f76e7c6d03cf5b43e4132c22c512ee5"
+      "sha256": "f8a9ee19a5d4c918e6960ae0a26c2fb7527409bc84ec148fb9b4b21831718f25"
     },
     "upstream": {
       "files": 1482,
@@ -2121,7 +2121,7 @@
     {
       "path": "packages/excalidraw/components/LayerUI.tsx",
       "status": "modified",
-      "fork_sha256": "d4afe2e6345a66d23b2d9018dfce1b0455f6e810ef8ea50ad1440fc097f1a56c",
+      "fork_sha256": "1a51bc3b456de323db93033597b86fbf82f479659653a7025e03472301e7c390",
       "upstream_sha256": "7382b25ae3039ceb98f1a44d41548e450d68457740e120ac8a3e93634200418d",
       "ids": [
         "OBS-008",
@@ -2129,7 +2129,7 @@
         "OBS-024"
       ],
       "kind": "behavior",
-      "note": "Route host phone/tray/full layouts, hide view-mode controls, alter sidebar sizing/RTL placement, and include zoom in memoized UI updates. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. PR #497: Reuse the upstream actionable toast in tray/mobile layout owners. Keep existing host layout and sidebar behavior. PR #503: Adopt upstream full/compact region layout, keeping the host mode switch, action toast and read-only editing-control guards. Group the Library trigger with the scrollable host actions in Full and Compact, preserving the existing dock and view gates. Full and Compact size the scrolling host rail to the drawing pane, with space reserved when Stats is open. Full and Compact shift the UI beside an open undocked Library without changing canvas docking, and reserve room for Help. Desktop Tray also mounts the upstream top-right and bottom-right regions. Tray supplies its own other toolbars and Stats. Desktop Tray now mounts the complete shared desktop regions, with its canvas menu and selection shortcuts in the bottom-left region and on-demand shape properties above. Measure the relocated Tray menu and selection items in the same region as zoom and history. Group the Tray selection actions with the canvas menu so zoom and history move next to it when the group has no selection actions. Delegate Obsidian mode, sidebar offset, and rail policy to obsidianEditorLayout and desktop Tray footer markup to TrayMenu. Keep upstream region slots and shared editor controls here. PR #519. Keep the four host layouts inside the upstream PNG provider."
+      "note": "Route host phone/tray/full layouts, hide view-mode controls, alter sidebar sizing/RTL placement, and include zoom in memoized UI updates. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. PR #497: Reuse the upstream actionable toast in tray/mobile layout owners. Keep existing host layout and sidebar behavior. PR #503: Adopt upstream full/compact region layout, keeping the host mode switch, action toast and read-only editing-control guards. Group the Library trigger with the scrollable host actions in Full and Compact, preserving the existing dock and view gates. Full and Compact size the scrolling host rail to the drawing pane, with space reserved when Stats is open. Full and Compact shift the UI beside an open undocked Library without changing canvas docking, and reserve room for Help. Desktop Tray also mounts the upstream top-right and bottom-right regions. Tray supplies its own other toolbars and Stats. Desktop Tray now mounts the complete shared desktop regions, with its canvas menu and selection shortcuts in the bottom-left region and on-demand shape properties above. Measure the relocated Tray menu and selection items in the same region as zoom and history. Group the Tray selection actions with the canvas menu so zoom and history move next to it when the group has no selection actions. Delegate Obsidian mode, sidebar offset, and rail policy to obsidianEditorLayout and desktop Tray footer markup to TrayMenu. Keep upstream region slots and shared editor controls here. PR #519. Keep the four host layouts inside the upstream PNG provider. Drop the Stats visibility input to the action rail so opening Properties does not reduce its height."
     },
     {
       "path": "packages/excalidraw/components/LibraryMenu.scss",
@@ -2690,13 +2690,13 @@
     {
       "path": "packages/excalidraw/components/obsidianEditorLayout.tsx",
       "status": "fork-only",
-      "fork_sha256": "c56440af14f8aab75e0d01663fbe7ed735d0f26923e76f55238c733c315a0475",
+      "fork_sha256": "7ca05d24fb86164c953b713ae7379af7ae5290d50f0bbdfbb4f6faa79ae9776f",
       "upstream_sha256": null,
       "ids": [
         "OBS-022"
       ],
       "kind": "behavior",
-      "note": "Own the Obsidian layout preferences, undocked Library offset, and scrollable action rail. LayerUI wires these into the upstream region slots."
+      "note": "Own the Obsidian layout preferences, undocked Library offset, and scrollable action rail. LayerUI wires these into the upstream region slots. Keep the action rail at full height in desktop Tray when Properties is open beside it. The full-height rail also applies to Full and Compact now that Properties sits beside it in those layouts."
     },
     {
       "path": "packages/excalidraw/components/regions/FloatingStatusStack.tsx",
@@ -2762,16 +2762,17 @@
     {
       "path": "packages/excalidraw/css/obsidianStylingOverrides.css",
       "status": "fork-only",
-      "fork_sha256": "35fe98130da46b8a984ac2338766923b865e5435fe824634eed64926ed63f75f",
+      "fork_sha256": "ad25deb23de15b8711b2811fcbfaf3e14db0897b555d9132b4780562c40ef4a0",
       "upstream_sha256": null,
       "ids": [
         "OBS-016",
         "OBS-022",
+        "OBS-023",
         "OBS-024",
         "OBS-026"
       ],
       "kind": "presentation",
-      "note": "Obsidian-entry-only theme/control/layout/embed/mobile/left-handed resets and portal collision-space rules; some global selectors need isolation review. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. Tray minimap anchor and portal-safe zoom-menu stacking; actual failure reproduced before fix. PR #497: Give the actionable paste toast room above the tray without covering its buttons. PR #503: Style the host rail inside the new region, keep the mobile control wrapping, and retain an editor-padding fallback for non-Obsidian artifact hosts. The phone library and pen controls wrap with the Obsidian menu and pinned scripts. Center each wrapped row within the phone button group, including an incomplete final row. PR #511. Only host-supplied menu buttons need compatibility styles and a checkmark. The generic context-menu stylesheet now matches upstream. Style the desktop Library as the fixed footer of the host rail. Raise the Tray rail without changing Mobile. Full and Compact align to the drawing edge and leave a separate hit target for Help. Tray uses the same top inset. Share the rail and Help spacing across desktop layouts. Keep controls at the Library edge when the remaining pane is narrow. Remove redundant desktop Tray rail and Help styling. The shared regions keep the same spacing and handoff at the Library edge. Remove the desktop Tray right-region override. Keep the native element properties above the footer in Tray. Preserve right-side Tray placement for left-handed users without changing the action rail. Scope Tray menu sizing to its footer and the hint override to the legacy phone Tray. Keep all five stroke widths on one row in the desktop properties panel when the drawing pane narrows."
+      "note": "Obsidian-entry-only theme/control/layout/embed/mobile/left-handed resets and portal collision-space rules; some global selectors need isolation review. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. Tray minimap anchor and portal-safe zoom-menu stacking; actual failure reproduced before fix. PR #497: Give the actionable paste toast room above the tray without covering its buttons. PR #503: Style the host rail inside the new region, keep the mobile control wrapping, and retain an editor-padding fallback for non-Obsidian artifact hosts. The phone library and pen controls wrap with the Obsidian menu and pinned scripts. Center each wrapped row within the phone button group, including an incomplete final row. PR #511. Only host-supplied menu buttons need compatibility styles and a checkmark. The generic context-menu stylesheet now matches upstream. Style the desktop Library as the fixed footer of the host rail. Raise the Tray rail without changing Mobile. Full and Compact align to the drawing edge and leave a separate hit target for Help. Tray uses the same top inset. Share the rail and Help spacing across desktop layouts. Keep controls at the Library edge when the remaining pane is narrow. Remove redundant desktop Tray rail and Help styling. The shared regions keep the same spacing and handoff at the Library edge. Remove the desktop Tray right-region override. Keep the native element properties above the footer in Tray. Preserve right-side Tray placement for left-handed users without changing the action rail. Scope Tray menu sizing to its footer and the hint override to the legacy phone Tray. Keep all five stroke widths on one row in the desktop properties panel when the drawing pane narrows. Desktop Tray groups the footer actions on a shared surface and places Properties beside the action rail below the top toolbar. Use Radix's available height for the root context menu's scroll container so the final action stays reachable in a short drawing pane. Apply the Properties placement to all shared desktop layouts with an Obsidian action rail."
     },
     {
       "path": "packages/excalidraw/css/styles.scss",
@@ -3794,16 +3795,17 @@
     {
       "path": "tests/obsidian/browser/editorLayouts.mjs",
       "status": "fork-only",
-      "fork_sha256": "94a538f47b3336a7a9faa5092f3a5c85adb0b44f29fde5d3a84b6c58e042e198",
+      "fork_sha256": "2cfc9ce22e8b317fd6506d9a53adcc129576103207187032436b778a4793df71",
       "upstream_sha256": null,
       "ids": [
         "OBS-022",
         "OBS-024",
+        "OBS-023",
         "OBS-026",
         "OBS-033"
       ],
       "kind": "test-tooling",
-      "note": "Baseline and refactored editor UI matrix for four layouts, two themes, separate windows sharing the runtime, Library and canvas search, dynamic accent in the stroke picker, and Help. Exercise clickable zoom and left-handed canvas menu and element properties. All 40 final layout cases pass. Measure the shared toolbar, extra-tools button and hint against the same scene reference during a live Tray/Desktop switch. Check the Tray footer gap before selection, while selection actions are visible, and after clearing the selection. Resize the drawing pane without resizing its window and verify that all five stroke-width buttons stay inside one row in Full and desktop Tray. PR #515 checks priority as the panes narrow and selects a folded Line through More tools in Full and Tray, including popouts."
+      "note": "Baseline and refactored editor UI matrix for four layouts, two themes, separate windows sharing the runtime, Library and canvas search, dynamic accent in the stroke picker, and Help. Exercise clickable zoom and left-handed canvas menu and element properties. All 40 final layout cases pass. Measure the shared toolbar, extra-tools button and hint against the same scene reference during a live Tray/Desktop switch. Check the Tray footer gap before selection, while selection actions are visible, and after clearing the selection. Resize the drawing pane without resizing its window and verify that all five stroke-width buttons stay inside one row in Full and desktop Tray. PR #515 checks priority as the panes narrow and selects a folded Line through More tools in Full and Tray, including popouts. Check the desktop Tray button colors and hover states, plus Properties clearance in wide and narrow panes with a tall action rail. Compare Tray rail heights with Properties open and closed, and wheel-scroll a pane-constrained context menu to its final action. Exercise rail clearance in Full and Compact."
     },
     {
       "path": "tests/obsidian/browser/flowchartNavigation.mjs",

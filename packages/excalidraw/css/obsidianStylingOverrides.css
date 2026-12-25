@@ -215,6 +215,12 @@
   height: fit-content;
 }
 
+/* zsviczian -- fit the scroll container to Radix's drawing pane collision boundary. */
+.excalidraw .dropdown-menu.context-menu > .dropdown-menu-container {
+  box-sizing: border-box;
+  max-height: var(--radix-dropdown-menu-content-available-height, calc(100svh - 1rem));
+}
+
 /* zsviczian START -- #511 styles for JSX injected by Obsidian's onContextMenu renderer. */
 .excalidraw .context-menu .obsidian-context-menu-items {
   display: contents;
@@ -393,6 +399,51 @@
   border: none;
   width: var(--default-button-size);
   height: var(--default-button-size);
+}
+
+/* zsviczian -- match the adjacent zoom and history controls in desktop Tray. */
+.excalidraw--tray:not(.excalidraw--mobile) .exc-region-bottom-left [data-region-item="editor:main-menu"] {
+  background-color: var(--color-surface-low);
+  border-radius: var(--border-radius-lg);
+  box-shadow: 0 0 0 1px var(--color-surface-lowest);
+
+  .dropdown-menu-button,
+  .tray-selection-actions .ToolIcon,
+  .tray-selection-actions .ToolIcon .ToolIcon__icon {
+    background: transparent;
+  }
+
+  .tray-selection-actions .ToolIcon--checked .ToolIcon__icon,
+  .tray-selection-actions .ToolIcon--checked .ToolIcon__icon svg {
+    color: var(--color-on-surface);
+  }
+
+  .dropdown-menu-button:not(:disabled):is(:hover, :focus-visible),
+  .tray-selection-actions .ToolIcon:not(:disabled):is(:hover, :focus-visible) .ToolIcon__icon {
+    background-color: var(--color-surface-high);
+  }
+}
+
+/* zsviczian -- place Properties alongside the rail while preserving the
+   rail's width in the toolbar grid and the footer's reserved space. */
+.excalidraw .exc-regions--obsidian-action-rail .exc-region-column-right {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+
+  .exc-region-top-right,
+  .exc-region-center-right {
+    grid-area: 1 / 1;
+  }
+
+  .exc-region-top-right {
+    align-self: start;
+  }
+
+  .exc-region-center-right {
+    grid-template-rows: minmax(0, max-content);
+    margin-block-start: calc(var(--default-button-size) + 2rem);
+    margin-inline-end: max(0px, calc(var(--default-button-size) + 0.5rem - var(--obsidian-rail-edge-offset)));
+  }
 }
 
 /* Preserve the right-side placement of the tray for left-handed users. */
