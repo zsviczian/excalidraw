@@ -59,11 +59,39 @@ function translationLeaves(value, parts = [], result = []) {
   return result;
 }
 
+/** Adjacent keys usually have consecutive IDs. Zigzag also handles reordered keys. */
+function packIndices(indices) {
+  let last = 0;
+  return indices
+    .map((id) => {
+      const delta = id - last;
+      last = id;
+      // Keep every code unit printable and below UTF-16's surrogate range.
+      const code = 65 + (delta < 0 ? -2 * delta - 1 : 2 * delta);
+      if (code >= 0xd800) {
+        throw new Error("Translation path delta exceeds packed range");
+      }
+      return String.fromCharCode(code);
+    })
+    .join("");
+}
+
+/** Reconstruct the original dictionary order independently for each locale. */
+function unpackIndices(packed) {
+  let last = 0;
+  return Array.from(packed, (char) => {
+    const code = char.charCodeAt(0) - 65;
+    last += (code >>> 1) ^ -(code & 1);
+    return last;
+  });
+}
+
 /** Build a deterministic shared dictionary and JSON-compatible language modules. */
 function packTranslationModules(locales) {
   const paths = [];
   const pathIds = new Map();
   const modules = new Map();
+  const factories = new Map();
   for (const [name, data] of [...locales.entries()].sort(([a], [b]) =>
     a < b ? -1 : a > b ? 1 : 0,
   )) {
@@ -78,6 +106,14 @@ function packTranslationModules(locales) {
       indices.push(pathIds.get(key));
       values.push(value);
     }
+    // Identical translations share a factory, never mutable objects or arrays.
+    const payload = `${JSON.stringify(packIndices(indices))}, ${JSON.stringify(
+      values,
+    )}`;
+    if (!factories.has(payload)) {
+      factories.set(payload, `locale${factories.size}`);
+    }
+    const factory = factories.get(payload);
     // setLanguage() consumes JSON's named top-level exports, not only default.
     // Match esbuild's JSON namespace: default is the whole object and __proto__
     // stays data inside it. Other property names may include dashes or Unicode.
@@ -93,10 +129,8 @@ function packTranslationModules(locales) {
     modules.set(
       name,
       [
-        `import { expand } from ${JSON.stringify(RUNTIME_MODULE)};`,
-        `const data = expand(${JSON.stringify(indices)}, ${JSON.stringify(
-          values,
-        )});`,
+        `import { ${factory} } from ${JSON.stringify(RUNTIME_MODULE)};`,
+        `const data = ${factory}();`,
         ...bindings,
         `export { data as default${
           exports.length ? `, ${exports.join(", ")}` : ""
@@ -107,7 +141,13 @@ function packTranslationModules(locales) {
   const runtime = [
     `const paths = ${JSON.stringify(paths)};`,
     expandTranslations.toString(),
-    "export function expand(indices, values) { return expandTranslations(paths, indices, values); }",
+    unpackIndices.toString(),
+    "function expand(indices, values) { return expandTranslations(paths, unpackIndices(indices), values); }",
+    ...Array.from(
+      factories,
+      ([payload, factory]) =>
+        `export function ${factory}() { return expand(${payload}); }`,
+    ),
   ].join("\n");
   return { paths, modules, runtime };
 }

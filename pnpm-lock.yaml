@@ -15,6 +15,9 @@ importers:
 
   .:
     devDependencies:
+      7zip-bin-full:
+        specifier: 26.6.0
+        version: 26.6.0
       '@babel/preset-env':
         specifier: 7.26.9
         version: 7.26.9(@babel/core@7.26.9(supports-color@9.4.0))(supports-color@9.4.0)
@@ -606,6 +609,9 @@ importers:
         version: 4.0.0
 
 packages:
+
+  7zip-bin-full@26.6.0:
+    resolution: {integrity: sha512-onLp0qdVXO1PRceYv1UYeC7Yr3lqowqdmBDRS9SNFPjzxnvf/+j4J3tHw6Ybpzcy1wrGDHwJEb2rP4LzBY+eAw==}
 
   '@adobe/css-tools@4.4.2':
     resolution: {integrity: sha512-baYZExFpsdkBNuvGKTKWCwKH57HRZLVtycZS05WTQNVOiXVSeAki3nU35zlRbToeMW8aHlJfyS+1C4BOv27q0A==}
@@ -6620,6 +6626,8 @@ packages:
         optional: true
 
 snapshots:
+
+  7zip-bin-full@26.6.0: {}
 
   '@adobe/css-tools@4.4.2': {}
 

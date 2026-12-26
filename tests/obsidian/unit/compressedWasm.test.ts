@@ -41,6 +41,10 @@ for (const file of ["woff2/woff2-wasm.ts", "harfbuzz/harfbuzz-wasm.ts"]) {
       "utf8",
     );
     const packed = compressWasmModule(source, file);
+    // The pinned build encoder omits names, timestamps and the producer OS.
+    const header = Buffer.from(packed.match(/atob\("([^"]+)"/)![1], "base64");
+    expect(header.subarray(0, 10).toString("hex")).toBe("1f8b08000000000002ff");
+    expect(compressWasmModule(source, file)).toBe(packed);
     const original = loadModule(source);
     const restored = loadModule(packed);
     expect(Buffer.from(restored)).toEqual(Buffer.from(original));
@@ -49,7 +53,7 @@ for (const file of ["woff2/woff2-wasm.ts", "harfbuzz/harfbuzz-wasm.ts"]) {
       WebAssembly.Module.exports(new WebAssembly.Module(restored)),
     ).toEqual(WebAssembly.Module.exports(new WebAssembly.Module(original)));
     expect(Buffer.byteLength(packed)).toBeLessThan(Buffer.byteLength(source));
-  });
+  }, 30000);
 }
 
 it("fails the build when a generated module changes format or binary content", () => {

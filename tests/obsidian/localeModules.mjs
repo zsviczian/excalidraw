@@ -105,17 +105,22 @@ const rawFixture = {
     }));
   },
 };
-const data = packTranslationModules(new Map([["fixture", unusual]]));
+const data = packTranslationModules(
+  new Map([
+    ["fixture", unusual],
+    ["twin", unusual],
+  ]),
+);
+assert.equal(data.modules.get("fixture"), data.modules.get("twin"));
 const packedFixture = {
   name: "packed-fixture",
   setup(b) {
     b.onResolve(
-      { filter: /^(fixture|obsidian-packed-locale-runtime)$/ },
+      { filter: /^(fixture|twin|obsidian-packed-locale-runtime)$/ },
       (args) => ({ path: args.path, namespace: "fixture" }),
     );
     b.onLoad({ filter: /.*/, namespace: "fixture" }, (args) => ({
-      contents:
-        args.path === "fixture" ? data.modules.get("fixture") : data.runtime,
+      contents: data.modules.get(args.path) ?? data.runtime,
       loader: "js",
     }));
   },
@@ -132,6 +137,16 @@ for (const name of Object.keys(a)) {
 }
 assert.equal(Object.hasOwn(b.default, "__proto__"), true);
 assert.equal({}.safe, undefined);
+const twins = await load(
+  'import first from "fixture";import second from "twin";export { first, second };',
+  [packedFixture],
+);
+twins.first.labels.array.push(123);
+assert.equal(
+  hash(twins.second),
+  hash(unusual),
+  "shared locale leaked mutations",
+);
 process.stdout.write(
   `${JSON.stringify({
     languages: files.length - 2,

@@ -1129,6 +1129,76 @@ try {
       true,
     );
     await run("youtube-fullscreen", () => verifyYouTubeFullscreen(page), true);
+    await run("resize-dropped-images", async () => {
+      // Exercise the real dynamic Pica and image-blob-reduce imports. Failed
+      // resizes can silently fall back to inserting the original image.
+      const { React } = window.__testRuntime;
+      let editor;
+      window.__testRoot.render(
+        React.createElement(window.__testLibrary.Excalidraw, {
+          key: "image-resize",
+          ownerDocument: document,
+          imageOptions: { maxWidthOrHeight: 64 },
+          onExcalidrawAPI: (api) => {
+            editor = api;
+          },
+        }),
+      );
+      const deadline = Date.now() + 15000;
+      const waitFor = async (ready) => {
+        while (!ready()) {
+          if (Date.now() > deadline) {
+            throw Error("Image resize did not complete");
+          }
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+      };
+      await waitFor(() => editor && !editor.getAppState().isLoading);
+      const dataTransfer = new DataTransfer();
+      const source = new OffscreenCanvas(256, 128);
+      const ctx = source.getContext("2d");
+      ctx.fillStyle = "#ff0000";
+      ctx.fillRect(0, 0, 128, 128);
+      for (const type of ["image/png", "image/jpeg"]) {
+        const blob = await source.convertToBlob({ type });
+        dataTransfer.items.add(
+          new File([blob], `test.${type.slice(6)}`, { type }),
+        );
+      }
+      const canvas = document.querySelector("canvas.interactive");
+      canvas.dispatchEvent(
+        new DragEvent("drop", {
+          bubbles: true,
+          clientX: 200,
+          clientY: 200,
+          dataTransfer,
+        }),
+      );
+      await waitFor(() => Object.keys(editor.getFiles()).length === 2);
+      const images = Object.values(editor.getFiles());
+      for (const { dataURL, mimeType } of images) {
+        const image = new Image();
+        image.src = dataURL;
+        await image.decode();
+        if (image.width !== 64 || image.height !== 32) {
+          throw Error(`Invalid resized dimensions for ${mimeType}`);
+        }
+        ctx.clearRect(0, 0, 256, 128);
+        ctx.drawImage(image, 0, 0);
+        const alpha = ctx.getImageData(52, 16, 1, 1).data[3];
+        if (
+          ctx.getImageData(10, 16, 1, 1).data[0] < 225 ||
+          alpha !== (mimeType === "image/png" ? 0 : 255)
+        ) {
+          throw Error(`Resized ${mimeType} lost color or transparency`);
+        }
+      }
+      return {
+        formats: images.map((image) => image.mimeType),
+        width: 64,
+        height: 32,
+      };
+    });
     await run(
       "unicode-locale-labels",
       async () => {

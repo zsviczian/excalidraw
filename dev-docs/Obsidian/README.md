@@ -9,7 +9,7 @@ This directory records **why this fork differs from Excalidraw upstream, who con
 | [Customization catalog](customizations.md) | 40 stable `OBS-xxx` behavior/maintenance groups, implementation owners, consumers, upstream overlap, and retirement gates. |
 | [Integration and compatibility contracts](contracts.md) | Exact host protocols, extra props and APIs, saved data, public scripting, and artifact constraints. |
 | [Decustomization backlog](decustomization.md) | Ranked source-proven cleanup, conditional migrations, non-candidates, and correctness debt discovered during review. |
-| [File ledger](file-inventory.md) / [JSON](file-inventory.json) | All 319 currently differing source paths, including unmarked differences and observed absences. JSON is the editable ledger. Markdown is generated. |
+| [File ledger](file-inventory.md) / [JSON](file-inventory.json) | All 321 currently differing source paths, including unmarked differences and observed absences. JSON is the editable ledger. Markdown is generated. |
 | [Validation and merge playbook](validation.md) | What was actually verified, existing regression tests, missing runtime evidence, and behavior-specific gates. |
 | [Obsidian runtime testing](OBSIDIAN_RUNTIME_TESTING.md) | Guarded CLI test-vault deployment, exact-build desktop smoke, reports, and feature-specific host probes. |
 | [Local audit checker](audit.py) / [checker tests](test_audit.py) | Dependency-free, offline source accounting; detects changed, new, or retired differences and stale tree fingerprints. |
@@ -399,4 +399,4 @@ For upstream merges, use a real merge base and inspect both parents as required 
 
 ## Runtime compaction checkpoint
 
-See [runtime-compaction.md](runtime-compaction.md) for the four approved changes, paired branches, exact size measurements, tests and platform limits. This follows PR #491; upstream comparison remains `2c3dcc06ec807e81ab9437eceb1a8f7a3c590743`.
+See [runtime-compaction.md](runtime-compaction.md) for the November and December production packaging changes, size measurements, tests and platform limits. The December checkpoint uses the PR #520 baseline.

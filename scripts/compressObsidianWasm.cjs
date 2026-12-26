@@ -7,9 +7,34 @@
  * generated WASM source files stay unchanged. Pako is already used by the
  * component's PNG metadata path, so this adds no runtime dependency.
  */
-const zlib = require("node:zlib");
+const { execFileSync } = require("node:child_process");
+const { isAbsolute } = require("node:path");
+const { gunzipSync } = require("node:zlib");
 
+const { path7z, path7zzs } = require("7zip-bin-full");
 const ts = require("typescript");
+
+/** Pin the encoder and omit the timestamp, file name and build OS from gzip. */
+function compressBinary(binary) {
+  const encoder = process.platform === "linux" ? path7zzs : path7z;
+  if (!isAbsolute(encoder)) {
+    throw new Error("Unset USE_SYSTEM_7Z to use the pinned build compressor");
+  }
+  const gzip = execFileSync(
+    encoder,
+    ["a", "-an", "-tgzip", "-si", "-so", "-mx=9", "-mtm=off"],
+    { input: binary, maxBuffer: binary.length * 2 + 65536, windowsHide: true },
+  );
+  // Flags must be zero before changing the OS byte (no header checksum).
+  if (gzip.readUInt32BE(0) !== 0x1f8b0800 || gzip.readUInt32LE(4) !== 0) {
+    throw new Error("Unexpected font WASM gzip header");
+  }
+  gzip[9] = 255;
+  if (!gunzipSync(gzip).equals(binary)) {
+    throw new Error("Font WASM gzip verification failed");
+  }
+  return gzip.toString("base64");
+}
 
 /** Encode an existing generated module without changing a single WASM byte. */
 function compressWasmModule(source, filename) {
@@ -37,7 +62,7 @@ function compressWasmModule(source, filename) {
   if (binary.toString("base64") !== encoded || !WebAssembly.validate(binary)) {
     throw new Error(`Invalid generated font WASM module: ${filename}`);
   }
-  const compressed = zlib.deflateSync(binary, { level: 9 }).toString("base64");
+  const compressed = compressBinary(binary);
   return [
     'import { inflate } from "pako";',
     `export default inflate(Uint8Array.from(atob(${JSON.stringify(
