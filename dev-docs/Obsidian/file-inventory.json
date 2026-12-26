@@ -253,7 +253,8 @@
       "merge_base": "9743fa54f920249a594305c9306e8204b6dbeaf7",
       "review": "pr-520-merge-review.md",
       "method": "Reviewed both parents and all 21 incoming paths. Preserve the host static canvas fields, grid-size row and trail positioning with upstream draft-line and lasso rendering."
-    }
+    },
+    "compression_20261226": "Build-only production compaction against the PR #520 baseline. See runtime-compaction.md for tests and verification scope."
   },
   "sources": {
     "fork": {
@@ -296,8 +297,8 @@
   },
   "comparison": {
     "fork": {
-      "files": 1543,
-      "sha256": "2d2a445169516617bb2fec7fc9ad5cc0139490cf2b3efdff760beae01848f241"
+      "files": 1545,
+      "sha256": "c4ba7de60185233b8817068175f159f7df37653f8f23fb34d039fb21799f7165"
     },
     "upstream": {
       "files": 1482,
@@ -1075,7 +1076,7 @@
     {
       "path": "package.json",
       "status": "modified",
-      "fork_sha256": "a3bb6f8af80069893580d5ce722bdeac9a08540b519333260c4f28de71b1aaa0",
+      "fork_sha256": "bed92f6d665c8ae90cb9e9a60e41049d374f018f1f812dddb960e4068a0bea94",
       "upstream_sha256": "02549a451ee7b70eb9f7fd94ac00de2b7aa854463a1d13cfcf34be2e97cbe465",
       "ids": [
         "OBS-002",
@@ -1083,7 +1084,7 @@
         "OBS-033"
       ],
       "kind": "packaging",
-      "note": "Fork export/update scripts, dependency resolutions/overrides, and Yarn dependency; do not mistake lockfile churn for product behavior. Root source-map-js resolution pins patched 1.2.2 (2026-10-11 dependency review). PR #475: Adopt upstream stats scripts and Playwright; preserve fork scripts/security resolutions. See pr-475-merge-review.md. PR #477: additive owned/source/browser/package test commands; align development-only @vitest/coverage-v8 with Vitest 3.0.6. Runtime dependencies unchanged. Declare the root Obsidian tests' direct imports of pako and workspace math, including pako types, as development dependencies for clean pnpm installs (plugin PR #3126)."
+      "note": "Fork export/update scripts, dependency resolutions/overrides, and Yarn dependency; do not mistake lockfile churn for product behavior. Root source-map-js resolution pins patched 1.2.2 (2026-10-11 dependency review). PR #475: Adopt upstream stats scripts and Playwright; preserve fork scripts/security resolutions. See pr-475-merge-review.md. PR #477: additive owned/source/browser/package test commands; align development-only @vitest/coverage-v8 with Vitest 3.0.6. Runtime dependencies unchanged. Declare the root Obsidian tests' direct imports of pako and workspace math, including pako types, as development dependencies for clean pnpm installs (plugin PR #3126). Pin 7zip-bin-full 26.6.0 as a root development dependency for font compression."
     },
     {
       "path": "packages/common/src/commonObsidianHost.test.ts",
@@ -3658,14 +3659,14 @@
     {
       "path": "pnpm-lock.yaml",
       "status": "modified",
-      "fork_sha256": "a95ffc00a5a219d7bae9098f7fae1023b62b192705924452e8fa37a9adb122c7",
+      "fork_sha256": "c1dc3a39a548e8351028c61228f88344c99df7b6522befca4bbf969f01885058",
       "upstream_sha256": "f75e8c9576b006558f9d18a7e4210c25631c8131b4314e18d9e15cd87a967962",
       "ids": [
         "OBS-002",
         "OBS-033"
       ],
       "kind": "packaging",
-      "note": "Record the exact pnpm graph with fork dependency overrides, test tooling and workspace links. PR #506: Lock the Sloppy workspace links and test-only Rough.js parity dependency. PR #519. Direct crc-32 replaces png-chunks-encode and removes sliced. Existing overrides and workspace links remain. Lock the root test imports using the editor's existing pako versions and local math workspace link."
+      "note": "Record the exact pnpm graph with fork dependency overrides, test tooling and workspace links. PR #506: Lock the Sloppy workspace links and test-only Rough.js parity dependency. PR #519. Direct crc-32 replaces png-chunks-encode and removes sliced. Existing overrides and workspace links remain. Lock the root test imports using the editor's existing pako versions and local math workspace link. Lock the build-only 7-Zip encoder."
     },
     {
       "path": "pnpm-workspace.yaml",
@@ -3682,7 +3683,7 @@
     {
       "path": "scripts/buildObsidianPackage.js",
       "status": "fork-only",
-      "fork_sha256": "bd7d5b582421860c3755b611fcc04804460415b5c343500b4ecb4e2027245fd8",
+      "fork_sha256": "a668976807797966130683e6312ef9ee16916087ed0f35932ac0ae35150b102a",
       "upstream_sha256": null,
       "ids": [
         "OBS-003",
@@ -3690,7 +3691,7 @@
         "OBS-032"
       ],
       "kind": "packaging",
-      "note": "Dedicated esbuild IIFE dev/prod JS/CSS, private React externals, workspace aliases, embedded assets, lazy CJK resolution, and scoped output cleanup. PR #491 release-size preservation: production-only empty/English-equivalent translation compaction with exhaustive fallback and four-language browser verification; unchanged 5 MiB gate passes at 5,218,572 bytes. Runtime compaction: production exact WASM/shared locale paths and first/warm actual-browser subset regression; see runtime-compaction.md. PR #503: Resolve pnpm workspace source exports, including history, without publishing sibling packages. PR #508: Compile out the standalone Mermaid import in the single-file artifact."
+      "note": "Dedicated esbuild IIFE dev/prod JS/CSS, private React externals, workspace aliases, embedded assets, lazy CJK resolution, and scoped output cleanup. PR #491 release-size preservation: production-only empty/English-equivalent translation compaction with exhaustive fallback and four-language browser verification; unchanged 5 MiB gate passes at 5,218,572 bytes. Runtime compaction: production exact WASM/shared locale paths and first/warm actual-browser subset regression; see runtime-compaction.md. PR #503: Resolve pnpm workspace source exports, including history, without publishing sibling packages. PR #508: Compile out the standalone Mermaid import in the single-file artifact. Pack Xiaolai descriptors and resolve the CommonJS image-blob-reduce entry to reuse the existing Pica in production."
     },
     {
       "path": "scripts/buildPackage.js",
@@ -3719,14 +3720,14 @@
     {
       "path": "scripts/compressObsidianWasm.cjs",
       "status": "fork-only",
-      "fork_sha256": "3d6f626fdba28f12d365c6417ece8191837042bf6fa8b86016105ad41fe16308",
+      "fork_sha256": "eaa14f8ee8961b4326bdc375bf2a0ef0ccdb14388f991e65233f2099ab0d5dd4",
       "upstream_sha256": null,
       "ids": [
         "OBS-003",
         "OBS-013"
       ],
       "kind": "packaging",
-      "note": "Production-only exact font WASM compression with existing Pako; rejects invalid generated modules. See runtime-compaction.md."
+      "note": "Production-only exact font WASM compression with existing Pako; rejects invalid generated modules. See runtime-compaction.md. Use verified deterministic gzip with the pinned build-only 7-Zip encoder."
     },
     {
       "path": "scripts/generate-repository-zip.sh",
@@ -3740,16 +3741,28 @@
       "note": "Optional text-focused repository exporter excludes binaries/assets; unsuitable as a complete upstream comparison baseline."
     },
     {
+      "path": "scripts/packXiaolaiRanges.cjs",
+      "status": "fork-only",
+      "fork_sha256": "8527056e1e549091cb153db660a1fe7692024dbd6124f5835ecefb52287354fa",
+      "upstream_sha256": null,
+      "ids": [
+        "OBS-003",
+        "OBS-013"
+      ],
+      "kind": "packaging",
+      "note": "Encode Xiaolai range gaps and spans for the production artifact. Require exact CSS range reconstruction at build time."
+    },
+    {
       "path": "scripts/packedLocalePlugin.cjs",
       "status": "fork-only",
-      "fork_sha256": "791107ba238aa6bee1d9f633b99e102dfa1d867d4bdc264009f623e19579f8ba",
+      "fork_sha256": "75a145e2297f30d2811c1b0edef761b09829801fa3fc0a47fb050df517def166",
       "upstream_sha256": null,
       "ids": [
         "OBS-003",
         "OBS-032"
       ],
       "kind": "packaging",
-      "note": "Production-only shared locale path dictionary after existing fallback pruning; preserves JSON default and named exports. See runtime-compaction.md."
+      "note": "Production-only shared locale path dictionary after existing fallback pruning; preserves JSON default and named exports. See runtime-compaction.md. Pack signed differences between dictionary IDs and share identical payload factories without sharing mutable data."
     },
     {
       "path": "tests/obsidian/README.md",
@@ -3836,7 +3849,7 @@
     {
       "path": "tests/obsidian/browser/run.mjs",
       "status": "fork-only",
-      "fork_sha256": "6c308ed8d63d69574bacd829f8956f51f0e7561bcf0917dcd909a2a2f34d2e68",
+      "fork_sha256": "537630bf54f4b7dd65d81bbe9c97ddb688dc8436a63be862cedcd42256c8754f",
       "upstream_sha256": null,
       "ids": [
         "OBS-003",
@@ -3852,7 +3865,7 @@
         "OBS-033"
       ],
       "kind": "test-tooling",
-      "note": "PR #477 / plugin #3022: additive independent owned/inherited validation, exact source/artifact evidence and fail-closed reporting; never shipped. PR #477 final focused lint: mechanical import/bracing/template formatting, explicit built-payload evaluation/XML-control justifications and stdout/stderr reporting. Zero errors/warnings with JSON formatter; source/model/browser assertions preserved. #3022 correction: current fork behavior is accepted; independent regression and trusted built-browser workflows replace inherited helper coupling. Historical upstream audit is manual only. 2026-10-30: guard the redundant Selection setup click, which intentionally toggles an active selection tool to Lasso. Passive failure capture proves the cause; all 18 normal built-browser cases pass with grouping/deletion/history assertions unchanged. No production change. 2026-10-31: Opt-in shared TTD close control and owned browser validation; see ttd-close-button.md. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. Register the built production/development YouTube fullscreen regression with offline nested cross-origin provider fixtures, trusted clicks, two zoom levels and exit geometry. Plugin #3048 / PR #3052. PR #485: reviewed against incoming 9e9621b87; preserve recorded host behavior while adopting upstream text editing. See pr-485-merge-review.md. PR #486: adopt upstream retained-container/discovery/history changes, preserving link ownership only at conditional transfer points. Eighteen focused source cases and 28 actual-artifact browser cases pass; complete matching-build portable/native acceptance passes; see pr-486-results.json. See pr-486-merge-review.md. PR #491: reviewed against incoming 2c3dcc06e; see pr-491-merge-review.md. Prior #487–#489 upstream autosize/app changes and carried version 0.18.148 are accounted separately. PR #491 release-size preservation: production-only empty/English-equivalent translation compaction with exhaustive fallback and four-language browser verification; unchanged 5 MiB gate passes at 5,218,572 bytes. Runtime compaction: production exact WASM/shared locale paths and first/warm actual-browser subset regression; see runtime-compaction.md. Plugin #3061: preserve already-focused popup descendants in their owning document; actual artifact regression and native main/popout evidence. See color-shortcuts-3061.md. Alt+Arrow: register actual artifact baseline coverage with P07 feature identity; no runtime fix. PR #497: Register the built-artifact clipboard regression. PR #506: Verify saved extended pen fills and distinct SVG and decoded PNG patterns. Register production/development UI coverage before mutating Tray routing. Expose a focused run for this matrix. PR #519. Verify bounded tile allocation, seams, transparent margins and reopening the embedded drawing in both builds. PR #520: exercise trusted lasso and laser input in an offset pane against both built artifacts."
+      "note": "PR #477 / plugin #3022: additive independent owned/inherited validation, exact source/artifact evidence and fail-closed reporting; never shipped. PR #477 final focused lint: mechanical import/bracing/template formatting, explicit built-payload evaluation/XML-control justifications and stdout/stderr reporting. Zero errors/warnings with JSON formatter; source/model/browser assertions preserved. #3022 correction: current fork behavior is accepted; independent regression and trusted built-browser workflows replace inherited helper coupling. Historical upstream audit is manual only. 2026-10-30: guard the redundant Selection setup click, which intentionally toggles an active selection tool to Lasso. Passive failure capture proves the cause; all 18 normal built-browser cases pass with grouping/deletion/history assertions unchanged. No production change. 2026-10-31: Opt-in shared TTD close control and owned browser validation; see ttd-close-button.md. PR #483: both parents and incoming 82d5847e reviewed; preserve prior host contracts. See pr-483-merge-review.md. Register the built production/development YouTube fullscreen regression with offline nested cross-origin provider fixtures, trusted clicks, two zoom levels and exit geometry. Plugin #3048 / PR #3052. PR #485: reviewed against incoming 9e9621b87; preserve recorded host behavior while adopting upstream text editing. See pr-485-merge-review.md. PR #486: adopt upstream retained-container/discovery/history changes, preserving link ownership only at conditional transfer points. Eighteen focused source cases and 28 actual-artifact browser cases pass; complete matching-build portable/native acceptance passes; see pr-486-results.json. See pr-486-merge-review.md. PR #491: reviewed against incoming 2c3dcc06e; see pr-491-merge-review.md. Prior #487–#489 upstream autosize/app changes and carried version 0.18.148 are accounted separately. PR #491 release-size preservation: production-only empty/English-equivalent translation compaction with exhaustive fallback and four-language browser verification; unchanged 5 MiB gate passes at 5,218,572 bytes. Runtime compaction: production exact WASM/shared locale paths and first/warm actual-browser subset regression; see runtime-compaction.md. Plugin #3061: preserve already-focused popup descendants in their owning document; actual artifact regression and native main/popout evidence. See color-shortcuts-3061.md. Alt+Arrow: register actual artifact baseline coverage with P07 feature identity; no runtime fix. PR #497: Register the built-artifact clipboard regression. PR #506: Verify saved extended pen fills and distinct SVG and decoded PNG patterns. Register production/development UI coverage before mutating Tray routing. Expose a focused run for this matrix. PR #519. Verify bounded tile allocation, seams, transparent margins and reopening the embedded drawing in both builds. PR #520: exercise trusted lasso and laser input in an offset pane against both built artifacts. Verify JPEG and transparent PNG drops through the real resize pipeline in both artifacts."
     },
     {
       "path": "tests/obsidian/browser/textEditing.mjs",
@@ -4021,7 +4034,7 @@
     {
       "path": "tests/obsidian/localeModules.mjs",
       "status": "fork-only",
-      "fork_sha256": "793b9e8fdc06b0a8749472a6ab2041bb0a198fecfb9eeb04b3a2df06b44bdeae",
+      "fork_sha256": "466cb23ceea611f07298c93760113156075b030c65ff80d03dff2caf1e84cb1c",
       "upstream_sha256": null,
       "ids": [
         "OBS-003",
@@ -4029,7 +4042,7 @@
         "OBS-033"
       ],
       "kind": "test-tooling",
-      "note": "Node-realm real-esbuild comparison of all 56 locale namespaces/defaults and unusual root-key fixture; no runtime payload."
+      "note": "Node-realm real-esbuild comparison of all 56 locale namespaces/defaults and unusual root-key fixture; no runtime payload. Compare duplicate payloads and verify that changing an array in one locale leaves the other untouched."
     },
     {
       "path": "tests/obsidian/packageConsumer.mjs",
@@ -4153,7 +4166,7 @@
     {
       "path": "tests/obsidian/unit/compressedWasm.test.ts",
       "status": "fork-only",
-      "fork_sha256": "17c95dfc99333bd74458342ccdc2f4e52ed6ed51a4fc07305b5027763434f89a",
+      "fork_sha256": "34aaec46f26ea2a3e779d7c62ce80f7f1f5a650b5e8b49f94d38e5a150140c3c",
       "upstream_sha256": null,
       "ids": [
         "OBS-003",
@@ -4161,7 +4174,7 @@
         "OBS-033"
       ],
       "kind": "test-tooling",
-      "note": "Executes both original and compressed generated modules with actual Pako; byte equality, WASM validation/exports and malformed source guards."
+      "note": "Executes both original and compressed generated modules with actual Pako; byte equality, WASM validation/exports and malformed source guards. Check normalized gzip headers and repeatable output for each binary."
     },
     {
       "path": "tests/obsidian/unit/coreRegression.test.tsx",
@@ -4299,6 +4312,19 @@
       ],
       "kind": "test-tooling",
       "note": "Real JSON namespace equivalence, deterministic paths, input immutability, empty objects/arrays and prototype-like keys."
+    },
+    {
+      "path": "tests/obsidian/unit/packedXiaolai.test.ts",
+      "status": "fork-only",
+      "fork_sha256": "987c4a7633d241b4ab33a1d290d8bfc878ede3f0501f8b87e9e7cd63dfa9fdc0",
+      "upstream_sha256": null,
+      "ids": [
+        "OBS-003",
+        "OBS-013",
+        "OBS-033"
+      ],
+      "kind": "test-tooling",
+      "note": "Compare all 209 original and packed subset descriptors and reject unsupported range formats."
     },
     {
       "path": "tests/obsidian/unit/svgDiagramInsert.test.ts",

@@ -24,6 +24,7 @@ const { parseEnvVariables } = require("../packages/excalidraw/env.cjs");
 
 const { compressWasmModule } = require("./compressObsidianWasm.cjs");
 const { createPackedLocalePlugin } = require("./packedLocalePlugin.cjs");
+const { packXiaolaiRanges } = require("./packXiaolaiRanges.cjs");
 
 const REPOSITORY_ROOT = path.resolve(__dirname, "..");
 const PACKAGE_ROOT = path.join(REPOSITORY_ROOT, "packages/excalidraw");
@@ -31,14 +32,23 @@ const OUTPUT_ROOT = path.join(PACKAGE_ROOT, "dist/obsidian");
 const LOCALES_ROOT = path.join(PACKAGE_ROOT, "locales");
 const packedLocalePlugin = createPackedLocalePlugin(LOCALES_ROOT);
 
-// zsviczian -- scope binary packing to the two existing font-subsetting assets.
+// zsviczian -- scope packing to the two font-subsetting assets and Xiaolai.
 const compressedWasmPaths = new Set([
   path.join(PACKAGE_ROOT, "subset/woff2/woff2-wasm.ts"),
   path.join(PACKAGE_ROOT, "subset/harfbuzz/harfbuzz-wasm.ts"),
 ]);
-const compressFontWasmPlugin = {
-  name: "obsidian-compressed-font-wasm",
+const packFontsPlugin = {
+  name: "obsidian-packed-fonts",
   setup(buildContext) {
+    buildContext.onLoad({ filter: /Xiaolai[\\/]index\.ts$/ }, (args) => {
+      if (args.path === path.join(PACKAGE_ROOT, "fonts/Xiaolai/index.ts")) {
+        return {
+          contents: packXiaolaiRanges(fs.readFileSync(args.path, "utf8")),
+          loader: "ts",
+          watchFiles: [args.path],
+        };
+      }
+    });
     buildContext.onLoad({ filter: /-wasm\.ts$/ }, (args) => {
       if (!compressedWasmPaths.has(args.path)) {
         return;
@@ -166,6 +176,15 @@ const buildObsidianRuntime = (mode) => {
     conditions: ["excalidraw-source", mode, "browser", "default"], // zsviczian -- link local workspace sources, including history and laser pointer
     mainFields: ["browser", "module", "main"],
     alias: {
+      // image-blob-reduce's ESM distribution embeds another copy of Pica.
+      // Its CommonJS entry imports the same Pica as data/blob.ts instead.
+      ...(isProduction
+        ? {
+            "image-blob-reduce": require.resolve("image-blob-reduce", {
+              paths: [PACKAGE_ROOT],
+            }),
+          }
+        : {}),
       "@excalidraw/common": path.join(REPOSITORY_ROOT, "packages/common/src"),
       "@excalidraw/element": path.join(REPOSITORY_ROOT, "packages/element/src"),
       "@excalidraw/fractional-indexing": path.join(
@@ -183,7 +202,7 @@ const buildObsidianRuntime = (mode) => {
       "process.env.NODE_ENV": JSON.stringify(mode),
     },
     plugins: [
-      ...(isProduction ? [packedLocalePlugin, compressFontWasmPlugin] : []),
+      ...(isProduction ? [packedLocalePlugin, packFontsPlugin] : []),
       externalGlobalPlugin({
         react: "React",
         "react-dom": "ReactDOM",

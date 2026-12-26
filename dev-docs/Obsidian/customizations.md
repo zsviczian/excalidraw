@@ -18,6 +18,9 @@ The [merge playbook](validation.md#merge-playbook) sequences the review, pre-mer
 <a id="obs-002"></a>
 ## OBS-002 — Package identity and dependency graph
 
+The root development tools pin `7zip-bin-full@26.6.0` for the Obsidian
+production build. No encoder binary ships to the plugin or ESM consumer.
+
 **PR #478:** Converter 3.1.0 remains dev-only in the fork. Extras bundles its
 Pele lazy modules in one offline payload, retaining the unreleased 3.0.0 service
 handshake. Fork security resolutions and exact dependency locks remain; no
@@ -37,6 +40,12 @@ Verification: component Obsidian/declaration build, plugin production/library bu
 
 <a id="obs-003"></a>
 ## OBS-003 — Single-artifact Obsidian delivery
+
+The [December compaction](runtime-compaction.md) reuses Pica through the
+CommonJS entry of image-blob-reduce, emits normalized gzip for both font
+binaries and packs the OBS-013 ranges and OBS-032 path indices. Upstream
+builds keep their own asset and chunk boundaries. Keep these changes scoped
+to the production Obsidian IIFE until upstream supplies an equivalent bundle.
 
 **PR #491:** Crowdin's expanded translations pushed the plugin to 5,259,152
 bytes, above its unchanged 5 MiB target. The production Obsidian builder omits only empty

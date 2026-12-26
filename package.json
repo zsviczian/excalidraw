@@ -3,6 +3,7 @@
   "name": "excalidraw-monorepo",
   "packageManager": "pnpm@11.28.12",
   "devDependencies": {
+    "7zip-bin-full": "26.6.0",
     "@babel/preset-env": "7.26.9",
     "@excalidraw/common": "workspace:*",
     "@excalidraw/element": "workspace:*",

@@ -29,6 +29,12 @@ default. The saved fields, public APIs and host protocol remain compatible.
 <a id="artifact-contract"></a>
 ## Runtime and delivery contract — OBS-002/003/004/019/020/021
 
+The production artifact shares one Pica implementation while retaining the
+existing image resize options. Pako must reconstruct the exact WOFF2 and
+HarfBuzz binaries from gzip, and the Xiaolai registry must retain every URI
+and Unicode range in order. Separate locale modules must own their own data
+even when they share an identical payload. See the [compaction checks](runtime-compaction.md).
+
 PR #491 compacts locale JSON only in the production Obsidian artifact. Empty
 strings and strings equal to English are omitted because upstream `t()` already
 resolves those values to the same English fallback. Preserve nested object
