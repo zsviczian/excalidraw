@@ -286,6 +286,7 @@ Canonical shapes: [element/types.ts](../../packages/element/src/types.ts), [obsi
 | `frameRole?: "marker" \| null` | Marker frames do not capture members. They have separate presentation flags and are excluded from rendering and embedded SVG scenes. Editable PNG metadata retains the original restored elements. Ordinary frame and undo behavior must remain intact. |
 | `customData.frameColor` | Per-frame `fill`, `stroke`, `nameColor` overrides, distinct from host render configuration. Preserve numeric SVG stroke width separately; F01 is a defect, not a new color contract. |
 | Iframe/embeddable `scale: [number, number]` | Magnification independent of element bounds, including Shift-resize behavior. |
+| `iframe.customData.generationData.html` | Raw source for diagram-to-code and Automate's HTML iframe. The editor encodes a sandboxed preview at render time. A data URL in an `embeddable.link` remains a separate host embed. |
 | `customData.isAnchored` | Image/embed-aware resize protection; exposed by plugin scripts. |
 | Image `customData.pdfPageViewProps` | PDF view-box fields `left`, `bottom`, `right`, `top`, optional `rotate`; plugin PDF/image flows depend on the metadata. |
 | Image `customData.doNotInvertSVGInDarkMode`, `customData.invertBitmapInDarkmode` | Case-sensitive inversion flags. Canvas and SVG must agree and avoid collisions when the same file has differing inversion use. |

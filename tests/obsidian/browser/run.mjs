@@ -14,6 +14,7 @@ import { sourceIdentity } from "../provenance.mjs";
 import { verifyTTDClose } from "./ttdClose.mjs";
 import { verifyMinimap } from "./minimap.mjs";
 import { verifyYouTubeFullscreen } from "./youtubeFullscreen.mjs";
+import { verifyGeneratedIframe } from "./generatedIframe.mjs";
 import { verifyTextEditing } from "./textEditing.mjs";
 import { verifyWrapMerge } from "./wrapMerge.mjs";
 import { verifyTextFocus } from "./textFocus.mjs";
@@ -1129,6 +1130,7 @@ try {
       true,
     );
     await run("youtube-fullscreen", () => verifyYouTubeFullscreen(page), true);
+    await run("generated-iframe-and-host-embeds", () => verifyGeneratedIframe(page), true);
     await run("resize-dropped-images", async () => {
       // Exercise the real dynamic Pica and image-blob-reduce imports. Failed
       // resizes can silently fall back to inserting the original image.

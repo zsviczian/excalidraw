@@ -9,7 +9,7 @@ This directory records **why this fork differs from Excalidraw upstream, who con
 | [Customization catalog](customizations.md) | 40 stable `OBS-xxx` behavior/maintenance groups, implementation owners, consumers, upstream overlap, and retirement gates. |
 | [Integration and compatibility contracts](contracts.md) | Exact host protocols, extra props and APIs, saved data, public scripting, and artifact constraints. |
 | [Decustomization backlog](decustomization.md) | Ranked source-proven cleanup, conditional migrations, non-candidates, and correctness debt discovered during review. |
-| [File ledger](file-inventory.md) / [JSON](file-inventory.json) | All 321 currently differing source paths, including unmarked differences and observed absences. JSON is the editable ledger. Markdown is generated. |
+| [File ledger](file-inventory.md) / [JSON](file-inventory.json) | All 322 currently differing source paths, including unmarked differences and observed absences. JSON is the editable ledger. Markdown is generated. |
 | [Validation and merge playbook](validation.md) | What was actually verified, existing regression tests, missing runtime evidence, and behavior-specific gates. |
 | [Obsidian runtime testing](OBSIDIAN_RUNTIME_TESTING.md) | Guarded CLI test-vault deployment, exact-build desktop smoke, reports, and feature-specific host probes. |
 | [Local audit checker](audit.py) / [checker tests](test_audit.py) | Dependency-free, offline source accounting; detects changed, new, or retired differences and stale tree fingerprints. |
@@ -18,9 +18,15 @@ Repository policies remain in [AGENTS.md](../../AGENTS.md) and [CONTRIBUTING.md]
 
 ## Reviewed merge checkpoints
 
+### PR #524 generated iframe hardening
+
+The current upstream inventory baseline is `65d0ecd9010eb5aaba3e504ca7c5bf851e36489e`.
+The [merge review](pr-524-merge-review.md) records the generated HTML trust
+boundary and the retained Obsidian webview, provider and data-link routes.
+
 ### PR #520 line previews and lasso rendering
 
-The current upstream inventory baseline is `c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c`.
+The historical upstream inventory baseline is `c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c`.
 The [merge review](pr-520-merge-review.md) records the drawing and lasso tests,
 the retained trail offset correction, and the static-canvas state conflict.
 
@@ -367,7 +373,7 @@ Requires Python 3.10+ only. Run from the fork monorepo root. No dependency insta
 
 ```bash
 python dev-docs/Obsidian/test_audit.py
-python dev-docs/Obsidian/audit.py --upstream-ref c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c
+python dev-docs/Obsidian/audit.py --upstream-ref 65d0ecd9010eb5aaba3e504ca7c5bf851e36489e
 ```
 
 `--upstream` can instead name the supplied upstream ZIP. `--fork` defaults to the repository containing this script and can also name a clean directory or ZIP. Comparing the **original** fork ZIP against the handoff ledger should report the two intentional root-policy edits; use the patched checkout for a clean handoff comparison.

@@ -311,6 +311,12 @@ PR #468 moves marker exclusion into the shared export preparation used by upstre
 <a id="obs-016"></a>
 ## OBS-016 — Webviews, rich embeds, and embed magnification
 
+**PR #524:** Retain the host renderer, desktop guest fallback, provider routes,
+embed lookup and magnification. Generated HTML, including Automate's
+`addIFrame(..., html)`, now mounts in the restricted upstream data iframe.
+HTML data links remain a separate host-rendered embeddable path. See the
+[merge review](pr-524-merge-review.md) for the saved-scene and platform effects.
+
 **Plugin #3048 / PR #3052:** Desktop YouTube videos and playlists now bypass
 the guest-webview branch and use the existing upstream iframe, as Vimeo already
 does. The Obsidian wrapper URL, sandbox, permissions, scene scale and public

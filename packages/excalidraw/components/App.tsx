@@ -9,7 +9,6 @@ import { clamp, pointFrom, pointDistance } from "@excalidraw/math";
 import { pointRotateRads } from "@excalidraw/math"; // zsviczian -- retain rotated host updateContainerSize calculations, PR #462
 
 import {
-  COLOR_PALETTE,
   CODES,
   shouldResizeFromCenter,
   shouldMaintainAspectRatio,
@@ -143,6 +142,9 @@ import {
   getCornerRadius,
   isPathALoop,
   createSrcDoc,
+  injectIframeElementCSP,
+  IFRAME_ELEMENT_CSP,
+  IFRAME_ELEMENT_PERMISSIONS_POLICY,
   embeddableURLValidator,
   getEmbedLink,
   getInitializedImageElements,
@@ -282,6 +284,7 @@ import {
 } from "../clipboard";
 
 import { exportCanvas, loadFromBlob } from "../data";
+import { toByteString } from "../data/encode";
 import Library, { distributeLibraryItemsOnSquareGrid } from "../data/library";
 import { restoreAppState, restoreElements } from "../data/restore";
 import { getCenter, getDistance } from "../gesture";
@@ -402,6 +405,7 @@ import LayerUI from "./LayerUI";
 import { ElementCanvasButton } from "./MagicButton";
 import { SVGLayer } from "./SVGLayer";
 import Spinner from "./Spinner";
+import { DiagramToCodeError } from "./DiagramToCodePlugin/DiagramToCodeError";
 import { searchItemInFocusAtom } from "./SearchMenu";
 import { isSidebarDockedAtom } from "./Sidebar/Sidebar";
 import { hideTooltip } from "./Tooltip";
@@ -468,6 +472,7 @@ import type {
   ElementsPendingErasure,
   ExcalidrawImperativeAPIEventMap,
   GenerateDiagramToCode,
+  RenderDiagramToCodeError,
   NullableGridSize,
   UIConfig,
   UIControl,
@@ -503,6 +508,9 @@ const YOUTUBE_VIDEO_STATES = new Map<
 const GOOGLE_DRIVE_AUTOPLAYED = new WeakSet<HTMLIFrameElement>();
 
 const MAX_EMBEDDABLE_VIEWPORT_SCALE = 4;
+
+/** Chrome renders a blank frame, without any error, for longer data URLs */
+const MAX_IFRAME_ELEMENT_SRC_LENGTH = 2 * 1024 * 1024;
 
 const gesture: Gesture = {
   pointers: new Map(),
@@ -574,6 +582,10 @@ class App extends React.Component<AppProps, AppState> {
   public files: BinaryFiles = {};
   public imageCache: AppClassProperties["imageCache"] = new Map();
   private iFrameRefs = new Map<ExcalidrawElement["id"], HTMLIFrameElement>();
+  private iframeElementSrcCache = new Map<
+    ExcalidrawIframeElement["id"],
+    { html: string; src: string | null }
+  >();
   /**
    * Indicates whether the embeddable's url has been validated for rendering.
    * If value not set, indicates that the validation is pending.
@@ -1499,6 +1511,28 @@ class App extends React.Component<AppProps, AppState> {
     return this.iFrameRefs.get(element.id);
   }
 
+  private renderIframeElementGenerationError(error: {
+    code: string;
+    message?: string;
+  }) {
+    const hostContent = this.plugins.diagramToCode?.renderError?.(error);
+
+    return (
+      <div className="excalidraw__embeddable__error">
+        {hostContent ?? (
+          <>
+            <div className="excalidraw__embeddable__error__title">Error!</div>
+            <div className="excalidraw__embeddable__error__message">
+              {error.code === "ERR_GENERATION_INTERRUPTED"
+                ? "Generation was interrupted..."
+                : error.message || "Generation failed"}
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+
   /**
    * AI-generated iframe elements aren't interactive while their generation
    * is still in progress (the partial content is render-only).
@@ -1793,6 +1827,37 @@ class App extends React.Component<AppProps, AppState> {
         this.iFrameRefs.delete(id);
       }
     });
+    const elementsMap = this.scene.getNonDeletedElementsMap();
+    this.iframeElementSrcCache.forEach((_, id) => {
+      if (elementsMap.get(id)?.type !== "iframe") {
+        this.iframeElementSrcCache.delete(id);
+      }
+    });
+  };
+
+  /** @returns null if the document is too large to be loaded */
+  private getIframeElementSrc = (
+    id: ExcalidrawIframeElement["id"],
+    html: string,
+  ) => {
+    const cached = this.iframeElementSrcCache.get(id);
+    if (cached?.html === html) {
+      return cached.src;
+    }
+
+    // Unlike srcdoc, a data URL doesn't inherit the editor's URL as its
+    // document.baseURI (which can contain collaboration credentials).
+    // Keep raw HTML in scene data and encode only when the document changes,
+    // not when the element moves/resizes or receives streamed partial HTML.
+    const prefix = "data:text/html;charset=utf-8;base64,";
+    const bytes = new TextEncoder().encode(injectIframeElementCSP(html));
+    const base64Length = Math.ceil(bytes.length / 3) * 4;
+    const src =
+      prefix.length + base64Length > MAX_IFRAME_ELEMENT_SRC_LENGTH
+        ? null
+        : `${prefix}${this.ownerWindow.btoa(toByteString(bytes))}`;
+    this.iframeElementSrcCache.set(id, { html, src });
+    return src;
   };
 
   private renderEmbeddables() {
@@ -1838,9 +1903,10 @@ class App extends React.Component<AppProps, AppState> {
           let src: IframeData | null;
           const embedLink = getEmbedLink(toValidURL(el.link || "")); //zsviczian
           let isPendingGeneration = false;
+          let generationError: { code: string; message?: string } | null = null;
 
           if (isIframeElement(el)) {
-            src = null;
+            let html = createSrcDoc("");
 
             const data: MagicGenerationData = (el.customData?.generationData ??
               this.magicGenerations.get(el.id)) || {
@@ -1850,20 +1916,20 @@ class App extends React.Component<AppProps, AppState> {
             };
 
             if (data.status === "done") {
-              const html = data.html;
-              src = {
-                intrinsicSize: { w: el.width, h: el.height },
-                type: "document",
-                srcdoc: () => {
-                  return html;
-                },
-              } as const;
+              // element data is untrusted, so this may not be a string
+              if (typeof data.html === "string") {
+                html = data.html;
+              } else {
+                generationError = {
+                  code: "ERR_INVALID_HTML",
+                  message: "Invalid content",
+                };
+              }
             } else if (data.status === "pending") {
-              src = {
-                intrinsicSize: { w: el.width, h: el.height },
-                type: "document",
-                srcdoc: () => {
-                  return createSrcDoc(`
+              // The data URL and CSP persist across document.open(), so
+              // streaming updates neither inherit the editor's base URL nor
+              // require re-encoding the iframe's src.
+              html = createSrcDoc(`
                     <style>
                       html, body {
                         width: 100%;
@@ -1882,6 +1948,12 @@ class App extends React.Component<AppProps, AppState> {
                       let opened = false;
 
                       const onPartialMessage = (event) => {
+                        // only accept snapshots from the editor — other frames
+                        // (e.g. sibling iframe elements via parent.frames[i])
+                        // can post to this window too
+                        if (event.source !== window.parent) {
+                          return;
+                        }
                         const data = event.data;
                         if (
                           !data ||
@@ -1905,43 +1977,28 @@ class App extends React.Component<AppProps, AppState> {
                       window.addEventListener("message", onPartialMessage);
                     </script>
                   `);
-                },
-              } as const;
               isPendingGeneration = true;
             } else {
-              let message: string;
-              if (data.code === "ERR_GENERATION_INTERRUPTED") {
-                message = "Generation was interrupted...";
-              } else {
-                message = data.message || "Generation failed";
-              }
-              src = {
-                intrinsicSize: { w: el.width, h: el.height },
-                type: "document",
-                srcdoc: () => {
-                  return createSrcDoc(`
-                    <style>
-                    html, body {
-                      height: 100%;
-                    }
-                      body {
-                        display: flex;
-                        flex-direction: column;
-                        align-items: center;
-                        justify-content: center;
-                        color: ${COLOR_PALETTE.red[3]};
-                      }
-                      h1, h3 {
-                        margin-top: 0;
-                        margin-bottom: 0.5rem;
-                      }
-                    </style>
-                    <h1>Error!</h1>
-                    <h3>${message}</h3>
-                  `);
-                },
-              } as const;
+              generationError = {
+                // element data is untrusted (collaborators, share links,
+                // files) — only ever use it as plain text
+                code: typeof data.code === "string" ? data.code : "",
+                message:
+                  typeof data.message === "string" ? data.message : undefined,
+              };
             }
+            const link = this.getIframeElementSrc(el.id, html);
+            if (link === null) {
+              generationError = {
+                code: "ERR_HTML_TOO_LARGE",
+                message: "Too large to preview",
+              };
+            }
+            src = {
+              intrinsicSize: { w: el.width, h: el.height },
+              type: "generic",
+              link: link ?? "about:blank",
+            };
           } else {
             src = embedLink; //zsviczian getEmbedLink(toValidURL(el.link || ""));
           }
@@ -2062,12 +2119,16 @@ class App extends React.Component<AppProps, AppState> {
                     }}
                   >
                     {(isEmbeddableElement(el)
-                      ? this.props.renderEmbeddable?.(el, this.state) //zsviczian
+                      ? this.props.renderEmbeddable?.(el, this.state)
                       : null) ??
-                      (isWebview ? ( //zsviczian
+                      // zsviczian START -- preserve the desktop guest after the host renderer, PR #524
+                      (isWebview ? (
                         <webview
                           ref={(ref) =>
-                            this.cacheEmbeddableRef(el, ref as HTMLIFrameElement)
+                            this.cacheEmbeddableRef(
+                              el,
+                              ref as HTMLIFrameElement,
+                            )
                           }
                           className="excalidraw__embeddable"
                           src={
@@ -2079,8 +2140,16 @@ class App extends React.Component<AppProps, AppState> {
                           title="Excalidraw Embedded Content"
                           allowFullScreen={true}
                         />
-                      ) : (
+                      ) : null) ?? (
+                        // zsviczian END
                         <iframe
+                          // navigating an existing frame adds a browser history
+                          // entry, so mount a new one when the document changes
+                          key={
+                            isIframeElement(el) && src?.type === "generic"
+                              ? src.link
+                              : undefined
+                          }
                           ref={(ref) => this.cacheEmbeddableRef(el, ref)}
                           className="excalidraw__embeddable"
                           srcDoc={
@@ -2089,22 +2158,46 @@ class App extends React.Component<AppProps, AppState> {
                               : undefined
                           }
                           src={
-                            src?.type !== "document" ? src?.link ?? "" : undefined
+                            src?.type !== "document"
+                              ? src?.link ?? ""
+                              : undefined
                           }
                           // https://stackoverflow.com/q/18470015
-                          // scrolling="no" //zsviczian
-                          referrerPolicy="no-referrer-when-downgrade"
+                          // scrolling="no" // zsviczian -- retain host iframe scrolling
+                          referrerPolicy={
+                            isIframeElement(el)
+                              ? "no-referrer"
+                              : "no-referrer-when-downgrade"
+                          }
                           title="Excalidraw Embedded Content"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen={true}
-                          sandbox={`${
-                            src?.sandbox?.allowSameOrigin
-                              ? "allow-same-origin"
-                              : ""
-                          } allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-downloads`}
+                          {...(isIframeElement(el)
+                            ? {
+                                csp: IFRAME_ELEMENT_CSP,
+                                allow: IFRAME_ELEMENT_PERMISSIONS_POLICY,
+                                // content could otherwise spoof browser UI
+                                allowFullScreen: false,
+                              }
+                            : {
+                                allow:
+                                  "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+                                allowFullScreen: true,
+                              })}
+                          sandbox={
+                            isIframeElement(el)
+                              ? // `iframe` elements render arbitrary HTML via
+                                // data URLs, so we don't let them open popups,
+                                // trigger downloads, or ever run same-origin.
+                                // Scripts are still needed, e.g. for streaming
+                                // partial HTML while generation is pending.
+                                "allow-scripts allow-forms"
+                              : `${
+                                  src?.sandbox?.allowSameOrigin
+                                    ? "allow-same-origin"
+                                    : ""
+                                } allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-downloads`
+                          }
                         />
-                      )
-                    )}
+                      )}
                   </div>
                 </div>
                 {isPendingGeneration && (
@@ -2113,6 +2206,8 @@ class App extends React.Component<AppProps, AppState> {
                     Generating…
                   </div>
                 )}
+                {generationError &&
+                  this.renderIframeElementGenerationError(generationError)}
               </div>
             </div>
           );
@@ -2641,7 +2736,7 @@ class App extends React.Component<AppProps, AppState> {
                                   }
                                 />
                                 <ElementCanvasButton
-                                  title="Enter fullscreen"
+                                  title={t("buttons.fullScreen")}
                                   icon={fullscreenIcon}
                                   checked={false}
                                   onChange={() => {
@@ -2649,9 +2744,20 @@ class App extends React.Component<AppProps, AppState> {
                                       this.getHTMLIFrameElement(
                                         firstSelectedElement,
                                       );
-                                    if (iframe) {
-                                      try {
-                                        iframe.requestFullscreen();
+                                    if (!iframe) {
+                                      return;
+                                    }
+                                    new Promise<void>((resolve) =>
+                                      resolve(iframe.requestFullscreen()),
+                                    ).then(
+                                      () => {
+                                        if (
+                                          this.unmounted ||
+                                          this.ownerDocument
+                                            .fullscreenElement !== iframe
+                                        ) {
+                                          return;
+                                        }
                                         this.setState({
                                           activeEmbeddable: {
                                             element: firstSelectedElement,
@@ -2663,14 +2769,17 @@ class App extends React.Component<AppProps, AppState> {
                                           newElement: null,
                                           selectionElement: null,
                                         });
-                                      } catch (err: any) {
+                                      },
+                                      (err: unknown) => {
                                         console.warn(err);
-                                        this.setState({
-                                          errorMessage:
-                                            "Couldn't enter fullscreen",
-                                        });
-                                      }
-                                    }
+                                        if (!this.unmounted) {
+                                          this.setState({
+                                            errorMessage:
+                                              "Couldn't enter fullscreen",
+                                          });
+                                        }
+                                      },
+                                    );
                                   }}
                                 />
                               </ElementCanvasButtons>
@@ -2993,11 +3102,17 @@ class App extends React.Component<AppProps, AppState> {
   public plugins: {
     diagramToCode?: {
       generate: GenerateDiagramToCode;
+      renderError?: RenderDiagramToCodeError;
     };
   } = {};
 
   public setPlugins(plugins: Partial<App["plugins"]>) {
+    const prevRenderError = this.plugins.diagramToCode?.renderError;
     Object.assign(this.plugins, plugins);
+    // rerender any (already rendered) generation error overlays
+    if (this.plugins.diagramToCode?.renderError !== prevRenderError) {
+      this.triggerRender();
+    }
   }
 
   private async onMagicFrameGenerate(
@@ -3112,7 +3227,7 @@ class App extends React.Component<AppProps, AppState> {
         frameElement,
         data: {
           status: "error",
-          code: "ERR_OAI",
+          code: error instanceof DiagramToCodeError ? error.code : "ERR_OAI",
           message: error.message || "Unknown error during generation",
         },
       });
@@ -4157,6 +4272,7 @@ class App extends React.Component<AppProps, AppState> {
     }
 
     this.imageCache.clear();
+    this.iframeElementSrcCache.clear();
     this.resizeObserver?.disconnect();
     this.unmounted = true;
     this.text.destroy();
