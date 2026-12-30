@@ -41,7 +41,9 @@ export type ColorDefaultKey =
   | "currentItemStrokeColor"
   | "currentItemBackgroundColor"
   | "currentItemStickynoteStrokeColor"
-  | "currentItemStickynoteBackgroundColor";
+  | "currentItemStickynoteBackgroundColor"
+  | "currentHighlighterStrokeColor"
+  | "currentHighlighterBackgroundColor";
 
 export type ColorTargetAppState = Pick<
   AppState,
@@ -164,11 +166,30 @@ export const resolveColorTarget = (
       DEFAULT_ELEMENT_BACKGROUND_PICKS;
   // zsviczian END
 
+  // Highlighter is based on the Code for Pen, but variables
+  // ought to be stored, as users switch between tools.
+  // This specifies the type of color.
+  const drawTool =
+    appState.activeTool.variant ??
+    (appState.activeTool.type === "freedraw"
+      ? "pen"
+      : appState.activeTool.type);
+  let defaultKey = kind === "sticky" ? keys.sticky : keys.regular;
+  if (!targets.length) {
+    if (drawTool === "pen") {
+      defaultKey = keys.regular;
+    } else if (drawTool === "highlighter") {
+      defaultKey = isStroke
+        ? "currentHighlighterStrokeColor"
+        : "currentHighlighterBackgroundColor";
+    }
+  }
+
   return {
     kind,
     property,
-    appStateKeys: kind === "mixed" ? [keys.regular, keys.sticky] : [keys[kind]],
-    currentValue: appState[kind === "sticky" ? keys.sticky : keys.regular],
+    appStateKeys: kind === "mixed" ? [keys.regular, keys.sticky] : [defaultKey],
+    currentValue: appState[defaultKey],
     palette: regularPalette,
     topPicks:
       kind === "sticky"
@@ -178,12 +199,12 @@ export const resolveColorTarget = (
         : regularTopPicks, // zsviczian -- mixed selections intentionally show the regular host picks
     customizableTopPicks:
       kind === "sticky"
-        ? isStroke
-          ? "stickyNoteStroke"
-          : "stickyNoteBackground"
-        : isStroke
-        ? "elementStroke"
-        : "elementBackground",
+      ? isStroke
+        ? "stickyNoteStroke"
+        : "stickyNoteBackground"
+      : isStroke
+      ? "elementStroke"
+      : "elementBackground",
     excludedColors: kind === "sticky" ? STICKY_NOTE_EXCLUDED_COLORS : undefined,
   };
 };

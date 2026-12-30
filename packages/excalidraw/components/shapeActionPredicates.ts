@@ -94,6 +94,10 @@ export const getShapeActionPredicates = (
   app: AppClassProperties,
 ) => {
   const activeToolType = appState.activeTool.type;
+  const currentBackgroundColor =
+    appState.activeTool.variant === "highlighter"
+      ? appState.currentHighlighterBackgroundColor
+      : appState.currentItemBackgroundColor;
 
   // A property is relevant when it applies to the active tool (so it can be
   // preconfigured before drawing) or to any currently selected element.
@@ -141,7 +145,7 @@ export const getShapeActionPredicates = (
       // color), so its fill style stays relevant either way
       activeToolType === "bucketfill" ||
       (hasFillStyle(activeToolType) &&
-        !isTransparent(appState.currentItemBackgroundColor)) ||
+        !isTransparent(currentBackgroundColor)) ||
       targetElements.some(
         (element) =>
           hasFillStyle(element.type) && !isTransparent(element.backgroundColor),
